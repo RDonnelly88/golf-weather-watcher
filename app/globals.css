@@ -228,6 +228,9 @@
   --tartan-line: #ffd23f;
   --steel: #e6edf0;
   --fleece: #fbf7ec;
+  --merle: #8d97a8;
+  --merle-dark: #2c3038;
+  --hound-eye: #a9743a;
 
   /* Under the lettering in the sky, for when there's a cloud behind it */
   --lettering: 0 1px 14px rgb(6 28 44 / 0.5);
@@ -471,6 +474,48 @@ html[data-theme="dark"] {
     transform: rotate(20deg);
   }
 }
+@keyframes scene-run {
+  from {
+    transform: rotate(38deg);
+  }
+  to {
+    transform: rotate(-38deg);
+  }
+}
+/* A shake, and then a while to get wet again */
+@keyframes scene-shake-dry {
+  0%,
+  16%,
+  100% {
+    transform: none;
+  }
+  2%,
+  6%,
+  10%,
+  14% {
+    transform: skewX(9deg);
+  }
+  4%,
+  8%,
+  12% {
+    transform: skewX(-9deg);
+  }
+}
+@keyframes scene-spray {
+  0%,
+  22%,
+  100% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  4% {
+    opacity: 1;
+  }
+  16% {
+    opacity: 0.8;
+    transform: scale(1.1);
+  }
+}
 @keyframes scene-shake {
   from {
     transform: rotate(-5deg);
@@ -536,6 +581,21 @@ html[data-theme="dark"] {
   transform-box: fill-box;
   transform-origin: right bottom;
   animation: scene-wag 0.28s ease-in-out infinite alternate;
+}
+@utility scene-run {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: scene-run 0.15s ease-in-out infinite alternate;
+}
+@utility scene-shake-dry {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: scene-shake-dry 4s linear infinite;
+}
+@utility scene-spray {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: scene-spray 4s linear infinite;
 }
 @utility scene-shake {
   transform-box: fill-box;

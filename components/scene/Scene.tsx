@@ -3,6 +3,7 @@
 import { motion } from "motion/react";
 import { useId } from "react";
 
+import Dog from "@/components/scene/Dog";
 import Flight from "@/components/scene/Flight";
 import Golfer from "@/components/scene/Golfer";
 import Land from "@/components/scene/Land";
@@ -45,6 +46,7 @@ export default function Scene({
 
   const height = bottom - top;
   const world = worldOf(size ? (height * size.width) / size.height : TALL);
+  const landed = score === null ? null : shotFor(score);
   const gloom = Math.max(look.night * 0.62, look.cloud > 0.6 ? (look.cloud - 0.6) * 0.6 : 0);
 
   return (
@@ -71,8 +73,15 @@ export default function Scene({
               x={world.tee}
               id={id}
             />
-            {score !== null && (
-              <Flight flight={flight} phase={phase} shot={shotFor(score)} world={world} top={top} />
+            <Dog
+              phase={phase}
+              shot={landed}
+              world={world}
+              pleased={phase === "stand" && score !== null && toneFor(score) === "good"}
+              wet={look.rain > 0 || look.snow}
+            />
+            {landed && (
+              <Flight flight={flight} phase={phase} shot={landed} world={world} top={top} />
             )}
             <Weather look={look} world={world} id={id} />
           </g>

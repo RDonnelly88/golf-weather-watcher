@@ -1,10 +1,10 @@
-import type { RoundForecast, RoundRequest, OutlookForecast } from "@/lib/forecast";
+import type { Certainty, RoundForecast, RoundRequest, OutlookForecast } from "@/lib/forecast";
 import type { Place } from "@/lib/places";
 
 /**
- * The browser's half of the two route handlers.
+ * The browser's half of the route handlers.
  *
- * Both of them answer a failure as `{ error }` with a sentence in it, so the
+ * All of them answer a failure as `{ error }` with a sentence in it, so the
  * one thing every caller needs is to turn that back into a thrown Error with
  * the sentence intact — React Query surfaces `error.message`, and a reader
  * deserves "that date is beyond the forecast" rather than "502".
@@ -50,4 +50,18 @@ export function fetchOutlook(
   });
 
   return getJson<OutlookForecast>(`/api/outlook?${params}`, signal);
+}
+
+export function fetchCertainty(
+  course: { latitude: number; longitude: number },
+  length: number,
+  signal?: AbortSignal,
+): Promise<Certainty> {
+  const params = new URLSearchParams({
+    latitude: String(course.latitude),
+    longitude: String(course.longitude),
+    length: String(length),
+  });
+
+  return getJson<Certainty>(`/api/certainty?${params}`, signal);
 }

@@ -83,6 +83,14 @@ export const OUTLOOK = {
   lastHour: 22,
 } as const;
 
+/** When another tee time's worth mentioning. */
+export const NUDGE = {
+  /** Hours either side of the one that's set. */
+  within: 3,
+  /** Fewer points than this isn't worth ringing the clubhouse for. */
+  atLeast: 8,
+} as const;
+
 /** The columns of the grid: 06, 07, … 22. */
 export const OUTLOOK_HOURS: number[] = Array.from(
   { length: OUTLOOK.lastHour - OUTLOOK.firstHour + 1 },
@@ -103,6 +111,17 @@ export const SEARCH = {
   debounceMs: 500,
   minQueryLength: 2,
   maxResults: 8,
+} as const;
+
+/** How sure the forecast is, worked out from a run of slightly different forecasts for the same place. */
+export const CERTAINTY = {
+  /** Which set of them. It's worldwide, and goes as far ahead as the grid. */
+  model: "gfs_seamless",
+  /** The share left off each end, so one odd forecast in thirty doesn't decide how sure it looks. */
+  tails: 0.1,
+  timeoutMs: 8000,
+  /** They're run every six hours. */
+  cacheSeconds: 60 * 60 * 3,
 } as const;
 
 /**

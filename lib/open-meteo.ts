@@ -1,7 +1,8 @@
 import { addDays, differenceInCalendarDays, format, parseISO } from "date-fns";
 import { z } from "zod";
 
-import { FORECAST } from "@/lib/config";
+import type { Variation } from "@/lib/certainty";
+import { CERTAINTY, FORECAST } from "@/lib/config";
 import {
   lastDay,
   roundHours,
@@ -20,6 +21,7 @@ import {
 
 const FORECAST_URL = "https://api.open-meteo.com/v1/forecast";
 const ARCHIVE_URL = "https://archive-api.open-meteo.com/v1/archive";
+const ENSEMBLE_URL = "https://ensemble-api.open-meteo.com/v1/ensemble";
 
 /**
  * What each model can be asked for.
@@ -231,7 +233,8 @@ export async function fetchRound(
  * A run of whole days at one place, for the outlook.
  *
  * Always the forecast model: the week ahead is the only week it is asked
- * about.
+ * about. There's a day's more weather than there are days, for a round that
+ * goes past midnight on the last of them.
  */
 export async function fetchOutlook(
   request: { latitude: number; longitude: number; days: number },
@@ -244,13 +247,13 @@ export async function fetchOutlook(
       latitude: request.latitude,
       longitude: request.longitude,
       startDate: start,
-      endDate: format(addDays(today, request.days - 1), "yyyy-MM-dd"),
+      endDate: format(addDays(today, request.days), "yyyy-MM-dd"),
       source: "forecast",
     },
     signal,
   );
 
-  const days = (data.daily?.time ?? []).map((date, index) => ({
+  const days = (data.daily?.time ?? []).slice(0, request.days).map((date, index) => ({
     date,
     sunrise: data.daily?.sunrise?.[index] ?? null,
     sunset: data.daily?.sunset?.[index] ?? null,
@@ -265,4 +268,61 @@ export async function fetchOutlook(
     hours: [...readings(data.hourly).values()],
     utcOffsetSeconds: data.utc_offset_seconds ?? 0,
   };
+}
+
+/** What varies between the forecasts, and what the page calls it. */
+const VARIES = {
+  temperature_2m: "temperature",
+  apparent_temperature: "feelsLike",
+  wind_speed_10m: "windSpeed",
+  wind_gusts_10m: "windGust",
+  cloud_cover: "cloudCover",
+  precipitation: "rainfall",
+} as const satisfies Record<string, keyof Variation>;
+
+const EnsembleSchema = z.object({
+  hourly: z.object({ time: z.array(z.string()) }).catchall(numbers),
+});
+
+/**
+ * The same days again from each of a run of forecasts, every one started off from slightly different weather.
+ *
+ * They come back as a column each: `precipitation`, then `precipitation_member01` and so on.
+ */
+export async function fetchVariations(
+  request: { latitude: number; longitude: number; days: number },
+  signal?: AbortSignal,
+): Promise<Map<string, Variation>[]> {
+  const params = new URLSearchParams({
+    latitude: String(request.latitude),
+    longitude: String(request.longitude),
+    hourly: Object.keys(VARIES).join(","),
+    models: CERTAINTY.model,
+    forecast_days: String(request.days + 1),
+    timezone: "auto",
+    wind_speed_unit: "mph",
+  });
+  const response = await fetch(`${ENSEMBLE_URL}?${params}`, {
+    signal,
+    headers: { accept: "application/json" },
+  });
+  const parsed = EnsembleSchema.safeParse(await response.json());
+  if (!response.ok || !parsed.success) {
+    throw new ForecastError("How sure the forecast is isn't available.");
+  }
+
+  const { time, ...columns } = parsed.data.hourly;
+  const members = new Set(Object.keys(columns).map((name) => name.match(/_member\d+$/)?.[0] ?? ""));
+
+  return [...members].map((member) => {
+    const hours = time.flatMap((at, index): [string, Variation][] => {
+      const values = Object.entries(VARIES).flatMap(([column, name]) => {
+        const value = columns[`${column}${member}`]?.[index] ?? null;
+        return value === null ? [] : [[name, value] as const];
+      });
+      // Without all of them it'd be half this forecast and half the main one
+      return values.length === Object.keys(VARIES).length ? [[at, Object.fromEntries(values)]] : [];
+    });
+    return new Map(hours);
+  });
 }

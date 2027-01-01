@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { z } from "zod";
 
 import { DEFAULT_COURSE, ROUND, type Course } from "@/lib/config";
+import { readRound } from "@/lib/share";
 
 const STORAGE_KEY = "golf-weather-watcher-settings";
 
@@ -65,11 +66,15 @@ export function useRoundSettings() {
       // A corrupt entry is the same as no entry.
     }
 
-    setSettings({ ...INITIAL, date: today, ...stored });
+    // A round somebody's sent wins over the last one you looked at
+    const sent = readRound(Object.fromEntries(new URLSearchParams(window.location.search)));
+    setSettings(sent ?? { ...INITIAL, date: today, ...stored });
     setReady(true);
   }, []);
 
   const update = useCallback((changes: Partial<RoundSettings>) => {
+    // It isn't the round in the link any more, so reloading shouldn't bring that back
+    if (window.location.search) window.history.replaceState(null, "", "/");
     setSettings((current) => {
       const next = { ...current, ...changes };
       try {

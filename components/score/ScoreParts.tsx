@@ -3,8 +3,8 @@
 import { motion, useReducedMotion } from "motion/react";
 import { useId, useState } from "react";
 
-import FactorBands from "@/components/score/FactorBands";
 import FactorDial from "@/components/score/FactorDial";
+import FactorHill from "@/components/score/FactorHill";
 import ScoreSum from "@/components/score/ScoreSum";
 import { EASE } from "@/lib/motion";
 import type { FactorKey, RoundConditions, RoundScore } from "@/lib/scoring";
@@ -49,7 +49,7 @@ export default function ScoreParts({
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.25, ease: EASE }}
         >
-          <FactorBands factor={factor} id={panelId} />
+          <FactorHill factor={factor} id={panelId} />
         </motion.div>
       )}
 

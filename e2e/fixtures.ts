@@ -1,7 +1,8 @@
 import type { Page } from "@playwright/test";
 
 import { OUTLOOK } from "@/lib/config";
-import type { HourlyReading, RoundForecast, OutlookForecast } from "@/lib/forecast";
+import type { Certainty, HourlyReading, RoundForecast, OutlookForecast } from "@/lib/forecast";
+import { scoreOutlook } from "@/lib/outlook";
 import type { Place } from "@/lib/places";
 
 /**
@@ -154,13 +155,6 @@ const PLACES: Place[] = [
   },
 ];
 
-/** Serves all three route handlers from the fixtures above. */
-export async function serveWeather(page: Page, forecast: RoundForecast = FINE) {
-  await page.route("**/api/forecast**", (route) => route.fulfill({ json: forecast }));
-  await page.route("**/api/outlook**", (route) => route.fulfill({ json: FORTNIGHT }));
-  await page.route("**/api/places**", (route) => route.fulfill({ json: PLACES }));
-}
-
 /**
  * A fortnight at one course, turning from a fine start to a foul middle and
  * back, and settling again.
@@ -170,7 +164,7 @@ export async function serveWeather(page: Page, forecast: RoundForecast = FINE) {
  * than any one hour in it.
  */
 function fortnight(): OutlookForecast {
-  const days = Array.from({ length: OUTLOOK.days }, (_, offset) => {
+  const days = Array.from({ length: OUTLOOK.days + 1 }, (_, offset) => {
     const date = new Date(`${TODAY}T00:00:00Z`);
     date.setUTCDate(date.getUTCDate() + offset);
     return date.toISOString().slice(0, 10);
@@ -197,13 +191,14 @@ function fortnight(): OutlookForecast {
 
   return {
     utcOffsetSeconds: 3600,
-    days: days.map((date) => ({
+    // A day's more weather than there are days, as the last round of the last one can go past midnight
+    days: days.slice(0, OUTLOOK.days).map((date) => ({
       date,
       sunrise: `${date}T07:02`,
       sunset: `${date}T19:14`,
     })),
     hours: days.flatMap((date, index) => {
-      const day = shape[index];
+      const day = shape[index % shape.length];
       return Array.from({ length: 24 }, (_, at) =>
         hour(at, {
           time: `${date}T${String(at).padStart(2, "0")}:00`,
@@ -223,6 +218,26 @@ function fortnight(): OutlookForecast {
 }
 
 const FORTNIGHT: OutlookForecast = fortnight();
+
+/** Surer about tomorrow than about the week after next, and never sure about showers. */
+const CERTAINTY: Certainty = Object.fromEntries(
+  scoreOutlook(FORTNIGHT, new Date(`${TODAY}T09:00:00Z`), 4).flatMap((day, index) =>
+    day.cells.flatMap(({ time, score }): [string, [number, number]][] => {
+      if (!score) return [];
+      const either = Math.round(index * 1.6 + (score.factors[0].score < 90 ? 8 : 0));
+      const { overall } = score;
+      return [[time, [Math.max(0, overall - either), Math.min(100, overall + either)]]];
+    }),
+  ),
+);
+
+/** Serves every route handler from the fixtures above. */
+export async function serveWeather(page: Page, forecast: RoundForecast = FINE) {
+  await page.route("**/api/forecast**", (route) => route.fulfill({ json: forecast }));
+  await page.route("**/api/outlook**", (route) => route.fulfill({ json: FORTNIGHT }));
+  await page.route("**/api/certainty**", (route) => route.fulfill({ json: CERTAINTY }));
+  await page.route("**/api/places**", (route) => route.fulfill({ json: PLACES }));
+}
 
 /** Seeds the courses this browser has kept, as if they had been starred. */
 export async function saveCourses(

@@ -32,7 +32,7 @@ test.describe("the fortnight ahead", () => {
     await page.goto("/");
 
     const week = page.getByRole("region", { name: "The fortnight ahead" });
-    const detail = page.getByRole("group", { name: "The hour you're looking at" });
+    const detail = page.getByRole("group", { name: "The tee time you're looking at" });
 
     // The picture opens on the best hour of the week and follows the pointer
     // from there.

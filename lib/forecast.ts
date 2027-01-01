@@ -1,6 +1,7 @@
 import { addDays, format, parseISO } from "date-fns";
 
 import type { RoundConditions } from "@/lib/scoring";
+import { describeSky } from "@/lib/weather-codes";
 
 /**
  * One hour of the round.
@@ -57,6 +58,13 @@ export type RoundForecast = {
    */
   source: "forecast" | "archive";
 };
+
+/**
+ * The scores a round could turn out to have, lowest and highest, by when it tees off.
+ *
+ * A tee time nobody can say anything about isn't in it.
+ */
+export type Certainty = Record<string, [low: number, high: number]>;
 
 /** One day of the week ahead, and when the sun is up on it. */
 type DayLight = {
@@ -138,6 +146,15 @@ function mean(values: number[]): number {
     : values.reduce((total, value) => total + value, 0) / values.length;
 }
 
+/** What fog means, in km. */
+const FOG_KM = 0.5;
+
+/** How far you can see, going by whichever's worse of the figure and the sky. */
+function sightOf(hour: HourlyReading): number | null {
+  if (describeSky(hour.code).kind !== "fog") return hour.visibility;
+  return Math.min(hour.visibility ?? FOG_KM, FOG_KM);
+}
+
 /**
  * The round as one set of conditions for the scorer.
  *
@@ -146,7 +163,7 @@ function mean(values: number[]): number {
  * the mean, because one squall on the seventeenth is what you remember.
  */
 export function summariseRound(
-  forecast: RoundForecast,
+  forecast: Omit<RoundForecast, "source">,
   request: Pick<RoundRequest, "startHour" | "length">,
 ): RoundConditions {
   const { hours } = forecast;
@@ -159,11 +176,14 @@ export function summariseRound(
 
   return {
     temperature: mean(hours.map((hour) => hour.temperature)),
+    feelsLike: mean(hours.map((hour) => hour.feelsLike)),
     windSpeed: mean(hours.map((hour) => hour.windSpeed)),
     windGust: Math.max(0, ...hours.map((hour) => hour.windGust ?? hour.windSpeed)),
     cloudCover: mean(hours.map((hour) => hour.cloudCover)),
     rainfall: hours.reduce((total, hour) => total + hour.rainfall, 0),
     rainChance: mean(chances),
+    sight: hours.map(sightOf),
+    thunder: hours.some((hour) => describeSky(hour.code).kind === "thunderstorm"),
     daylight:
       forecast.sunrise && forecast.sunset
         ? {

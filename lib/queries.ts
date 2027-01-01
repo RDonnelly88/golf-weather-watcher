@@ -2,15 +2,11 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 
 import type { RoundSettings } from "@/hooks/useRoundSettings";
-import { fetchForecast, fetchOutlook, fetchPlaces } from "@/lib/api";
-import { SEARCH, type Course } from "@/lib/config";
-import type { OutlookForecast, RoundForecast } from "@/lib/forecast";
+import { fetchCertainty, fetchForecast, fetchOutlook, fetchPlaces } from "@/lib/api";
+import { CERTAINTY, SEARCH, type Course } from "@/lib/config";
+import type { Certainty, OutlookForecast, RoundForecast } from "@/lib/forecast";
 import type { Place } from "@/lib/places";
-
-/** The tee time as an hour of the day, which is all the model is asked for. */
-export function startHourOf(settings: RoundSettings): number {
-  return Number(settings.teeTime.slice(0, 2));
-}
+import { startHourOf } from "@/lib/round";
 
 /**
  * The forecast for the round currently described by the form.
@@ -53,6 +49,17 @@ export function useOutlook(course: Course, ready: boolean) {
     queryKey: ["outlook", course.latitude, course.longitude],
     queryFn: ({ signal }) => fetchOutlook(course, signal),
     enabled: ready,
+  });
+}
+
+/** How sure that week is. An extra: nothing waits for it, and nothing's said if it doesn't come. */
+export function useCertainty(course: Course, length: number, ready: boolean) {
+  return useQuery<Certainty>({
+    queryKey: ["certainty", course.latitude, course.longitude, length],
+    queryFn: ({ signal }) => fetchCertainty(course, length, signal),
+    enabled: ready,
+    retry: false,
+    staleTime: CERTAINTY.cacheSeconds * 1000,
   });
 }
 

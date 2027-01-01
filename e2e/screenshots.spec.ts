@@ -1,6 +1,9 @@
 import fs from "node:fs";
 
-import { test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+
+import type { HourlyReading } from "@/lib/forecast";
+import { toneFor } from "@/lib/scoring";
 
 import {
   FINE,
@@ -262,3 +265,51 @@ for (const theme of ["light", "dark"] as const) {
     await shot(page, info.project.name, `07-no-score-${theme}`);
   });
 }
+
+/**
+ * What goes behind the score when a round's shared: the same hole, without the writing.
+ *
+ * These are part of the app rather than a record of it. `lib/share.ts` picks between them by the sky and how good the
+ * score is, so each has to have the golfer taking it that way.
+ */
+const BACKDROPS: Record<string, Partial<HourlyReading>> = {
+  "fine-good": {},
+  "fine-fair": { windSpeed: 17, windGust: 28, feelsLike: 9 },
+  "fine-poor": { windSpeed: 30, windGust: 46, feelsLike: 9 },
+  "grey-good": { cloudCover: 95, code: 3 },
+  "grey-fair": { cloudCover: 95, code: 3, windSpeed: 15, windGust: 22, feelsLike: 8 },
+  "grey-poor": { cloudCover: 100, code: 3, windSpeed: 28, windGust: 40, feelsLike: 6 },
+  "wet-good": { cloudCover: 80, code: 51, rainChance: 40 },
+  "wet-fair": { cloudCover: 90, code: 61, rainfall: 0.4, rainChance: 60, windSpeed: 9 },
+  "wet-poor": { cloudCover: 100, code: 63, rainfall: 2, rainChance: 90, windSpeed: 20 },
+  "dark-poor": {},
+};
+
+test.describe("behind a shared round", () => {
+  test.use({ viewport: { width: 1200, height: 630 } });
+
+  for (const [name, weather] of Object.entries(BACKDROPS)) {
+    test(name, async ({ page }, info) => {
+      test.skip(info.project.name !== "desktop", "there's only one size of them");
+      await setTheme(page, "light");
+      await serveWeather(page, {
+        ...FINE,
+        sunset: name.startsWith("dark") ? "2026-09-26T11:30" : FINE.sunset,
+        hours: FINE.hours.map((hour) => ({ ...hour, ...weather })),
+      });
+      await page.goto("/");
+      await settled(page);
+
+      const score = await page.getByRole("heading", { name: /out of 100 at/ }).textContent();
+      expect(name).toContain(toneFor(Number.parseInt(score ?? "", 10)));
+
+      await page.addStyleTag({
+        content: `section[aria-label="Your round"] { height: 630px }
+          section[aria-label="Your round"] > :not([aria-hidden]) { visibility: hidden }`,
+      });
+      // The weather's still coming in
+      await page.waitForTimeout(1500);
+      await page.screenshot({ path: `assets/share/${name}.jpg`, type: "jpeg", quality: 80 });
+    });
+  }
+});

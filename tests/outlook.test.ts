@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import { OUTLOOK_HOURS } from "@/lib/config";
-import type { HourlyReading, OutlookForecast } from "@/lib/forecast";
-import { bestHour, chosenWindow, courseTime, scoreOutlook } from "@/lib/outlook";
-import { heatBand, toneFor } from "@/lib/scoring";
+import { summariseRound, type HourlyReading, type OutlookForecast } from "@/lib/forecast";
+import { bestHour, betterTime, chosenWindow, courseTime, scoreOutlook } from "@/lib/outlook";
+import { heatBand, scoreRound, toneFor } from "@/lib/scoring";
 
 function hour(time: string, overrides: Partial<HourlyReading> = {}): HourlyReading {
   return {
@@ -61,7 +61,7 @@ describe("the clock at the course", () => {
 });
 
 describe("the grid", () => {
-  const days = scoreOutlook(forecastFor(["2026-06-01", "2026-06-02"]), EARLY);
+  const days = scoreOutlook(forecastFor(["2026-06-01", "2026-06-02"]), EARLY, 1);
 
   it("gives every day the same run of hours", () => {
     expect(days).toHaveLength(2);
@@ -73,7 +73,7 @@ describe("the grid", () => {
   it("scores each hour on its own conditions", () => {
     const midday = days[0].cells.find((cell) => cell.hour === 12);
     expect(midday?.score?.overall).toBeGreaterThan(90);
-    expect(midday?.reading?.time).toBe("2026-06-01T12:00");
+    expect(midday?.hours.at(0)?.time).toBe("2026-06-01T12:00");
   });
 
   it("scores a foul hour below a fair one on the same day", () => {
@@ -84,6 +84,7 @@ describe("the grid", () => {
           : {},
       ),
       EARLY,
+      1,
     )[0];
 
     const bad = foul.cells.find((cell) => cell.hour === 15);
@@ -98,7 +99,7 @@ describe("the grid", () => {
       hours: forecast.hours.filter((reading) => Number(reading.time.slice(11, 13)) < 18),
     };
 
-    const evening = scoreOutlook(short, EARLY)[0].cells.find((cell) => cell.hour === 19);
+    const evening = scoreOutlook(short, EARLY, 1)[0].cells.find((cell) => cell.hour === 19);
     expect(evening?.score).toBeNull();
     expect(evening?.sky).toBeNull();
   });
@@ -106,21 +107,71 @@ describe("the grid", () => {
   it("marks an hour that has been and gone, by the course's clock", () => {
     // 13:30 UTC is 14:30 at a course an hour ahead: two o'clock has gone and
     // three has not.
-    const day = scoreOutlook(forecastFor(["2026-06-01"]), new Date("2026-06-01T13:30:00Z"))[0];
+    const day = scoreOutlook(forecastFor(["2026-06-01"]), new Date("2026-06-01T13:30:00Z"), 1)[0];
 
     expect(day.cells.find((cell) => cell.hour === 14)?.past).toBe(true);
     expect(day.cells.find((cell) => cell.hour === 15)?.past).toBe(false);
   });
 
   it("still scores an hour that has gone, so the shape of the day survives", () => {
-    const day = scoreOutlook(forecastFor(["2026-06-01"]), new Date("2026-06-01T13:30:00Z"))[0];
+    const day = scoreOutlook(forecastFor(["2026-06-01"]), new Date("2026-06-01T13:30:00Z"), 1)[0];
     expect(day.cells.find((cell) => cell.hour === 8)?.score).not.toBeNull();
+  });
+});
+
+describe("a round from each tee time", () => {
+  const wetAtThree = forecastFor(["2026-06-01"], (_, at) =>
+    at === 15 ? { rainfall: 6, rainChance: 100 } : {},
+  );
+  const score = (length: number, hour: number) =>
+    scoreOutlook(wetAtThree, EARLY, length)[0].cells.find((cell) => cell.hour === hour)?.score
+      ?.overall ?? 0;
+
+  it("counts weather that comes on after you've teed off", () => {
+    expect(score(4, 13)).toBeLessThan(score(4, 9));
+    expect(score(1, 13)).toBe(score(1, 9));
+  });
+
+  it("says what the top of the page does about the same round", () => {
+    const hours = wetAtThree.hours.slice(13, 17);
+    const same = summariseRound({ ...wetAtThree.days[0], hours }, { startHour: 13, length: 4 });
+    expect(score(4, 13)).toBe(scoreRound(same).overall);
+  });
+
+  it("doesn't score a round the forecast stops in the middle of", () => {
+    const day = scoreOutlook(forecastFor(["2026-06-01"]), EARLY, 4)[0];
+    expect(day.cells.find((cell) => cell.hour === 20)?.score).not.toBeNull();
+    expect(day.cells.find((cell) => cell.hour === 21)?.score).toBeNull();
+  });
+});
+
+describe("a better time on the same day", () => {
+  const round = { date: "2026-06-01", startHour: 13, length: 2 };
+  const better = (rainy: number[], now = EARLY) => {
+    const forecast = forecastFor(["2026-06-01"], (_, at) =>
+      rainy.includes(at) ? { rainfall: 3, rainChance: 90 } : {},
+    );
+    return betterTime(scoreOutlook(forecast, now, 2), round);
+  };
+
+  it("offers the nearest that misses the rain", () => {
+    expect(better([14, 15, 16])?.cell.hour).toBe(12);
+    expect(better([14, 15, 16])?.by).toBeGreaterThan(20);
+  });
+
+  it("has nothing to offer when it's the same all day", () => {
+    expect(better([])).toBeNull();
+  });
+
+  it("won't send anybody out at a time that's gone, or hours away", () => {
+    expect(better([14, 15, 16], new Date("2026-06-01T11:30:00Z"))).toBeNull();
+    expect(better([10, 11, 12, 13, 14, 15, 16, 17])).toBeNull();
   });
 });
 
 describe("darkness", () => {
   // Sun up from 06:00 to 21:00, so 22:00 is outside it and 20:00 is not.
-  const day = scoreOutlook(forecastFor(["2026-06-01"]), EARLY)[0];
+  const day = scoreOutlook(forecastFor(["2026-06-01"]), EARLY, 1)[0];
 
   it("marks an hour outside the daylight", () => {
     expect(day.cells.find((cell) => cell.hour === 22)?.dark).toBe(true);
@@ -133,7 +184,7 @@ describe("darkness", () => {
       days: [{ date: "2026-12-01", sunrise: "2026-12-01T08:44", sunset: "2026-12-01T15:38" }],
     };
 
-    const cells = scoreOutlook(winter, new Date("2026-11-30T00:00:00Z"))[0].cells;
+    const cells = scoreOutlook(winter, new Date("2026-11-30T00:00:00Z"), 1)[0].cells;
     expect(cells.find((cell) => cell.hour === 7)?.dark).toBe(true);
     expect(cells.find((cell) => cell.hour === 10)?.dark).toBe(false);
     expect(cells.find((cell) => cell.hour === 16)?.dark).toBe(true);
@@ -146,13 +197,13 @@ describe("the pick of it", () => {
       date === "2026-06-02" && at === 14 ? {} : { cloudCover: 95 },
     );
 
-    expect(bestHour(scoreOutlook(forecast, EARLY))?.time).toBe("2026-06-02T14:00");
+    expect(bestHour(scoreOutlook(forecast, EARLY, 1))?.time).toBe("2026-06-02T14:00");
   });
 
   it("won't offer an hour that has already gone", () => {
     // The best weather of the run was this morning.
     const forecast = forecastFor(["2026-06-01"], (_, at) => (at === 8 ? {} : { cloudCover: 95 }));
-    const best = bestHour(scoreOutlook(forecast, new Date("2026-06-01T13:30:00Z")));
+    const best = bestHour(scoreOutlook(forecast, new Date("2026-06-01T13:30:00Z"), 1));
 
     expect(best?.past).toBe(false);
     expect(best?.hour).not.toBe(8);
