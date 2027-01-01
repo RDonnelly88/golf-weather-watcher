@@ -5,15 +5,18 @@ import { motion, useReducedMotion } from "motion/react";
 import { useId, useState } from "react";
 
 import Counter from "@/components/Counter";
+import CalendarButton from "@/components/round/CalendarButton";
 import RoundForm from "@/components/round/RoundForm";
 import ShareButton from "@/components/round/ShareButton";
 import Scene from "@/components/scene/Scene";
+import SoundToggle from "@/components/SoundToggle";
 import ThemeToggle from "@/components/ThemeToggle";
 import HourChips from "@/components/timeline/HourChips";
 import HourPanel from "@/components/timeline/HourPanel";
 import type { useFavouriteCourses } from "@/hooks/useFavouriteCourses";
 import { useLapse } from "@/hooks/useLapse";
 import type { RoundSettings } from "@/hooks/useRoundSettings";
+import { useSoundChoice } from "@/hooks/useSounds";
 import { finishTime, type RoundForecast } from "@/lib/forecast";
 import { EASE, SPRUNG } from "@/lib/motion";
 import type { betterTime } from "@/lib/outlook";
@@ -48,6 +51,7 @@ export default function RoundHero({
   /** Goes up each time they're asked to hit it again. */
   const [goes, setGoes] = useState(0);
   const [open, setOpen] = useState<number | null>(null);
+  const sound = useSoundChoice();
 
   const { course, date, teeTime, length } = settings;
   const asked = round && `${course.name} ${date} ${teeTime} ${length} ${round.overall}`;
@@ -70,6 +74,9 @@ export default function RoundHero({
           look={look}
           score={round?.overall ?? null}
           shot={shot}
+          live
+          sound={sound.on}
+          south={course.latitude < 0}
           className="absolute inset-0 -z-10"
         />
 
@@ -79,6 +86,7 @@ export default function RoundHero({
           </h1>
           <div className="flex items-center gap-2">
             {settings.date && <ShareButton settings={settings} />}
+            <SoundToggle on={sound.on} onToggle={sound.toggle} />
             <ThemeToggle />
           </div>
         </header>
@@ -104,11 +112,16 @@ export default function RoundHero({
               >
                 <Counter value={round.overall} duration={2.2} />
               </motion.p>
-              <p className="tabular rounded-full glass px-3 py-1 text-xs font-medium">
-                Out of 100, {forecast.source === "archive" ? "recorded" : "forecast"} from {teeTime}{" "}
-                to {finish.clock}
-                {finish.nextDay && " the next day"}
-              </p>
+              <div className="flex items-center gap-1.5">
+                <p className="tabular rounded-full glass px-3 py-1 text-xs font-medium">
+                  Out of 100, {forecast.source === "archive" ? "recorded" : "forecast"} from{" "}
+                  {teeTime} to {finish.clock}
+                  {finish.nextDay && " the next day"}
+                </p>
+                {forecast.source === "forecast" && forecast.zone && (
+                  <CalendarButton settings={settings} zone={forecast.zone} />
+                )}
+              </div>
             </>
           )}
           {better && (
@@ -174,7 +187,11 @@ export default function RoundHero({
           className="overflow-hidden bg-(--turf) px-3 pb-4 md:px-6 md:pb-6"
         >
           <div className="mx-auto max-w-3xl">
-            <HourPanel hour={opened} id={panelId} />
+            <HourPanel
+              hour={opened}
+              dark={forecast !== undefined && lookOf(opened, forecast).night > 0.5}
+              id={panelId}
+            />
           </div>
         </motion.div>
       )}

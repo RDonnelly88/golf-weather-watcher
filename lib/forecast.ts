@@ -57,6 +57,8 @@ export type RoundForecast = {
    * are different claims.
    */
   source: "forecast" | "archive";
+  /** The course's time zone, like "Europe/London". Null if it wasn't said. */
+  zone: string | null;
 };
 
 /**
@@ -163,7 +165,7 @@ function sightOf(hour: HourlyReading): number | null {
  * the mean, because one squall on the seventeenth is what you remember.
  */
 export function summariseRound(
-  forecast: Omit<RoundForecast, "source">,
+  forecast: Omit<RoundForecast, "source" | "zone">,
   request: Pick<RoundRequest, "startHour" | "length">,
 ): RoundConditions {
   const { hours } = forecast;

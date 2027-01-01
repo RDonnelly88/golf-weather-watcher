@@ -75,6 +75,7 @@ const ResponseSchema = z.object({
     })
     .optional(),
   utc_offset_seconds: z.number().optional(),
+  timezone: z.string().optional(),
 });
 
 type Parsed = z.infer<typeof ResponseSchema>;
@@ -226,6 +227,7 @@ export async function fetchRound(
     sunrise: data.daily?.sunrise?.[0] ?? null,
     sunset: data.daily?.sunset?.[0] ?? null,
     source,
+    zone: data.timezone ?? null,
   };
 }
 

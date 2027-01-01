@@ -38,6 +38,7 @@ describe("the picture that goes with a shared round", () => {
       sunrise: "2026-10-02T07:00",
       sunset: "2026-10-02T18:45",
       source: "forecast",
+      zone: "Europe/London",
     });
     const answer = await GET(new Request(LINK));
     expect(answer.headers.get("content-type")).toBe("image/png");

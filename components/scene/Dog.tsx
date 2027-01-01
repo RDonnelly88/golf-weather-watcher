@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Collie from "@/components/scene/Collie";
 import { GROUND, across, hazard, type World } from "@/components/scene/world";
 import type { Phase } from "@/hooks/useShot";
-import type { Lie } from "@/lib/scene";
+import type { Shot } from "@/lib/scene";
 
 /** From between the feet to the end of the nose, and a bit to spare. */
 const NOSE = 25;
@@ -24,7 +24,7 @@ const leaps = (world: World) => [hazard(world, "burn"), hazard(world, "bunker")]
  * Behind the ball, or behind whatever it's gone into. If that'd be on the golfer's feet, or standing in the burn or the
  * bunker, it's gone past to the first dry land and turned round.
  */
-function besideBall(world: World, { lie, along }: { lie: Lie; along: number }) {
+function besideBall(world: World, { lie, along }: Shot) {
   const ball = across(world, along);
   const spot = lie === "burn" || lie === "bunker" ? hazard(world, lie) : { from: ball, to: ball };
   const x = spot.from - NOSE;
@@ -47,13 +47,16 @@ export default function Dog({
   shot,
   world,
   pleased,
+  party,
   wet,
 }: {
   phase: Phase;
   /** Where the ball's going. Null until there's a shot. */
-  shot: { lie: Lie; along: number } | null;
+  shot: Shot | null;
   world: World;
   pleased: boolean;
+  /** It's gone in, and it's the best day there's ever been. */
+  party: boolean;
   wet: boolean;
 }) {
   const still = useReducedMotion();
@@ -102,7 +105,7 @@ export default function Dog({
         <motion.g
           initial={false}
           animate={{ y: pleased && !running ? [0, -12, 0, -7, 0] : 0 }}
-          transition={{ duration: 0.9, ease: "easeOut" }}
+          transition={{ duration: 0.9, ease: "easeOut", repeat: party ? 4 : 0 }}
         >
           <g transform={`scale(${facing} 1)`}>
             <Collie running={running} wet={wet} />

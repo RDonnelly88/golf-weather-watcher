@@ -54,6 +54,7 @@ function hour(at: number, overrides: Partial<HourlyReading> = {}): HourlyReading
 /** A good afternoon at the Old Course. */
 export const FINE: RoundForecast = {
   source: "forecast",
+  zone: "Europe/London",
   sunrise: `${DATE}T07:02`,
   sunset: `${DATE}T19:14`,
   hours: [
@@ -67,6 +68,7 @@ export const FINE: RoundForecast = {
 /** Scotland doing what Scotland does. */
 export const FOUL: RoundForecast = {
   source: "forecast",
+  zone: "Europe/London",
   sunrise: `${DATE}T07:02`,
   sunset: `${DATE}T19:14`,
   hours: [
@@ -123,9 +125,25 @@ export const FOUL: RoundForecast = {
   ],
 };
 
+/** The day everybody remembers. */
+export const PERFECT: RoundForecast = {
+  ...FINE,
+  hours: FINE.hours.map((reading) => ({
+    ...reading,
+    feelsLike: 19,
+    temperature: 19,
+    windSpeed: 1,
+    windGust: 3,
+    cloudCover: 0,
+    rainChance: 0,
+    code: 0,
+  })),
+};
+
 /** The archive, which knows what happened but not what was likely. */
 export const RECORDED: RoundForecast = {
   source: "archive",
+  zone: "Europe/London",
   sunrise: `${DATE}T07:02`,
   sunset: `${DATE}T19:14`,
   hours: FINE.hours.map((reading) => ({

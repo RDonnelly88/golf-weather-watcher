@@ -1,8 +1,8 @@
 import { AnimatePresence, motion, type TargetAndTransition } from "motion/react";
 
 import { GROUND } from "@/components/scene/world";
-import { IMPACT, SWING, type Phase } from "@/hooks/useShot";
-import { SPRUNG, WHACK } from "@/lib/motion";
+import { SWINGS, type Phase } from "@/hooks/useShot";
+import { LET_GO, SPRUNG, WHACK } from "@/lib/motion";
 import { kitFor, type Look } from "@/lib/scene";
 import type { Tone } from "@/lib/scoring";
 
@@ -10,18 +10,35 @@ import type { Tone } from "@/lib/scoring";
 const PIVOT = { transformBox: "view-box", originX: 0, originY: 0 } as const;
 
 /** Back, down through the ball, and round over the other shoulder. */
-const THROUGH = [0, 0.48, 0.56, IMPACT / SWING, 1];
+const THROUGH = [0, 0.48, 0.56, SWINGS.swing.impact, 1];
 const SWINGING = {
   arms: { rotate: [0, 128, 134, 0, -152] },
   club: { rotate: [0, 84, 92, 0, -96] },
   body: { rotate: [0, -5, -5, 2, 7] },
 } satisfies Record<string, TargetAndTransition>;
+/** As far back as somebody can pull it. */
+const BACK = { arms: 134, club: 92, body: -5 };
+/** From there, wherever they let go. */
+const DOWN = {
+  arms: { rotate: [null, 0, -152] },
+  club: { rotate: [null, 0, -96] },
+  body: { rotate: [null, 2, 7] },
+} satisfies Record<string, TargetAndTransition>;
 const HELD = { arms: { rotate: -152 }, club: { rotate: -96 }, body: { rotate: 7 } };
 const ADDRESSED = { arms: { rotate: 0 }, club: { rotate: 0 }, body: { rotate: 0 } };
 
-function posed(phase: Phase, part: keyof typeof HELD) {
+function posed(phase: Phase, part: keyof typeof HELD, pull: number | null) {
+  if (pull !== null) {
+    return { animate: { rotate: BACK[part] * pull }, transition: { duration: 0.08 } };
+  }
   if (phase === "swing") {
-    return { animate: SWINGING[part], transition: { ...WHACK, times: THROUGH, duration: SWING } };
+    const { lasts } = SWINGS.swing;
+    return { animate: SWINGING[part], transition: { ...WHACK, times: THROUGH, duration: lasts } };
+  }
+  if (phase === "down") {
+    const { lasts, impact } = SWINGS.down;
+    const times = [0, impact / lasts, 1];
+    return { animate: DOWN[part], transition: { ...LET_GO, times, duration: lasts } };
   }
   // Once they've finished, the club's left where it got to, as it's on its way out of the picture
   const held = phase === "watch" || (phase === "stand" && part !== "body");
@@ -92,10 +109,20 @@ function Brolly({ insideOut }: { insideOut: boolean }) {
   );
 }
 
-/** The wee dog, who's been brought along and has opinions. */
 const HAPPY: TargetAndTransition = {
   y: [0, -15, 0, -9, 0],
   transition: { duration: 0.95, ease: "easeOut" },
+};
+const ECSTATIC: TargetAndTransition = {
+  y: [0, -22, 0, -18, 0],
+  rotate: [0, -7, 0, 7, 0],
+  transition: { duration: 0.9, ease: "easeOut", repeat: 4 },
+};
+/** Away up in the air, and back down on the head it came off. */
+const THROWN: TargetAndTransition = {
+  y: [0, -74, 0],
+  rotate: [0, 190, 360],
+  transition: { duration: 1.5, times: [0, 0.5, 1], ease: ["easeOut", "easeIn"], repeat: 2 },
 };
 
 /**
@@ -107,14 +134,20 @@ const HAPPY: TargetAndTransition = {
 export default function Golfer({
   look,
   phase,
+  pull,
   mood,
+  party,
   x,
   id,
 }: {
   look: Look;
   phase: Phase;
+  /** How far back somebody's holding the club, from nought to one. Null when nobody is. */
+  pull: number | null;
   /** How the shot turned out. Null until there's been one. */
   mood: Tone | null;
+  /** It's gone in. */
+  party: boolean;
   x: number;
   id: string;
 }) {
@@ -128,7 +161,7 @@ export default function Golfer({
     <g transform={`translate(${x} ${GROUND})`}>
       <ellipse cy="2" rx="26" ry="4.5" fill="var(--shade)" />
 
-      <motion.g initial={false} animate={chuffed ? HAPPY : { y: 0 }}>
+      <motion.g initial={false} animate={party ? ECSTATIC : chuffed ? HAPPY : { y: 0, rotate: 0 }}>
         {/* Legs: in tartan, or out in the sun */}
         <path
           d="M-4 -40 L-10 -3 M4 -40 L10 -3"
@@ -157,7 +190,7 @@ export default function Golfer({
         />
 
         <g transform="translate(0 -40)">
-          <motion.g style={PIVOT} initial={false} {...posed(phase, "body")}>
+          <motion.g style={PIVOT} initial={false} {...posed(phase, "body", pull)}>
             <path d="M-9 3 L-12 -25 C-12 -32 12 -32 12 -25 L9 3 Z" fill="var(--jumper)" />
             <path
               d="M-4.5 -30 L0 -24 L4.5 -30"
@@ -190,7 +223,9 @@ export default function Golfer({
                     <circle cx="6.5" cy="-1.5" r="1.4" fill="var(--hole)" />
                   </>
                 )}
-                <Hat hat={kit.hat} blowing={look.blowing} />
+                <motion.g initial={false} animate={party ? THROWN : { y: 0, rotate: 0 }}>
+                  <Hat hat={kit.hat} blowing={look.blowing} />
+                </motion.g>
                 {kit.torch && (
                   <g>
                     <linearGradient id={`${id}-beam`}>
@@ -211,9 +246,9 @@ export default function Golfer({
               transition={{ duration: 0.1 }}
             >
               <g transform="translate(0 -24)">
-                <motion.g style={PIVOT} initial={false} {...posed(phase, "arms")}>
+                <motion.g style={PIVOT} initial={false} {...posed(phase, "arms", pull)}>
                   <g transform="translate(3 27)">
-                    <motion.g style={PIVOT} initial={false} {...posed(phase, "club")}>
+                    <motion.g style={PIVOT} initial={false} {...posed(phase, "club", pull)}>
                       <path
                         d="M0 -3 L9 35"
                         stroke="var(--steel)"

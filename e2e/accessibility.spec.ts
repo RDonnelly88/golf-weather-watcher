@@ -37,6 +37,15 @@ for (const colorScheme of ["light", "dark"] as const) {
       expect(await problems(page)).toEqual([]);
     });
 
+    test("nor do the calendars to choose from", async ({ page }) => {
+      await serveWeather(page);
+      await page.goto("/");
+      await page.getByRole("button", { name: "Add to calendar" }).click();
+      const choices = page.getByRole("dialog", { name: "Add to calendar" });
+      await expect(choices).toHaveCSS("opacity", "1");
+      expect(await problems(page)).toEqual([]);
+    });
+
     test("nor does the course picker, or the scores to shoot", async ({ page }) => {
       await serveWeather(page);
       await saveHandicap(page);

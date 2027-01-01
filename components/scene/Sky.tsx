@@ -1,6 +1,7 @@
 import { motion } from "motion/react";
 
 import { HORIZON, TALL, type World } from "@/components/scene/world";
+import { litMoon } from "@/lib/moon";
 import { CHANGE } from "@/lib/motion";
 import type { Look } from "@/lib/scene";
 
@@ -30,6 +31,8 @@ const CLOUDS = [
   { x: 0.6, y: 0.4, size: 1.15, from: 0.8 },
 ] as const;
 
+const MOON = 15;
+
 const CLOUD =
   "M-34 12 C-48 12 -48 -4 -34 -5 C-34 -20 -12 -24 -6 -13 C2 -24 22 -20 22 -6 C38 -8 42 12 28 12 Z";
 
@@ -38,12 +41,15 @@ export default function Sky({
   look,
   world,
   top,
+  south,
   id,
 }: {
   look: Look;
   world: World;
   /** The highest part of the drawing that shows, so the sun isn't off the top of a short one. */
   top: number;
+  /** Below the equator, where the moon's the other way up. */
+  south: boolean;
   id: string;
 }) {
   const { width } = world;
@@ -96,11 +102,14 @@ export default function Sky({
         {STARS.map(([x, y, size]) => (
           <circle key={x} cx={x * width} cy={top + y * room} r={size} fill="var(--chalk)" />
         ))}
-        <path
-          d="M9 -13 A15 15 0 1 0 15 7 A12 12 0 0 1 9 -13 Z"
-          transform={`translate(${width * 0.88} ${top + room * 0.62})`}
+        {/* Tipped over a bit, as it usually is, and the other way round from the south */}
+        <g
+          transform={`translate(${width * 0.88} ${top + room * 0.62}) scale(${south ? -1 : 1} 1) rotate(20)`}
           fill="var(--moon)"
-        />
+        >
+          <circle r={MOON} opacity="0.14" />
+          <path d={litMoon(look.moon, MOON)} />
+        </g>
       </motion.g>
 
       <motion.g

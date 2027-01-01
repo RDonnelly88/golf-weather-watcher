@@ -89,6 +89,7 @@ describe("choosing a model", () => {
 describe("summarising a round", () => {
   const forecast: RoundForecast = {
     source: "forecast",
+    zone: null,
     sunrise: "2026-09-26T07:02",
     sunset: "2026-09-26T19:14",
     hours: [
