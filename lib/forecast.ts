@@ -44,6 +44,10 @@ export type HourlyReading = {
   visibility: number | null;
   /** What the course is still holding from the rain before this hour, in mm. See lib/ground.ts. */
   ground: number | null;
+  /** How cold the ground is once it's been through the night, in °C. See lib/frost.ts. */
+  turf: number | null;
+  /** Whether that's from a forecast of the ground, or the air's is standing in for it. */
+  turfGiven: boolean;
   /** WMO code — see lib/weather-codes.ts */
   code: number;
 };
@@ -189,6 +193,8 @@ export function summariseRound(
     sight: hours.map(sightOf),
     // As it is on the first tee. What falls after that's the rain's to answer for
     ground: hours.at(0)?.ground ?? null,
+    turf: hours.map((hour) => hour.turf),
+    turfGiven: hours.every((hour) => hour.turfGiven),
     thunder: hours.some((hour) => describeSky(hour.code).kind === "thunderstorm"),
     daylight:
       forecast.sunrise && forecast.sunset

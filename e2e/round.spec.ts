@@ -43,11 +43,11 @@ test.describe("the round", () => {
     await expect(page.getByText(/comes off again: 40 − \d+ = \d+$/)).toBeVisible();
 
     await page.getByRole("button", { name: /^Frost/ }).click();
-    await expect(page.getByRole("heading", { name: "Frost -2.0°C" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Frost -3.0°C at the ground" })).toBeVisible();
     await expect(page.getByRole("heading", { name: /^Temperature penalty/ })).toHaveCount(0);
 
     await page.getByRole("button", { name: /^Frost/ }).click();
-    await expect(page.getByRole("heading", { name: "Frost -2.0°C" })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: "Frost -3.0°C at the ground" })).toHaveCount(0);
   });
 
   test("keeps every figure in the sum on the one line", async ({ page }) => {

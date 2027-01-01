@@ -26,6 +26,8 @@ const FORECAST: OutlookForecast = {
     uvIndex: 3,
     visibility: 20,
     ground: 2,
+    turf: 12,
+    turfGiven: true,
     code: 1,
   })),
 };
@@ -53,6 +55,16 @@ describe("how sure it is", () => {
     const all = ranges(split((member) => member));
     expect(all[stamp(14)][1] - all[stamp(14)][0]).toBeGreaterThan(30);
     expect(all[stamp(10)][1]).toBe(all[stamp(10)][0]);
+  });
+
+  it("isn't when they can't agree whether the ground's frozen", () => {
+    const chilly = { ...FORECAST, hours: FORECAST.hours.map((hour) => ({ ...hour, turf: 1 })) };
+    const apart = [13, 15, 16, 17, 17, 17, 18, 19, 20, 21].map(
+      (temperature) => new Map(HOURS.map((at) => [stamp(at), { temperature }])),
+    );
+    const [low, high] =
+      certaintyOf(chilly, apart, 2, new Date(`${DATE}T00:30:00Z`))[stamp(10)] ?? [];
+    expect(high - low).toBeGreaterThan(10);
   });
 
   it("isn't swung by one of them", () => {

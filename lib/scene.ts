@@ -38,7 +38,7 @@ const KIT = {
   iciclesBelow: -5,
 } as const;
 
-/** The air has to be this cold before the ground starts going white, and this cold to finish. */
+/** How cold the ground is when it starts going white, and when it's done. */
 const FROST = { from: 2, full: -1 } as const;
 
 export type Look = {
@@ -143,7 +143,9 @@ export function lookOf(
     blowing: Math.sin((hour.windDirection * Math.PI) / 180) > 0 ? -1 : 1,
     temperature: hour.temperature,
     feelsLike: hour.feelsLike,
-    frost: snow ? 1 : clamp((FROST.from - hour.temperature) / (FROST.from - FROST.full)),
+    frost: snow
+      ? 1
+      : clamp((FROST.from - (hour.turf ?? hour.temperature)) / (FROST.from - FROST.full)),
     moon: moonAt(hour.time),
     overhead: sunOverhead(hour.time),
     puddles: (hour.ground ?? 0) >= PUDDLES.most ? 2 : (hour.ground ?? 0) >= PUDDLES.some ? 1 : 0,

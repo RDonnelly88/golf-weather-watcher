@@ -26,6 +26,8 @@ function conditions(overrides: Partial<RoundConditions> = {}): RoundConditions {
     rainChance: 5,
     sight: [20, 20, 20, 20],
     ground: 2,
+    turf: [12, 12, 12, 12],
+    turfGiven: true,
     thunder: false,
     daylight: { start: 13 * 60, end: 17 * 60, sunrise: 6 * 60, sunset: 20 * 60 },
     ...overrides,
@@ -166,7 +168,7 @@ describe("the round", () => {
     const rounds = [
       conditions(),
       conditions({ windSpeed: 24, windGust: 40 }),
-      conditions({ thunder: true, sight: [0.3, 0.6, 2, 9], temperature: 1, feelsLike: -3 }),
+      conditions({ thunder: true, sight: [0.3, 0.6, 2, 9], turf: [-2, 0, 1, 3], feelsLike: -3 }),
     ];
     for (const each of rounds) {
       const round = scoreRound(each);
@@ -196,7 +198,7 @@ describe("the round", () => {
   it.each([
     ["a gale", { windSpeed: 45, windGust: 60 }],
     ["a downpour", { rainfall: 20, rainChance: 100 }],
-    ["a hard frost", { temperature: -5, feelsLike: -8 }],
+    ["a hard frost", { temperature: -5, feelsLike: -8, turf: [-5] }],
     ["thunder", { thunder: true }],
     ["a course that's under water", { ground: 60 }],
   ])("doesn't let sunshine make up for %s", (_, spoiled) => {
@@ -218,13 +220,13 @@ describe("the round", () => {
 
   it("marks it down for fog and for frost, and doesn't when nobody said", () => {
     expect(scoreRound(conditions({ sight: [0.2, 0.2] })).hazards).toMatchObject([{ key: "fog" }]);
-    expect(scoreRound(conditions({ temperature: 0 })).hazards).toMatchObject([{ key: "frost" }]);
+    expect(scoreRound(conditions({ turf: [0] })).hazards).toMatchObject([{ key: "frost" }]);
     expect(scoreRound(conditions({ sight: [null, null] })).hazards).toEqual([]);
   });
 
   it("carries the workings of whatever marks it down", () => {
     const { hazards } = scoreRound(
-      conditions({ temperature: 1, sight: [0.5, 0.5], thunder: true, ground: 20 }),
+      conditions({ turf: [1, 1], sight: [0.5, 0.5], thunder: true, ground: 20 }),
     );
     for (const { at, curve, times } of hazards) {
       if (curve === null || at === null) continue;
@@ -236,6 +238,18 @@ describe("the round", () => {
       ["frost", 1],
       ["ground", 20],
     ]);
+  });
+
+  it("goes by the ground for frost, however mild the air is, and says which it went by", () => {
+    const frost = (turf: number[], turfGiven = true) =>
+      scoreRound(conditions({ temperature: 5, turf, turfGiven })).hazards.at(0);
+    expect(frost([0, 0, 4, 6])).toMatchObject({
+      key: "frost",
+      times: 0.88,
+      reading: "0.0 to 6.0°C at the ground",
+    });
+    expect(frost([4, 4])).toBeUndefined();
+    expect(frost([-1], false)?.reading).toBe("-1.0°C in the air");
   });
 
   it("doesn't pick one place on the hill for fog that comes and goes", () => {

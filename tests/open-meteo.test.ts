@@ -9,7 +9,7 @@ const DRY = "never";
 const COURSE = { latitude: 56.34, longitude: -2.8 };
 
 /** Answers the way the service does: every hour of the days it's asked for, and when the sun's up on each. */
-function answer(url: URL, rainOn: string) {
+function answer(url: URL, rainOn: string, frostOn: string) {
   const [from = "", to = ""] = ["start_date", "end_date"].map((key) => url.searchParams.get(key));
   const days: string[] = [];
   for (let day = from ?? ""; day <= (to ?? ""); day = hourStamp(day, 24).slice(0, 10)) {
@@ -27,6 +27,11 @@ function answer(url: URL, rainOn: string) {
       cloud_cover: all(20),
       precipitation: time.map((at) => (at.startsWith(rainOn) ? 2 : 0)),
       et0_fao_evapotranspiration: all(0),
+      // It stops short, the way it does a week ahead
+      soil_temperature_0cm: time.map((at) => {
+        if (at >= "2026-10-03") return null;
+        return at.startsWith(frostOn) && at.slice(11) < "08:00" ? -3 : 3;
+      }),
     },
     daily: {
       time: days,
@@ -45,13 +50,15 @@ function addressOf(asked: Parameters<typeof fetch>[0] | undefined): URL {
 describe("asking for the weather", () => {
   const service = vi.fn<typeof fetch>();
   let rainOn = DRY;
+  let frostOn = DRY;
 
   beforeEach(() => {
     rainOn = DRY;
+    frostOn = DRY;
     vi.useFakeTimers({ now: NOW });
     vi.stubGlobal("fetch", service);
     service.mockImplementation((url) =>
-      Promise.resolve(Response.json(answer(addressOf(url), rainOn))),
+      Promise.resolve(Response.json(answer(addressOf(url), rainOn, frostOn))),
     );
   });
   afterEach(() => {
@@ -65,6 +72,20 @@ describe("asking for the weather", () => {
     expect((await fetchRound(round)).hours[0]?.ground).toBe(0);
     rainOn = "2026-09-27";
     expect((await fetchRound(round)).hours[0]?.ground).toBeGreaterThan(20);
+  });
+
+  it("knows the ground's still frozen from the night, when it's mild by the time it's played", async () => {
+    frostOn = round.date;
+    const early = await fetchRound({ ...round, startHour: 8 });
+    expect(early.hours.map(({ turf }) => turf)).toEqual([0, 0, 0, 3]);
+    expect(early.hours.every(({ temperature, turfGiven }) => temperature === 15 && turfGiven)).toBe(
+      true,
+    );
+  });
+
+  it("goes by the air, and says so, past the end of what's forecast for the ground", async () => {
+    const { hours } = await fetchRound({ ...round, date: "2026-10-05" });
+    expect(hours[0]).toMatchObject({ turf: 15, turfGiven: false });
   });
 
   it("gives the hours and the sun of the day that's played, and none of the days before", async () => {

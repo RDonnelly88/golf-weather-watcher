@@ -70,10 +70,15 @@ Then whichever of rain, wind and temperature is worst takes more off, if it's
 bad enough. Sunshine doesn't make up for a gale.
 
 What's left is multiplied by how much of the round there's daylight for, and cut
-again for thunder, fog, frozen ground and a course that's still wet. That last one
-counts the rain of the five days before: half of it drains away every day, and the
-sun and the wind take some more. Open an hour to see how it'll be underfoot, and
-look for the puddles.
+again for thunder, fog, frozen ground and a course that's still wet.
+
+Frost goes by how cold the ground is rather than the air, and ground that froze
+overnight stays frozen until it's had the warmth to thaw. The ground's only
+forecast for about a week, so after that it goes by the air.
+
+A wet course counts the rain of the five days before: half of it drains away every
+day, and the sun and the wind take some more. Open an hour to see how it'll be
+underfoot, and look for the puddles.
 
 The curves, weights and thresholds live in `lib/scoring.ts`, which is pure and
 has the tests. Nothing else in the app decides what a score is, and the grid

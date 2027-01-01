@@ -11,6 +11,7 @@ import {
   type RoundRequest,
   type OutlookForecast,
 } from "@/lib/forecast";
+import { turfOf } from "@/lib/frost";
 import { DAYS_BEFORE, groundOf } from "@/lib/ground";
 
 /**
@@ -30,7 +31,8 @@ const ENSEMBLE_URL = "https://ensemble-api.open-meteo.com/v1/ensemble";
  * Reanalysis has no notion of a probability — it is a record of what happened,
  * so the chance of rain was either nought or a hundred — and carries neither
  * UV index nor visibility. Asking for them turns the whole request into an
- * error rather than an omission, so the two lists differ.
+ * error rather than an omission, so the two lists differ. It has the top few
+ * inches of soil, but not the surface, which is the bit that freezes.
  */
 const COMMON_HOURLY = [
   "temperature_2m",
@@ -47,7 +49,12 @@ const COMMON_HOURLY = [
   "et0_fao_evapotranspiration",
 ];
 
-const FORECAST_ONLY_HOURLY = ["precipitation_probability", "uv_index", "visibility"];
+const FORECAST_ONLY_HOURLY = [
+  "precipitation_probability",
+  "uv_index",
+  "visibility",
+  "soil_temperature_0cm",
+];
 
 const numbers = z.array(z.number().nullable());
 
@@ -69,6 +76,7 @@ const ResponseSchema = z.object({
     precipitation_probability: numbers.optional(),
     uv_index: numbers.optional(),
     visibility: numbers.optional(),
+    soil_temperature_0cm: numbers.optional(),
   }),
   daily: z
     .object({
@@ -104,7 +112,7 @@ function reading(
   time: string,
   index: number,
   hourly: z.infer<typeof ResponseSchema>["hourly"],
-  ground: number | null,
+  course: Pick<HourlyReading, "ground" | "turf" | "turfGiven">,
 ): HourlyReading {
   const at = (values: (number | null)[] | undefined): number | null => values?.[index] ?? null;
 
@@ -129,7 +137,7 @@ function reading(
     rainChance: at(hourly.precipitation_probability),
     uvIndex: at(hourly.uv_index),
     visibility: visibilityMetres === null ? null : visibilityMetres / 1000,
-    ground,
+    ...course,
     code: at(hourly.weather_code) ?? 0,
   };
 }
@@ -202,10 +210,17 @@ function readings(hourly: Parsed["hourly"]): Map<string, HourlyReading> {
       drying: hourly.et0_fao_evapotranspiration?.[index] ?? null,
     })),
   );
+  const surface = hourly.soil_temperature_0cm;
+  // Only some of the forecasts do the ground, and they don't go as far ahead
+  const turf = turfOf(hourly.temperature_2m.map((air, index) => surface?.[index] ?? air));
   return new Map(
     hourly.time.map((time, index) => [
       time,
-      reading(time, index, hourly, ground.at(index) ?? null),
+      reading(time, index, hourly, {
+        ground: ground.at(index) ?? null,
+        turf: turf.at(index) ?? null,
+        turfGiven: typeof surface?.[index] === "number",
+      }),
     ]),
   );
 }
