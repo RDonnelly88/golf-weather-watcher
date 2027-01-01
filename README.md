@@ -16,7 +16,7 @@
   <img alt="React 19" src="https://img.shields.io/badge/React-19-12352a?logo=react&logoColor=61dafb" />
   <img alt="TypeScript 7" src="https://img.shields.io/badge/TypeScript-7-12352a?logo=typescript&logoColor=3178c6" />
   <img alt="Tailwind CSS 4" src="https://img.shields.io/badge/Tailwind_CSS-4-12352a?logo=tailwindcss&logoColor=38bdf8" />
-  <img alt="Node 22" src="https://img.shields.io/badge/Node-22-12352a?logo=nodedotjs&logoColor=5fa04e" />
+  <img alt="Node 24" src="https://img.shields.io/badge/Node-24-12352a?logo=nodedotjs&logoColor=5fa04e" />
   <img alt="Tested with Vitest and Playwright" src="https://img.shields.io/badge/tested_with-Vitest_%26_Playwright-166b45?logo=vitest&logoColor=white" />
   <a href="https://open-meteo.com"><img alt="Weather: Open-Meteo" src="https://img.shields.io/badge/weather-Open--Meteo-2f8f63" /></a>
 </p>

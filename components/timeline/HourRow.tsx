@@ -14,6 +14,7 @@ import { useState } from "react";
 import { TONE } from "@/components/score/tone";
 import { SkyIcon } from "@/components/timeline/SkyIcon";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { cn } from "@/lib/cn";
 import {
   CHILL_DEGREES,
   MUGGY_DEW_POINT,
@@ -23,7 +24,6 @@ import {
   uvBand,
 } from "@/lib/comfort";
 import type { HourlyReading } from "@/lib/forecast";
-import { cn } from "@/lib/utils";
 import { describeSky } from "@/lib/weather-codes";
 import { arrowRotation, compassPoint } from "@/lib/wind";
 

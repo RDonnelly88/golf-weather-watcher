@@ -14,9 +14,9 @@ import { ScoreBar } from "@/components/score/ScoreBar";
 import { TONE } from "@/components/score/tone";
 import { SkyIcon } from "@/components/timeline/SkyIcon";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/cn";
 import type { HourCell } from "@/lib/outlook";
 import { toneFor } from "@/lib/scoring";
-import { cn } from "@/lib/utils";
 import { compassPoint } from "@/lib/wind";
 
 /**
@@ -37,7 +37,7 @@ export default function HourDetail({
   cell: HourCell | null;
   onChoose: (choice: { date: string; teeTime: string }) => void;
 }) {
-  // See the note in CLAUDE.md: MotionConfig drops transforms, not fades.
+  // MotionConfig drops movement and keeps fades, and this should do neither.
   const still = useReducedMotion();
 
   if (!cell?.score || !cell.reading) {

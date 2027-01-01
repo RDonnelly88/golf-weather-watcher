@@ -8,10 +8,11 @@ import HeatCell from "@/components/outlook/HeatCell";
 import HourDetail from "@/components/outlook/HourDetail";
 import { HEAT_STEPS } from "@/components/score/heat";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { cn } from "@/lib/cn";
 import { OUTLOOK, OUTLOOK_HOURS, type Course } from "@/lib/config";
 import type { OutlookForecast } from "@/lib/forecast";
+import { SWEEP } from "@/lib/motion";
 import { bestHour, chosenWindow, scoreOutlook, type ChosenRound } from "@/lib/outlook";
-import { cn } from "@/lib/utils";
 
 /** Wide enough to tap, which is what decides when the grid starts scrolling. */
 const CELL = "2.25rem";
@@ -184,7 +185,7 @@ export default function OutlookGrid({
                 <motion.span
                   aria-hidden
                   layout
-                  transition={{ type: "spring", stiffness: 90, damping: 18 }}
+                  transition={SWEEP}
                   className="pointer-events-none z-20 -m-0.5 rounded-md border-2 border-accent"
                   style={{
                     gridColumn: `${outline.column} / span ${outline.span}`,

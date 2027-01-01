@@ -5,8 +5,8 @@ import { Moon } from "lucide-react";
 
 import { heatFill } from "@/components/score/heat";
 import { SkyIcon } from "@/components/timeline/SkyIcon";
+import { cn } from "@/lib/cn";
 import type { HourCell } from "@/lib/outlook";
-import { cn } from "@/lib/utils";
 
 /**
  * One hour of one day.

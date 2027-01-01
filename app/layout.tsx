@@ -1,7 +1,9 @@
+import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, Outfit } from "next/font/google";
 
 import { Providers } from "@/components/providers";
+import { SITE } from "@/lib/site";
 import { themeInitScript } from "@/lib/theme";
 
 import "./globals.css";
@@ -23,7 +25,10 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE),
   title: "Golf Weather Watcher",
+  openGraph: { siteName: "Golf Weather Watcher", type: "website", locale: "en_GB" },
+  twitter: { card: "summary_large_image" },
   description: "Score the weather for a round of golf, anywhere, hour by hour.",
 };
 
@@ -52,6 +57,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="min-h-screen antialiased">
         <Providers>{children}</Providers>
+        {/* Counts visits, without cookies. Vercel serves its script, so there's nothing to load anywhere else */}
+        {process.env.VERCEL && <Analytics />}
       </body>
     </html>
   );
