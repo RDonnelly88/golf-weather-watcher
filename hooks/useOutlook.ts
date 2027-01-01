@@ -3,8 +3,8 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { fetchOutlook } from "@/lib/api";
-import type { OutlookForecast } from "@/lib/forecast";
 import type { Course } from "@/lib/config";
+import type { OutlookForecast } from "@/lib/forecast";
 
 /**
  * The week ahead at one course.

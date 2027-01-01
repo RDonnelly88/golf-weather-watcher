@@ -3,10 +3,10 @@
 import { format, parseISO } from "date-fns";
 import { Moon } from "lucide-react";
 
-import type { HourCell } from "@/lib/outlook";
-import { cn } from "@/lib/utils";
 import { heatFill } from "@/components/score/heat";
 import { SkyIcon } from "@/components/timeline/SkyIcon";
+import type { HourCell } from "@/lib/outlook";
+import { cn } from "@/lib/utils";
 
 /**
  * One hour of one day.
@@ -59,7 +59,7 @@ export default function HeatCell({
     return (
       <div
         style={at}
-        className="cell-in h-9 rounded border border-dashed border-border"
+        className="h-9 cell-in rounded border border-dashed border-border"
         title={`No forecast for ${when}`}
       />
     );
@@ -69,7 +69,7 @@ export default function HeatCell({
     return (
       <div
         style={at}
-        className="cell-in flex h-9 items-center justify-center rounded border border-border bg-surface-2/60"
+        className="flex h-9 cell-in items-center justify-center rounded border border-border bg-surface-2/60"
         title={`Dark at ${when}`}
       >
         <Moon className="h-3 w-3 text-muted-foreground/60" aria-hidden />
@@ -87,7 +87,7 @@ export default function HeatCell({
       onClick={onPin}
       aria-pressed={selected}
       className={cn(
-        "cell-in focus-ring flex h-9 items-center justify-center rounded transition-[filter,outline] text-score-foreground",
+        "focus-ring flex h-9 cell-in items-center justify-center rounded text-score-foreground transition-[filter,outline]",
         heatFill(cell.score.overall),
         // Already been and gone: still worth seeing the shape of, not worth
         // considering.
@@ -96,7 +96,7 @@ export default function HeatCell({
         // green outlines a row apart is two things looking like one.
         selected
           ? "z-10 outline outline-2 outline-offset-1 outline-foreground/60"
-          : "hover:brightness-110"
+          : "hover:brightness-110",
       )}
     >
       {cell.sky && <SkyIcon kind={cell.sky.kind} className="h-4 w-4 text-current" />}

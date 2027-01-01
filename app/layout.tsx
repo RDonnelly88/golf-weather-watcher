@@ -1,8 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, Outfit } from "next/font/google";
 
-import { themeInitScript } from "@/lib/theme";
 import { Providers } from "@/components/providers";
+import { themeInitScript } from "@/lib/theme";
+
 import "./globals.css";
 
 // Self-hosted at build time by next/font — no runtime request to Google, no
@@ -23,8 +24,7 @@ const plexMono = IBM_Plex_Mono({
 
 export const metadata: Metadata = {
   title: "Golf Weather Watcher",
-  description:
-    "Score the weather for a round of golf, anywhere, hour by hour.",
+  description: "Score the weather for a round of golf, anywhere, hour by hour.",
 };
 
 export const viewport: Viewport = {
@@ -39,13 +39,13 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en-GB" className={`${outfit.variable} ${plexMono.variable}`} suppressHydrationWarning>
+    <html
+      lang="en-GB"
+      className={`${outfit.variable} ${plexMono.variable}`}
+      suppressHydrationWarning
+    >
       <head>
         {/* Must run before paint — see themeInitScript. */}
         <script

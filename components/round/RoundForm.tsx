@@ -2,14 +2,14 @@
 
 import { Star } from "lucide-react";
 
-import type { RoundSettings } from "@/hooks/useRoundSettings";
-import type { useFavouriteCourses } from "@/hooks/useFavouriteCourses";
 import CourseField from "@/components/round/CourseField";
 import DateField from "@/components/round/DateField";
 import TeeTimeField from "@/components/round/TeeTimeField";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
+import type { useFavouriteCourses } from "@/hooks/useFavouriteCourses";
+import type { RoundSettings } from "@/hooks/useRoundSettings";
 import { cn } from "@/lib/utils";
 
 /**
@@ -59,10 +59,7 @@ export default function RoundForm({
               onClick={() => favourites.toggle(settings.course)}
               disabled={!favourites.ready}
             >
-              <Star
-                className={cn("h-4 w-4", kept && "fill-current text-accent")}
-                aria-hidden
-              />
+              <Star className={cn("h-4 w-4", kept && "fill-current text-accent")} aria-hidden />
             </Button>
           </div>
         </div>

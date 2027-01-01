@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
 import { ChevronDown } from "lucide-react";
+import { useState } from "react";
 
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import {
   EXPECTED_NINE,
   NEUTRAL_SLOPE,
@@ -12,11 +13,6 @@ import {
   type TeeSet,
 } from "@/lib/handicap";
 import { cn } from "@/lib/utils";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
 
 /** A line of arithmetic, with the sum it comes to set apart from it. */
 function Line({ children, value }: { children: React.ReactNode; value: string }) {
@@ -68,23 +64,20 @@ export default function Working({ tee, index }: { tee: TeeSet; index: number }) 
         <div className="mt-2 rounded-lg border border-border bg-surface-2/40 p-3">
           <Heading>The shots you get</Heading>
           <p className="pretty mb-1 text-xs text-muted-foreground">
-            Your index measured against this card: how it slopes, and how its
-            rating sits against its par.
+            Your index measured against this card: how it slopes, and how its rating sits against
+            its par.
             {nine && " Over nine holes the index is halved, because an index describes eighteen."}
           </p>
-          <Line
-            value={`${formatHandicap(strokes, 0)} shots`}
-          >
-            {nine ? `(${formatHandicap(index)} ÷ 2)` : formatHandicap(index)} × (
-            {tee.slopeRating} ÷ {NEUTRAL_SLOPE}) + ({tee.courseRating} −{" "}
-            {tee.par})
+          <Line value={`${formatHandicap(strokes, 0)} shots`}>
+            {nine ? `(${formatHandicap(index)} ÷ 2)` : formatHandicap(index)} × ({tee.slopeRating} ÷{" "}
+            {NEUTRAL_SLOPE}) + ({tee.courseRating} − {tee.par})
           </Line>
 
           <Heading>What a round is worth</Heading>
           <p className="pretty mb-1 text-xs text-muted-foreground">
-            The course taken back out of the score, so a round here can be
-            compared with a round anywhere. Taking {level} — the score that
-            means you played to your handicap — as the example.
+            The course taken back out of the score, so a round here can be compared with a round
+            anywhere. Taking {level} — the score that means you played to your handicap — as the
+            example.
             {nine && " The nine you play, then the nine you don't."}
           </p>
           <Line value={parts.played.toFixed(2)}>
@@ -94,36 +87,30 @@ export default function Working({ tee, index }: { tee: TeeSet; index: number }) 
           {nine && (
             <>
               <Line value={`+ ${parts.expected.toFixed(2)}`}>
-                ({formatHandicap(index)} × {EXPECTED_NINE.perIndex} +{" "}
-                {EXPECTED_NINE.offset}) ÷ {EXPECTED_NINE.divisor}
+                ({formatHandicap(index)} × {EXPECTED_NINE.perIndex} + {EXPECTED_NINE.offset}) ÷{" "}
+                {EXPECTED_NINE.divisor}
               </Line>
               <Line value={parts.total.toFixed(1)}>
-                {(parts.played + parts.expected).toFixed(2)}, carried to one
-                decimal place
+                {(parts.played + parts.expected).toFixed(2)}, carried to one decimal place
               </Line>
 
               <Heading>The nine you didn&apos;t play</Heading>
               <p className="pretty text-xs text-muted-foreground">
-                A nine is made up to eighteen holes as it is posted, by adding
-                the differential a player off {formatHandicap(index)} is
-                expected to return over the nine missing from it. That is the
-                second line above, and every figure in it but your index is
-                fixed: it comes from your index alone — not from this course,
-                and not from how you went round — so a good nine still makes a
-                good differential.
+                A nine is made up to eighteen holes as it is posted, by adding the differential a
+                player off {formatHandicap(index)} is expected to return over the nine missing from
+                it. That is the second line above, and every figure in it but your index is fixed:
+                it comes from your index alone — not from this course, and not from how you went
+                round — so a good nine still makes a good differential.
               </p>
               <p className="pretty mt-2 text-xs text-muted-foreground">
-                It does mean half of every nine-hole differential is an
-                assumption rather than something you did. A very good nine is
-                pulled back toward the middle by the ordinary half bolted onto
-                it, which is worth knowing before you go out to chase a number.
+                It does mean half of every nine-hole differential is an assumption rather than
+                something you did. A very good nine is pulled back toward the middle by the ordinary
+                half bolted onto it, which is worth knowing before you go out to chase a number.
               </p>
             </>
           )}
 
-          {!nine && (
-            <Line value={parts.total.toFixed(1)}>carried to one decimal place</Line>
-          )}
+          {!nine && <Line value={parts.total.toFixed(1)}>carried to one decimal place</Line>}
         </div>
       </CollapsibleContent>
     </Collapsible>

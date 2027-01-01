@@ -92,8 +92,22 @@ describe("summarising a round", () => {
     sunrise: "2026-09-26T07:02",
     sunset: "2026-09-26T19:14",
     hours: [
-      hour("2026-09-26T13:00", { temperature: 14, windSpeed: 6, windGust: 10, rainfall: 0.2, rainChance: 20, cloudCover: 20 }),
-      hour("2026-09-26T14:00", { temperature: 16, windSpeed: 10, windGust: 22, rainfall: 0.4, rainChance: 40, cloudCover: 60 }),
+      hour("2026-09-26T13:00", {
+        temperature: 14,
+        windSpeed: 6,
+        windGust: 10,
+        rainfall: 0.2,
+        rainChance: 20,
+        cloudCover: 20,
+      }),
+      hour("2026-09-26T14:00", {
+        temperature: 16,
+        windSpeed: 10,
+        windGust: 22,
+        rainfall: 0.4,
+        rainChance: 40,
+        cloudCover: 60,
+      }),
     ],
   };
 
@@ -126,7 +140,7 @@ describe("summarising a round", () => {
   it("falls back to the wind when an hour carries no gust", () => {
     const gustless = summariseRound(
       { ...forecast, hours: [hour("2026-09-26T13:00", { windSpeed: 9, windGust: null })] },
-      { startHour: 13, length: 1 }
+      { startHour: 13, length: 1 },
     );
     expect(gustless.windGust).toBe(9);
   });
@@ -134,7 +148,7 @@ describe("summarising a round", () => {
   it("leaves daylight unknown when the day carried no sun times", () => {
     const sunless = summariseRound(
       { ...forecast, sunrise: null, sunset: null },
-      { startHour: 13, length: 2 }
+      { startHour: 13, length: 2 },
     );
     expect(sunless.daylight).toBeUndefined();
   });

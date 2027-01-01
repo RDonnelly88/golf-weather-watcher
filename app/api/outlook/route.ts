@@ -25,10 +25,7 @@ export async function GET(request: Request) {
   }
 
   try {
-    const week = await fetchOutlook(
-      { ...parsed.data, days: OUTLOOK.days },
-      request.signal
-    );
+    const week = await fetchOutlook({ ...parsed.data, days: OUTLOOK.days }, request.signal);
     return NextResponse.json(week, {
       headers: {
         "cache-control": `public, s-maxage=${CACHE_SECONDS}, stale-while-revalidate=${CACHE_SECONDS}`,
@@ -38,9 +35,6 @@ export async function GET(request: Request) {
     if (error instanceof ForecastError) {
       return NextResponse.json({ error: error.message }, { status: 502 });
     }
-    return NextResponse.json(
-      { error: "Could not reach the weather service." },
-      { status: 502 }
-    );
+    return NextResponse.json({ error: "Could not reach the weather service." }, { status: 502 });
   }
 }

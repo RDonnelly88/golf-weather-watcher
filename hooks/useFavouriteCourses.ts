@@ -17,7 +17,7 @@ const StoredSchema = z.array(
     name: z.string().min(1),
     latitude: z.number().min(-90).max(90),
     longitude: z.number().min(-180).max(180),
-  })
+  }),
 );
 
 /**
@@ -46,9 +46,8 @@ export function useFavouriteCourses() {
   }, []);
 
   const isSaved = useCallback(
-    (course: Course) =>
-      courses.some((saved) => courseKey(saved) === courseKey(course)),
-    [courses]
+    (course: Course) => courses.some((saved) => courseKey(saved) === courseKey(course)),
+    [courses],
   );
 
   const toggle = useCallback((course: Course) => {
@@ -57,8 +56,7 @@ export function useFavouriteCourses() {
       const without = current.filter((saved) => courseKey(saved) !== key);
       // Toggling off is the removal; toggling on appends, so the order people
       // added them in is the order they see.
-      const next =
-        without.length === current.length ? [...current, course] : without;
+      const next = without.length === current.length ? [...current, course] : without;
 
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(next));

@@ -29,8 +29,7 @@ const NOMINATIM_URL = "https://nominatim.openstreetmap.org/search";
  * don't. A contact address is part of what it asks for; the repository stands
  * in for one.
  */
-const USER_AGENT =
-  "golf-weather-watcher (https://github.com/RDonnelly88/golf-weather-watcher)";
+const USER_AGENT = "golf-weather-watcher (https://github.com/RDonnelly88/golf-weather-watcher)";
 
 const ResultSchema = z.object({
   place_id: z.number(),
@@ -72,11 +71,7 @@ function toPlace(result: Result): Place {
   };
 }
 
-async function query(
-  search: string,
-  limit: number,
-  signal?: AbortSignal
-): Promise<Result[]> {
+async function query(search: string, limit: number, signal?: AbortSignal): Promise<Result[]> {
   const params = new URLSearchParams({
     q: search,
     format: "json",
@@ -103,16 +98,11 @@ async function query(
  * search is skipped when the words already say golf, and the two run in turn
  * rather than together to stay inside one request a second.
  */
-export async function searchPlaces(
-  search: string,
-  signal?: AbortSignal
-): Promise<Place[]> {
+export async function searchPlaces(search: string, signal?: AbortSignal): Promise<Place[]> {
   const term = search.trim();
   if (term.length < SEARCH.minQueryLength) return [];
 
-  const courses = GOLF.test(term)
-    ? []
-    : await query(`${term} golf course`, 3, signal);
+  const courses = GOLF.test(term) ? [] : await query(`${term} golf course`, 3, signal);
   const general = await query(term, SEARCH.maxResults, signal);
 
   const seen = new Set<number>();

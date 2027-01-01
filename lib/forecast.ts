@@ -116,7 +116,7 @@ export function hourStamp(date: string, hour: number): string {
  */
 export function roundHours(request: Pick<RoundRequest, "date" | "startHour" | "length">): string[] {
   return Array.from({ length: request.length }, (_, i) =>
-    hourStamp(request.date, request.startHour + i)
+    hourStamp(request.date, request.startHour + i),
   );
 }
 
@@ -147,7 +147,7 @@ function mean(values: number[]): number {
  */
 export function summariseRound(
   forecast: RoundForecast,
-  request: Pick<RoundRequest, "startHour" | "length">
+  request: Pick<RoundRequest, "startHour" | "length">,
 ): RoundConditions {
   const { hours } = forecast;
   const chances = hours
@@ -160,10 +160,7 @@ export function summariseRound(
   return {
     temperature: mean(hours.map((hour) => hour.temperature)),
     windSpeed: mean(hours.map((hour) => hour.windSpeed)),
-    windGust: Math.max(
-      0,
-      ...hours.map((hour) => hour.windGust ?? hour.windSpeed)
-    ),
+    windGust: Math.max(0, ...hours.map((hour) => hour.windGust ?? hour.windSpeed)),
     cloudCover: mean(hours.map((hour) => hour.cloudCover)),
     rainfall: hours.reduce((total, hour) => total + hour.rainfall, 0),
     rainChance: mean(chances),
@@ -186,10 +183,7 @@ export function summariseRound(
  * out loud, because a clock reading 02:00 under a date reading yesterday is
  * the sort of thing nobody reads twice.
  */
-export function finishTime(
-  teeTime: string,
-  length: number
-): { clock: string; nextDay: boolean } {
+export function finishTime(teeTime: string, length: number): { clock: string; nextDay: boolean } {
   const [hours, minutes] = teeTime.split(":").map(Number);
   const finish = hours + length;
 

@@ -199,8 +199,7 @@ export function scoreTemperature(temperature: number): FactorScore {
 
 export function scoreWind(windSpeed: number, windGust: number): FactorScore {
   const band = bandFor(windSpeed, WIND_BANDS);
-  const gusty =
-    windGust > GUST.minSpeed && windGust > windSpeed + GUST.aboveWind;
+  const gusty = windGust > GUST.minSpeed && windGust > windSpeed + GUST.aboveWind;
   const score = gusty ? Math.round(band.score * GUST.penalty) : band.score;
 
   return {
@@ -369,8 +368,7 @@ export function verdictFor(overall: number, daylight: number): string {
   if (daylight === 0) return DARK_VERDICT;
   if (daylight <= GLOOM_DAYLIGHT) return GLOOM_VERDICT;
   return (
-    VERDICTS.find((verdict) => overall >= verdict.from)?.text ??
-    VERDICTS[VERDICTS.length - 1].text
+    VERDICTS.find((verdict) => overall >= verdict.from)?.text ?? VERDICTS[VERDICTS.length - 1].text
   );
 }
 

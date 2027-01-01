@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import {
   ChevronDown,
   Cloud,
@@ -10,17 +9,14 @@ import {
   Wind,
   type LucideIcon,
 } from "lucide-react";
+import { useState } from "react";
 
-import { WEIGHTS, toneFor, type FactorKey, type FactorScore } from "@/lib/scoring";
-import { cn } from "@/lib/utils";
 import { ScoreBar } from "@/components/score/ScoreBar";
 import { TONE } from "@/components/score/tone";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
 import { Card, CardContent } from "@/components/ui/card";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { WEIGHTS, toneFor, type FactorKey, type FactorScore } from "@/lib/scoring";
+import { cn } from "@/lib/utils";
 
 const ICONS: Record<FactorKey, LucideIcon> = {
   rain: CloudRain,
@@ -69,16 +65,14 @@ export default function FactorCard({ factor }: { factor: FactorScore }) {
             </p>
           </div>
 
-          <p className={cn("tabular shrink-0 text-2xl font-bold leading-none", tone.text)}>
+          <p className={cn("tabular shrink-0 text-2xl leading-none font-bold", tone.text)}>
             {factor.score}
           </p>
         </div>
 
         <ScoreBar score={factor.score} className="mt-3" />
 
-        {factor.note && (
-          <p className="mt-2 text-xs text-muted-foreground">{factor.note}</p>
-        )}
+        {factor.note && <p className="mt-2 text-xs text-muted-foreground">{factor.note}</p>}
 
         <Collapsible open={open} onOpenChange={setOpen} className="mt-2">
           <CollapsibleTrigger className="focus-ring flex w-full items-center justify-between rounded-md py-1 text-xs text-muted-foreground transition-colors hover:text-foreground">
@@ -101,7 +95,7 @@ export default function FactorCard({ factor }: { factor: FactorScore }) {
                     "flex items-center justify-between rounded-md border px-2 py-1 text-xs",
                     band.active
                       ? tone.soft
-                      : "border-transparent bg-surface-2/60 text-muted-foreground"
+                      : "border-transparent bg-surface-2/60 text-muted-foreground",
                   )}
                 >
                   <span>{band.label}</span>

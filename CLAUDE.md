@@ -13,8 +13,8 @@ npm run check          # typecheck → lint → knip → unit tests
 
 This must pass. Also run, when relevant:
 
-| Changed | Run |
-|---|---|
+| Changed         | Run                                                   |
+| --------------- | ----------------------------------------------------- |
 | Anything visual | `npm run e2e:shots`, then **look at the screenshots** |
 
 Don't claim something works because it compiles. The build passing and the
@@ -141,19 +141,19 @@ exit.
 
 ## Where things live
 
-| | |
-|---|---|
-| `lib/config.ts` | Every tunable value. Bands and weights are NOT here — the model owns them |
-| `lib/scoring.ts` | The scoring model, pure and tested |
-| `lib/forecast.ts` | The shape of a round and of an outlook, and the pure work of summarising one |
-| `lib/outlook.ts` | The fortnight cut into hours and scored, pure and tested |
-| `lib/open-meteo.ts` | The weather, from whichever of the two models holds the day |
-| `lib/places.ts` | Course search |
-| `lib/comfort.ts` | The readings that don't score but change what you pack |
-| `lib/handicap.ts` | The World Handicap System's arithmetic, pure and tested |
-| `lib/weather-codes.ts` | WMO codes to a label and a picture |
-| `tests/` | Unit tests over the pure logic in `lib/` |
-| `e2e/` | Playwright; `screenshots.spec.ts` is the visual record |
+|                        |                                                                              |
+| ---------------------- | ---------------------------------------------------------------------------- |
+| `lib/config.ts`        | Every tunable value. Bands and weights are NOT here — the model owns them    |
+| `lib/scoring.ts`       | The scoring model, pure and tested                                           |
+| `lib/forecast.ts`      | The shape of a round and of an outlook, and the pure work of summarising one |
+| `lib/outlook.ts`       | The fortnight cut into hours and scored, pure and tested                     |
+| `lib/open-meteo.ts`    | The weather, from whichever of the two models holds the day                  |
+| `lib/places.ts`        | Course search                                                                |
+| `lib/comfort.ts`       | The readings that don't score but change what you pack                       |
+| `lib/handicap.ts`      | The World Handicap System's arithmetic, pure and tested                      |
+| `lib/weather-codes.ts` | WMO codes to a label and a picture                                           |
+| `tests/`               | Unit tests over the pure logic in `lib/`                                     |
+| `e2e/`                 | Playwright; `screenshots.spec.ts` is the visual record                       |
 
 ## Conventions
 

@@ -119,9 +119,7 @@ describe("score differential", () => {
 
   it("returns less than the score suggests on a hard course", () => {
     const hard: TeeSet = { ...WHITES, slopeRating: 140 };
-    expect(scoreDifferential(85, hard, 12)).toBeLessThan(
-      scoreDifferential(85, WHITES, 12)
-    );
+    expect(scoreDifferential(85, hard, 12)).toBeLessThan(scoreDifferential(85, WHITES, 12));
   });
 
   it("makes a nine up to eighteen with the expected differential", () => {
@@ -131,7 +129,7 @@ describe("score differential", () => {
 
   it("expects more of the missing nine from a higher index", () => {
     expect(scoreDifferential(43, WHITES_NINE, 24)).toBeGreaterThan(
-      scoreDifferential(43, WHITES_NINE, 12)
+      scoreDifferential(43, WHITES_NINE, 12),
     );
   });
 
@@ -159,7 +157,7 @@ describe("the two halves of a nine-hole differential", () => {
     for (const score of [40, 41, 42, 43, 44, 45, 46, 47, 48]) {
       for (const index of [0, 6.3, 12, 20, 28.7, 36]) {
         expect(differentialParts(score, WHITES_NINE, index).total).toBe(
-          scoreDifferential(score, WHITES_NINE, index)
+          scoreDifferential(score, WHITES_NINE, index),
         );
       }
     }
@@ -241,9 +239,7 @@ describe("numbers that can't have come off a card", () => {
 
   it("catches an eighteen-hole rating typed against a nine", () => {
     // The way it gets in: par retyped for the nine, the rating left behind.
-    expect(teeFaults({ ...WHITES_NINE, courseRating: 72.6 })).toEqual([
-      "courseRating",
-    ]);
+    expect(teeFaults({ ...WHITES_NINE, courseRating: 72.6 })).toEqual(["courseRating"]);
   });
 
   it("catches a rating far enough from par to be another course", () => {
@@ -264,9 +260,7 @@ describe("numbers that can't have come off a card", () => {
   });
 
   it("takes a par three course over nine", () => {
-    expect(
-      teeFaults({ ...WHITES_NINE, par: 27, courseRating: 26.4, slopeRating: 82 })
-    ).toEqual([]);
+    expect(teeFaults({ ...WHITES_NINE, par: 27, courseRating: 26.4, slopeRating: 82 })).toEqual([]);
   });
 
   it("catches a slope outside the range the system defines", () => {
@@ -275,9 +269,11 @@ describe("numbers that can't have come off a card", () => {
   });
 
   it("names every field that is wrong, not just the first", () => {
-    expect(
-      teeFaults({ ...WHITES_NINE, par: 300, courseRating: 10, slopeRating: 300 })
-    ).toEqual(["par", "slopeRating", "courseRating"]);
+    expect(teeFaults({ ...WHITES_NINE, par: 300, courseRating: 10, slopeRating: 300 })).toEqual([
+      "par",
+      "slopeRating",
+      "courseRating",
+    ]);
   });
 });
 

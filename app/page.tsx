@@ -1,25 +1,25 @@
 "use client";
 
-import { useMemo } from "react";
 import { TriangleAlert } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
+import { useMemo } from "react";
 
-import { summariseRound } from "@/lib/forecast";
-import { scoreRound } from "@/lib/scoring";
-import { startHourOf, useForecast } from "@/hooks/useForecast";
-import { useOutlook } from "@/hooks/useOutlook";
-import { useFavouriteCourses } from "@/hooks/useFavouriteCourses";
-import { useHandicap } from "@/hooks/useHandicap";
-import { useRoundSettings } from "@/hooks/useRoundSettings";
+import HandicapCard from "@/components/handicap/HandicapCard";
+import OutlookGrid from "@/components/outlook/OutlookGrid";
 import RoundForm from "@/components/round/RoundForm";
 import RoundHeading from "@/components/RoundHeading";
-import OverallScore from "@/components/score/OverallScore";
 import FactorCard from "@/components/score/FactorCard";
-import RoundTimeline from "@/components/timeline/RoundTimeline";
-import OutlookGrid from "@/components/outlook/OutlookGrid";
-import HandicapCard from "@/components/handicap/HandicapCard";
+import OverallScore from "@/components/score/OverallScore";
 import ThemeToggle from "@/components/ThemeToggle";
+import RoundTimeline from "@/components/timeline/RoundTimeline";
 import { Card, CardContent } from "@/components/ui/card";
+import { useFavouriteCourses } from "@/hooks/useFavouriteCourses";
+import { startHourOf, useForecast } from "@/hooks/useForecast";
+import { useHandicap } from "@/hooks/useHandicap";
+import { useOutlook } from "@/hooks/useOutlook";
+import { useRoundSettings } from "@/hooks/useRoundSettings";
+import { summariseRound } from "@/lib/forecast";
+import { scoreRound } from "@/lib/scoring";
 
 /**
  * The one page.
@@ -45,7 +45,11 @@ const ARRIVING = {
 
 const CARD = {
   hidden: { opacity: 0, y: 12 },
-  shown: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] } },
+  shown: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.35, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] },
+  },
 };
 
 export default function Page() {
@@ -68,10 +72,10 @@ export default function Page() {
             summariseRound(forecast, {
               startHour: startHourOf(settings),
               length: settings.length,
-            })
+            }),
           )
         : null,
-    [forecast, settings]
+    [forecast, settings],
   );
 
   return (
@@ -80,8 +84,8 @@ export default function Page() {
         <div>
           <h1 className="page-title">Golf Weather Watcher</h1>
           <p className="page-subtitle">
-            Is it worth getting the clubs out? Pick a course, a date and a tee
-            time, and the weather for those hours is scored out of a hundred.
+            Is it worth getting the clubs out? Pick a course, a date and a tee time, and the weather
+            for those hours is scored out of a hundred.
           </p>
         </div>
         <ThemeToggle />
@@ -96,9 +100,7 @@ export default function Page() {
               <TriangleAlert className="mt-0.5 h-5 w-5 shrink-0 text-poor" aria-hidden />
               <div>
                 <h2 className="section-title">No score for that round</h2>
-                <p className="pretty mt-1 text-sm text-muted-foreground">
-                  {error.message}
-                </p>
+                <p className="pretty mt-1 text-sm text-muted-foreground">{error.message}</p>
               </div>
             </CardContent>
           </Card>
@@ -182,9 +184,7 @@ export default function Page() {
 
         {/* Independent of the weather: it needs a course and your own numbers,
             neither of which waits on a forecast. */}
-        {handicap.ready && (
-          <HandicapCard course={settings.course} handicap={handicap} />
-        )}
+        {handicap.ready && <HandicapCard course={settings.course} handicap={handicap} />}
       </section>
     </main>
   );

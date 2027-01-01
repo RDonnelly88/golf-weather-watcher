@@ -1,4 +1,5 @@
 import { fileURLToPath } from "node:url";
+
 import { defineConfig } from "vitest/config";
 
 // Unit tests target the pure logic in lib/ — the scoring model, the weather

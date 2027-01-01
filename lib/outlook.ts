@@ -90,8 +90,7 @@ export function scoreOutlook(forecast: OutlookForecast, now: Date): OutlookDay[]
         // The daylight factor is nought only when the hour is wholly outside
         // it, which is exactly the question being asked here.
         dark:
-          score !== null &&
-          score.factors.find((factor) => factor.key === "daylight")?.score === 0,
+          score !== null && score.factors.find((factor) => factor.key === "daylight")?.score === 0,
         past,
       };
     }),
@@ -129,7 +128,7 @@ export interface ChosenRound {
  */
 export function chosenWindow(
   round: ChosenRound,
-  date: string
+  date: string,
 ): { firstHour: number; lastHour: number } | null {
   if (round.date !== date) return null;
 

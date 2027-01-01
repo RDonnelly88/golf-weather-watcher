@@ -1,18 +1,14 @@
 "use client";
 
-import { useState } from "react";
 import { addDays, format, parseISO } from "date-fns";
 import { enGB } from "date-fns/locale";
 import { CalendarDays } from "lucide-react";
+import { useState } from "react";
 
-import { FORECAST } from "@/lib/config";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { FORECAST } from "@/lib/config";
 
 /**
  * The day of the round.

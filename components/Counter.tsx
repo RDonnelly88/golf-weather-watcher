@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
 import { animate, useReducedMotion } from "motion/react";
+import { useEffect, useRef, useState } from "react";
 
 /**
  * A number that arrives rather than appears.

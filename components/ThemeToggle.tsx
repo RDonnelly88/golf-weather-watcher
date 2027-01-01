@@ -1,17 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { Monitor, Moon, Sun } from "lucide-react";
+import { useEffect, useState } from "react";
 
-import {
-  THEME_STORAGE_KEY,
-  isThemeChoice,
-  type ThemeChoice,
-} from "@/lib/theme";
-import {
-  SegmentedControl,
-  SegmentedControlItem,
-} from "@/components/ui/segmented-control";
+import { SegmentedControl, SegmentedControlItem } from "@/components/ui/segmented-control";
+import { THEME_STORAGE_KEY, isThemeChoice, type ThemeChoice } from "@/lib/theme";
 
 const OPTIONS: { value: ThemeChoice; label: string; Icon: typeof Sun }[] = [
   { value: "light", label: "Light", Icon: Sun },

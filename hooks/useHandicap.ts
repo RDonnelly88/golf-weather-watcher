@@ -65,11 +65,9 @@ const TeesSchema = z.array(z.unknown()).transform((entries): TeeSet[] =>
     const { nine, ...eighteen } = entry;
     return [
       { ...eighteen, holes: 18 as const },
-      ...(nine
-        ? [{ id: `${entry.id}-9`, name: entry.name, holes: 9 as const, ...nine }]
-        : []),
+      ...(nine ? [{ id: `${entry.id}-9`, name: entry.name, holes: 9 as const, ...nine }] : []),
     ];
-  })
+  }),
 );
 
 const StoredSchema = z.object({
@@ -123,23 +121,23 @@ export function useHandicap() {
 
   const setIndex = useCallback(
     (index: number | null) => write({ ...stored, index }),
-    [stored, write]
+    [stored, write],
   );
 
   const teesFor = useCallback(
     (courseKey: string): TeeSet[] => stored.tees[courseKey] ?? [],
-    [stored]
+    [stored],
   );
 
   const chosenFor = useCallback(
     (courseKey: string): string | null => stored.chosen[courseKey] ?? null,
-    [stored]
+    [stored],
   );
 
   const choose = useCallback(
     (courseKey: string, teeId: string) =>
       write({ ...stored, chosen: { ...stored.chosen, [courseKey]: teeId } }),
-    [stored, write]
+    [stored, write],
   );
 
   /** Adds a set of tees, or replaces the one with the same id. */
@@ -160,7 +158,7 @@ export function useHandicap() {
         chosen: { ...stored.chosen, [courseKey]: tee.id },
       });
     },
-    [stored, write]
+    [stored, write],
   );
 
   const removeTee = useCallback(
@@ -171,7 +169,7 @@ export function useHandicap() {
 
       write({ ...stored, tees: { ...stored.tees, [courseKey]: left }, chosen });
     },
-    [stored, write]
+    [stored, write],
   );
 
   return {

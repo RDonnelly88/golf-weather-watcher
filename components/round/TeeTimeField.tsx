@@ -1,7 +1,5 @@
 "use client";
 
-import { ROUND } from "@/lib/config";
-import { finishTime } from "@/lib/forecast";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -10,6 +8,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { ROUND } from "@/lib/config";
+import { finishTime } from "@/lib/forecast";
 
 /**
  * When you tee off and how long you'll be out.
@@ -47,10 +47,7 @@ export default function TeeTimeField({
           />
         </div>
 
-        <Select
-          value={String(length)}
-          onValueChange={(next) => onChange({ length: Number(next) })}
-        >
+        <Select value={String(length)} onValueChange={(next) => onChange({ length: Number(next) })}>
           <SelectTrigger className="w-32" aria-label="Round length">
             <SelectValue />
           </SelectTrigger>
@@ -65,8 +62,7 @@ export default function TeeTimeField({
       </div>
 
       <p className="mt-1.5 text-xs text-muted-foreground">
-        Back in the clubhouse by{" "}
-        <span className="tabular">{finish.clock}</span>
+        Back in the clubhouse by <span className="tabular">{finish.clock}</span>
         {finish.nextDay && " the next day"}.
       </p>
     </div>

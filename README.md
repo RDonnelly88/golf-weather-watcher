@@ -55,13 +55,13 @@ question you ask on the first tee.
 Five things, four of which are weighted against each other and one of which
 multiplies the rest.
 
-| | |
-|---|---|
-| **Rain** | What falls over the round, or the risk of it when nothing does |
-| **Temperature** | Average over the round; fifteen to twenty is the top band |
-| **Wind** | Average over the round, with a penalty for gusts well above it |
-| **Cloud** | Average cover, because a round in the sun is a better round |
-| **Daylight** | How much of the round is played in light. Nought in the dark |
+|                 |                                                                |
+| --------------- | -------------------------------------------------------------- |
+| **Rain**        | What falls over the round, or the risk of it when nothing does |
+| **Temperature** | Average over the round; fifteen to twenty is the top band      |
+| **Wind**        | Average over the round, with a penalty for gusts well above it |
+| **Cloud**       | Average cover, because a round in the sun is a better round    |
+| **Daylight**    | How much of the round is played in light. Nought in the dark   |
 
 The exact weights, bands and thresholds live in `lib/scoring.ts`, which is pure
 and has the tests. Nothing else in the app decides what a score is — the

@@ -1,6 +1,6 @@
+import { TONE } from "@/components/score/tone";
 import { toneFor } from "@/lib/scoring";
 import { cn } from "@/lib/utils";
-import { TONE } from "@/components/score/tone";
 
 /**
  * A score out of a hundred, as a length.
@@ -17,7 +17,7 @@ export function ScoreBar({ score, className }: { score: number; className?: stri
       <div
         className={cn(
           "h-full rounded-full transition-[width] duration-500 ease-out",
-          TONE[toneFor(score)].fill
+          TONE[toneFor(score)].fill,
         )}
         style={{ width: `${Math.max(0, Math.min(100, score))}%` }}
       />

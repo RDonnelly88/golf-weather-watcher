@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { arrowRotation, compassPoint } from "@/lib/wind";
 import { describeSky } from "@/lib/weather-codes";
+import { arrowRotation, compassPoint } from "@/lib/wind";
 
 describe("compass points", () => {
   it("names the cardinals", () => {

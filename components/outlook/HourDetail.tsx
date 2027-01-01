@@ -11,14 +11,14 @@
 import { format, parseISO } from "date-fns";
 import { motion, useReducedMotion } from "motion/react";
 
-import type { HourCell } from "@/lib/outlook";
-import { toneFor } from "@/lib/scoring";
-import { compassPoint } from "@/lib/wind";
-import { cn } from "@/lib/utils";
 import { ScoreBar } from "@/components/score/ScoreBar";
 import { TONE } from "@/components/score/tone";
 import { SkyIcon } from "@/components/timeline/SkyIcon";
 import { Button } from "@/components/ui/button";
+import type { HourCell } from "@/lib/outlook";
+import { toneFor } from "@/lib/scoring";
+import { cn } from "@/lib/utils";
+import { compassPoint } from "@/lib/wind";
 
 /**
  * Everything about the hour under the pointer.
@@ -89,10 +89,10 @@ export default function HourDetail({
               </span>
             </p>
             <p className="tabular mt-1 text-sm text-muted-foreground">
-              {Math.round(reading.temperature)}°C, feels like{" "}
-              {Math.round(reading.feelsLike)}°C · {Math.round(reading.windSpeed)} mph{" "}
-              {compassPoint(reading.windDirection)}
-              {reading.windGust !== null && reading.windGust > reading.windSpeed + 2 &&
+              {Math.round(reading.temperature)}°C, feels like {Math.round(reading.feelsLike)}°C ·{" "}
+              {Math.round(reading.windSpeed)} mph {compassPoint(reading.windDirection)}
+              {reading.windGust !== null &&
+                reading.windGust > reading.windSpeed + 2 &&
                 `, gusting ${Math.round(reading.windGust)}`}{" "}
               · {Math.round(reading.cloudCover)}% cloud ·{" "}
               {reading.rainfall > 0 ? `${reading.rainfall.toFixed(1)} mm` : "dry"}
@@ -101,14 +101,10 @@ export default function HourDetail({
           </div>
 
           <div className="flex shrink-0 items-center gap-3">
-            <p className={cn("tabular text-2xl font-bold leading-none", tone.text)}>
+            <p className={cn("tabular text-2xl leading-none font-bold", tone.text)}>
               {score.overall}
             </p>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => onChoose({ date, teeTime: clock })}
-            >
+            <Button size="sm" variant="outline" onClick={() => onChoose({ date, teeTime: clock })}>
               Take a proper look
             </Button>
           </div>
@@ -117,15 +113,13 @@ export default function HourDetail({
         <dl className="mt-3 grid gap-x-6 gap-y-1.5 sm:grid-cols-2 lg:grid-cols-3">
           {score.factors.map((factor) => (
             <div key={factor.key} className="flex items-center gap-2">
-              <dt className="w-20 shrink-0 text-xs text-muted-foreground">
-                {factor.label}
-              </dt>
+              <dt className="w-20 shrink-0 text-xs text-muted-foreground">{factor.label}</dt>
               <dd className="flex min-w-0 flex-1 items-center gap-2">
                 <ScoreBar score={factor.score} className="h-1.5 flex-1" />
                 <span
                   className={cn(
                     "tabular w-7 shrink-0 text-right text-xs font-medium",
-                    TONE[toneFor(factor.score)].text
+                    TONE[toneFor(factor.score)].text,
                   )}
                 >
                   {factor.score}

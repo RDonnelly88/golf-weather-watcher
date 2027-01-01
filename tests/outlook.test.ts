@@ -30,7 +30,7 @@ function hour(time: string, overrides: Partial<HourlyReading> = {}): HourlyReadi
 /** Whole days of hourly weather, with the sun up from six until nine. */
 function forecastFor(
   dates: string[],
-  overrides: (date: string, at: number) => Partial<HourlyReading> = () => ({})
+  overrides: (date: string, at: number) => Partial<HourlyReading> = () => ({}),
 ): OutlookForecast {
   return {
     utcOffsetSeconds: 3600,
@@ -41,8 +41,8 @@ function forecastFor(
     })),
     hours: dates.flatMap((date) =>
       Array.from({ length: 24 }, (_, at) =>
-        hour(`${date}T${String(at).padStart(2, "0")}:00`, overrides(date, at))
-      )
+        hour(`${date}T${String(at).padStart(2, "0")}:00`, overrides(date, at)),
+      ),
     ),
   };
 }
@@ -53,15 +53,11 @@ const EARLY = new Date("2026-06-01T00:30:00Z");
 describe("the clock at the course", () => {
   it("reads the course's wall clock, not the reader's", () => {
     // Midnight UTC is midday in New Zealand.
-    expect(courseTime(12 * 3600, new Date("2026-06-01T00:00:00Z"))).toBe(
-      "2026-06-01T12:00"
-    );
+    expect(courseTime(12 * 3600, new Date("2026-06-01T00:00:00Z"))).toBe("2026-06-01T12:00");
   });
 
   it("goes back a day when the course is behind", () => {
-    expect(courseTime(-5 * 3600, new Date("2026-06-01T02:00:00Z"))).toBe(
-      "2026-05-31T21:00"
-    );
+    expect(courseTime(-5 * 3600, new Date("2026-06-01T02:00:00Z"))).toBe("2026-05-31T21:00");
   });
 });
 
@@ -86,9 +82,9 @@ describe("the grid", () => {
       forecastFor(["2026-06-01"], (_, at) =>
         at === 15
           ? { rainfall: 3, rainChance: 95, windSpeed: 25, temperature: 5, cloudCover: 100 }
-          : {}
+          : {},
       ),
-      EARLY
+      EARLY,
     )[0];
 
     const bad = foul.cells.find((cell) => cell.hour === 15);
@@ -100,14 +96,10 @@ describe("the grid", () => {
     const forecast = forecastFor(["2026-06-01"]);
     const short: OutlookForecast = {
       ...forecast,
-      hours: forecast.hours.filter(
-        (reading) => Number(reading.time.slice(11, 13)) < 18
-      ),
+      hours: forecast.hours.filter((reading) => Number(reading.time.slice(11, 13)) < 18),
     };
 
-    const evening = scoreOutlook(short, EARLY)[0].cells.find(
-      (cell) => cell.hour === 19
-    );
+    const evening = scoreOutlook(short, EARLY)[0].cells.find((cell) => cell.hour === 19);
     expect(evening?.score).toBeNull();
     expect(evening?.sky).toBeNull();
   });
@@ -152,7 +144,7 @@ describe("darkness", () => {
 describe("the pick of it", () => {
   it("finds the highest-scoring hour anywhere in it", () => {
     const forecast = forecastFor(["2026-06-01", "2026-06-02"], (date, at) =>
-      date === "2026-06-02" && at === 14 ? {} : { cloudCover: 95 }
+      date === "2026-06-02" && at === 14 ? {} : { cloudCover: 95 },
     );
 
     expect(bestHour(scoreOutlook(forecast, EARLY))?.time).toBe("2026-06-02T14:00");

@@ -54,7 +54,7 @@ test.describe("the fortnight ahead", () => {
     // The form opens on a four-hour round from one o'clock today.
     await expect(week.getByRole("button", { name: /your round/ })).toHaveCount(4);
     await expect(
-      week.getByRole("button", { name: /13:00 on Saturday 26 September.*your round/ })
+      week.getByRole("button", { name: /13:00 on Saturday 26 September.*your round/ }),
     ).toBeVisible();
 
     // Move the round and the outline moves with it.
@@ -62,10 +62,10 @@ test.describe("the fortnight ahead", () => {
     await page.getByRole("button", { name: "Take a proper look" }).click();
 
     await expect(
-      week.getByRole("button", { name: /08:00 on Friday 2 October.*your round/ })
+      week.getByRole("button", { name: /08:00 on Friday 2 October.*your round/ }),
     ).toBeVisible();
     await expect(
-      week.getByRole("button", { name: /13:00 on Saturday 26 September.*your round/ })
+      week.getByRole("button", { name: /13:00 on Saturday 26 September.*your round/ }),
     ).toHaveCount(0);
   });
 

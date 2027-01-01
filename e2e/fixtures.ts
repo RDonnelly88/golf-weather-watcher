@@ -69,10 +69,56 @@ export const FOUL: RoundForecast = {
   sunrise: `${DATE}T07:02`,
   sunset: `${DATE}T19:14`,
   hours: [
-    hour(13, { temperature: 6.8, windSpeed: 22, windGust: 41, cloudCover: 100, rainfall: 1.8, rainChance: 95, code: 65, uvIndex: 0, visibility: 3, feelsLike: 1.2 }),
-    hour(14, { temperature: 6.1, windSpeed: 24, windGust: 44, cloudCover: 100, rainfall: 2.4, rainChance: 98, code: 82, uvIndex: 0, visibility: 2, feelsLike: 0.4 }),
-    hour(15, { temperature: 5.9, windSpeed: 26, windGust: 47, cloudCover: 100, rainfall: 1.1, rainChance: 90, code: 95, uvIndex: 0, visibility: 4, feelsLike: 0.1, pressure: 986 }),
-    hour(16, { temperature: 5.7, windSpeed: 21, windGust: 38, cloudCover: 96, rainfall: 0.6, rainChance: 80, code: 61, uvIndex: 0, visibility: 6, feelsLike: 0.6, pressure: 984 }),
+    hour(13, {
+      temperature: 6.8,
+      windSpeed: 22,
+      windGust: 41,
+      cloudCover: 100,
+      rainfall: 1.8,
+      rainChance: 95,
+      code: 65,
+      uvIndex: 0,
+      visibility: 3,
+      feelsLike: 1.2,
+    }),
+    hour(14, {
+      temperature: 6.1,
+      windSpeed: 24,
+      windGust: 44,
+      cloudCover: 100,
+      rainfall: 2.4,
+      rainChance: 98,
+      code: 82,
+      uvIndex: 0,
+      visibility: 2,
+      feelsLike: 0.4,
+    }),
+    hour(15, {
+      temperature: 5.9,
+      windSpeed: 26,
+      windGust: 47,
+      cloudCover: 100,
+      rainfall: 1.1,
+      rainChance: 90,
+      code: 95,
+      uvIndex: 0,
+      visibility: 4,
+      feelsLike: 0.1,
+      pressure: 986,
+    }),
+    hour(16, {
+      temperature: 5.7,
+      windSpeed: 21,
+      windGust: 38,
+      cloudCover: 96,
+      rainfall: 0.6,
+      rainChance: 80,
+      code: 61,
+      uvIndex: 0,
+      visibility: 6,
+      feelsLike: 0.6,
+      pressure: 984,
+    }),
   ],
 };
 
@@ -90,15 +136,27 @@ export const RECORDED: RoundForecast = {
 };
 
 const PLACES: Place[] = [
-  { id: "1", name: "Carnoustie Golf Links", detail: "Angus, Scotland", latitude: 56.4986, longitude: -2.7108, kind: "golf" },
-  { id: "2", name: "Carnoustie", detail: "Angus, Scotland", latitude: 56.5, longitude: -2.71, kind: "town" },
+  {
+    id: "1",
+    name: "Carnoustie Golf Links",
+    detail: "Angus, Scotland",
+    latitude: 56.4986,
+    longitude: -2.7108,
+    kind: "golf",
+  },
+  {
+    id: "2",
+    name: "Carnoustie",
+    detail: "Angus, Scotland",
+    latitude: 56.5,
+    longitude: -2.71,
+    kind: "town",
+  },
 ];
 
 /** Serves all three route handlers from the fixtures above. */
 export async function serveWeather(page: Page, forecast: RoundForecast = FINE) {
-  await page.route("**/api/forecast**", (route) =>
-    route.fulfill({ json: forecast })
-  );
+  await page.route("**/api/forecast**", (route) => route.fulfill({ json: forecast }));
   await page.route("**/api/outlook**", (route) => route.fulfill({ json: FORTNIGHT }));
   await page.route("**/api/places**", (route) => route.fulfill({ json: PLACES }));
 }
@@ -158,7 +216,7 @@ function fortnight(): OutlookForecast {
           rainChance: day.chance,
           cloudCover: day.cloud,
           code: day.code,
-        })
+        }),
       );
     }),
   };
@@ -167,7 +225,10 @@ function fortnight(): OutlookForecast {
 export const FORTNIGHT: OutlookForecast = fortnight();
 
 /** Seeds the courses this browser has kept, as if they had been starred. */
-export async function saveCourses(page: Page, courses: { name: string; latitude: number; longitude: number }[]) {
+export async function saveCourses(
+  page: Page,
+  courses: { name: string; latitude: number; longitude: number }[],
+) {
   await page.addInitScript((saved) => {
     localStorage.setItem("golf-weather-watcher-favourites", JSON.stringify(saved));
   }, courses);
@@ -213,7 +274,7 @@ export async function saveHandicap(page: Page) {
           ],
         },
         chosen: { [key]: "white" },
-      })
+      }),
     );
   });
 }
@@ -229,6 +290,6 @@ export async function saveHandicap(page: Page) {
 export async function serveFailure(page: Page, message: string) {
   await serveWeather(page);
   await page.route("**/api/forecast**", (route) =>
-    route.fulfill({ status: 502, json: { error: message } })
+    route.fulfill({ status: 502, json: { error: message } }),
   );
 }

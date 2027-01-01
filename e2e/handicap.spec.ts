@@ -25,9 +25,7 @@ test.describe("what you'd need to shoot", () => {
     // 12.4 × (132 / 113) + (72.6 − 72) = 15.08, so fifteen shots off par 72.
     const card = page.getByRole("region", { name: "What you'd need to shoot" });
     await expect(card).toContainText("you get 15 shots over 18 holes");
-    await expect(card.getByRole("row", { name: /playing to your handicap/ })).toContainText(
-      "87"
-    );
+    await expect(card.getByRole("row", { name: /playing to your handicap/ })).toContainText("87");
 
     await page.reload();
     await expect(page.getByLabel("Handicap index")).toHaveValue("12.4");
@@ -48,9 +46,7 @@ test.describe("what you'd need to shoot", () => {
 
     // 6.2 × (129 / 113) + (36.2 − 36) = 7.28, so seven shots off par 36.
     await expect(card).toContainText("you get 7 shots over 9 holes");
-    await expect(card.getByRole("row", { name: /playing to your handicap/ })).toContainText(
-      "43"
-    );
+    await expect(card.getByRole("row", { name: /playing to your handicap/ })).toContainText("43");
   });
 
   test("takes a course that is nine holes and nothing else", async ({ page }) => {
@@ -72,9 +68,7 @@ test.describe("what you'd need to shoot", () => {
     // ratings were asked for, because the course doesn't have any.
     const card = page.getByRole("region", { name: "What you'd need to shoot" });
     await expect(card).toContainText("you get 6 shots over 9 holes");
-    await expect(card.getByRole("row", { name: /playing to your handicap/ })).toContainText(
-      "40"
-    );
+    await expect(card.getByRole("row", { name: /playing to your handicap/ })).toContainText("40");
   });
 
   test("lets an index be typed a character at a time", async ({ page }) => {
@@ -151,9 +145,7 @@ test.describe("what you'd need to shoot", () => {
     await expect(card).toContainText("13.58, carried to one decimal place");
   });
 
-  test("starts a new set of tees blank, whatever was being edited", async ({
-    page,
-  }) => {
+  test("starts a new set of tees blank, whatever was being edited", async ({ page }) => {
     await freezeClock(page);
     await serveWeather(page);
     await saveHandicap(page);
@@ -187,16 +179,14 @@ test.describe("what you'd need to shoot", () => {
 
     await expect(page.getByLabel("Course rating", { exact: true })).toHaveAttribute(
       "aria-invalid",
-      "true"
+      "true",
     );
     // Nothing saved, so the card still answers for the tees it had.
     await expect(card).toContainText("you get 15 shots over 18 holes");
     await expect(card).not.toContainText("shots over 9 holes");
   });
 
-  test("says so rather than answering for tees that were saved wrong", async ({
-    page,
-  }) => {
+  test("says so rather than answering for tees that were saved wrong", async ({ page }) => {
     await freezeClock(page);
     await serveWeather(page);
     await page.addInitScript(() => {
@@ -218,7 +208,7 @@ test.describe("what you'd need to shoot", () => {
             ],
           },
           chosen: { [key]: "bad" },
-        })
+        }),
       );
     });
     await page.goto("/");
@@ -253,7 +243,7 @@ test.describe("what you'd need to shoot", () => {
             ],
           },
           chosen: { [key]: "yellow" },
-        })
+        }),
       );
     });
     await page.goto("/");
@@ -285,7 +275,7 @@ test.describe("what you'd need to shoot", () => {
             ],
           },
           chosen: { [key]: "white" },
-        })
+        }),
       );
     });
     await page.goto("/");

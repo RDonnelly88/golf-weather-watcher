@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import {
   ArrowUp,
   ChevronDown,
@@ -10,7 +9,11 @@ import {
   Wind,
   type LucideIcon,
 } from "lucide-react";
+import { useState } from "react";
 
+import { TONE } from "@/components/score/tone";
+import { SkyIcon } from "@/components/timeline/SkyIcon";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import {
   CHILL_DEGREES,
   MUGGY_DEW_POINT,
@@ -20,24 +23,11 @@ import {
   uvBand,
 } from "@/lib/comfort";
 import type { HourlyReading } from "@/lib/forecast";
+import { cn } from "@/lib/utils";
 import { describeSky } from "@/lib/weather-codes";
 import { arrowRotation, compassPoint } from "@/lib/wind";
-import { cn } from "@/lib/utils";
-import { TONE } from "@/components/score/tone";
-import { SkyIcon } from "@/components/timeline/SkyIcon";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
 
-function Metric({
-  icon: Icon,
-  children,
-}: {
-  icon: LucideIcon;
-  children: React.ReactNode;
-}) {
+function Metric({ icon: Icon, children }: { icon: LucideIcon; children: React.ReactNode }) {
   return (
     <span className="flex items-center gap-1.5 text-sm">
       <Icon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden />
@@ -73,9 +63,7 @@ export default function HourRow({ hour }: { hour: HourlyReading }) {
     <Collapsible open={open} onOpenChange={setOpen} asChild>
       <li className="border-b border-border last:border-b-0">
         <CollapsibleTrigger className="focus-ring flex w-full items-center gap-3 px-3 py-3 text-left transition-colors hover:bg-surface-2/60">
-          <span className="tabular w-12 shrink-0 font-medium">
-            {hour.time.slice(11, 16)}
-          </span>
+          <span className="tabular w-12 shrink-0 font-medium">{hour.time.slice(11, 16)}</span>
 
           <span className="flex shrink-0 items-center gap-2 sm:w-40">
             <SkyIcon kind={sky.kind} />
@@ -114,7 +102,7 @@ export default function HourRow({ hour }: { hour: HourlyReading }) {
                 <span
                   className={cn(
                     "ml-1.5 text-xs",
-                    hour.rainChance > 50 ? TONE.poor.text : "text-muted-foreground"
+                    hour.rainChance > 50 ? TONE.poor.text : "text-muted-foreground",
                   )}
                 >
                   {Math.round(hour.rainChance)}%
@@ -126,7 +114,7 @@ export default function HourRow({ hour }: { hour: HourlyReading }) {
           <ChevronDown
             className={cn(
               "h-4 w-4 shrink-0 text-muted-foreground transition-transform",
-              open && "rotate-180"
+              open && "rotate-180",
             )}
             aria-hidden
           />

@@ -26,10 +26,7 @@ export async function GET(request: Request) {
   const parsed = Query.safeParse(Object.fromEntries(searchParams));
 
   if (!parsed.success) {
-    return NextResponse.json(
-      { error: "That isn't a round anyone could play." },
-      { status: 400 }
-    );
+    return NextResponse.json({ error: "That isn't a round anyone could play." }, { status: 400 });
   }
 
   try {
@@ -45,9 +42,6 @@ export async function GET(request: Request) {
       // reader can act on — a date out of range, or a model that is down.
       return NextResponse.json({ error: error.message }, { status: 502 });
     }
-    return NextResponse.json(
-      { error: "Could not reach the weather service." },
-      { status: 502 }
-    );
+    return NextResponse.json({ error: "Could not reach the weather service." }, { status: 502 });
   }
 }
