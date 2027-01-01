@@ -10,9 +10,9 @@ import PinFlag from "@/components/outlook/PinFlag";
 import { HEAT_STEPS } from "@/components/score/heat";
 import { cn } from "@/lib/cn";
 import { OUTLOOK, OUTLOOK_HOURS } from "@/lib/config";
-import type { OutlookForecast } from "@/lib/forecast";
+import type { Certainty, OutlookForecast } from "@/lib/forecast";
 import { SWEEP } from "@/lib/motion";
-import { bestHour, chosenWindow, scoreOutlook, type ChosenRound } from "@/lib/outlook";
+import { bestHour, chosenWindow, type ChosenRound, type OutlookDay } from "@/lib/outlook";
 
 /** Wide enough to tap, which is what decides when the grid starts scrolling. */
 const CELL = "2.5rem";
@@ -23,9 +23,7 @@ function columnOf(hour: number): number {
 }
 
 /**
- * The fortnight ahead at the chosen course, an hour at a time.
- *
- * One request for the hours, scored here rather than upstream, so nothing is asked again when anything below changes.
+ * The fortnight ahead at the chosen course, a tee time at a time.
  *
  * The picture beside it shows whatever was last tapped, or failing that whatever's under the pointer, or before either
  * the best hour of the fortnight, so it opens on the answer. Tapping the held hour again lets go of it.
@@ -35,10 +33,16 @@ function columnOf(hour: number): number {
  */
 export default function OutlookGrid({
   forecast,
+  days,
+  certainty,
   round,
   onChoose,
 }: {
   forecast: OutlookForecast;
+  /** The same forecast, scored. */
+  days: OutlookDay[];
+  /** Turns up after the rest, if at all. */
+  certainty: Certainty | undefined;
   round: ChosenRound;
   onChoose: (choice: { date: string; teeTime: string }) => void;
 }) {
@@ -51,7 +55,6 @@ export default function OutlookGrid({
   const seen = useInView(gridRef, { once: true, amount: 0.15 });
   const still = useReducedMotion();
 
-  const days = scoreOutlook(forecast, new Date());
   const best = bestHour(days);
 
   // Worked out for the whole grid rather than in the day it belongs to: something that moves from one parent to another
@@ -67,13 +70,18 @@ export default function OutlookGrid({
   return (
     <section aria-labelledby={titleId}>
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
-        <h2 id={titleId} className="text-2xl display md:text-3xl">
-          The fortnight ahead
-        </h2>
+        <div>
+          <h2 id={titleId} className="text-2xl display md:text-3xl">
+            The fortnight ahead
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            A {round.length}-hour round from each tee time
+          </p>
+        </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
           <span className="flex items-center gap-1.5">
             <PinFlag className="h-4 w-4" />
-            Best hour
+            Best tee time
           </span>
           <span className="flex items-center gap-1.5">
             <span className="h-3.5 w-6 rounded border-[3px] border-foreground" aria-hidden />
@@ -88,6 +96,15 @@ export default function OutlookGrid({
             </span>
             Better
           </span>
+          {certainty && (
+            <span className="flex items-center gap-1.5">
+              <span className="flex items-center gap-0.5" aria-hidden>
+                <span className="h-2 w-2.5 rounded-xs bg-muted-foreground" />
+                <span className="h-3.5 w-4 rounded-sm bg-muted-foreground" />
+              </span>
+              Bigger is surer
+            </span>
+          )}
         </div>
       </div>
 
@@ -153,6 +170,7 @@ export default function OutlookGrid({
                     cell={cell}
                     column={columnOf(cell.hour)}
                     row={index + 2}
+                    range={certainty?.[cell.time]}
                     waiting={!seen && !still}
                     best={cell.time === best?.time}
                     chosen={
@@ -188,6 +206,8 @@ export default function OutlookGrid({
 
       <HourDetail
         cell={active}
+        length={round.length}
+        range={active ? certainty?.[active.time] : undefined}
         light={light ?? { sunrise: null, sunset: null }}
         held={pinned !== null}
         onChoose={onChoose}

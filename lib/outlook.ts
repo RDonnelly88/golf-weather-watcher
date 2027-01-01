@@ -1,28 +1,33 @@
-import { OUTLOOK, OUTLOOK_HOURS } from "@/lib/config";
-import { hourStamp, minutesOfDay, type HourlyReading, type OutlookForecast } from "@/lib/forecast";
-import { scoreRound, type RoundScore } from "@/lib/scoring";
+import { NUDGE, OUTLOOK, OUTLOOK_HOURS } from "@/lib/config";
+import {
+  hourStamp,
+  minutesOfDay,
+  roundHours,
+  summariseRound,
+  type HourlyReading,
+  type OutlookForecast,
+} from "@/lib/forecast";
+import { lightOver, scoreRound, type RoundConditions, type RoundScore } from "@/lib/scoring";
 import { describeSky, type Sky } from "@/lib/weather-codes";
 
 /**
- * The week ahead, an hour at a time.
+ * The fortnight ahead, a tee time at a time.
  *
- * Each cell is one hour scored on its own conditions, through the same five
- * factors as the round below. That is a different question from the one the
- * round card answers — an hour of drizzle is less rain than four hours of it,
- * so a cell reads higher than a round in the same weather — and the card says
- * so, because two numbers meaning different things is only a problem when
- * nobody is told.
+ * Each cell is a whole round teeing off in that hour, as long as the one that's set, and scored the same way. So the
+ * square your round starts on always says what the top of the page does.
  */
 
 export type HourCell = {
   /** Local at the course: "2026-09-26T15:00". */
   time: string;
   hour: number;
-  /** Null when the forecast doesn't reach this hour. */
-  reading: HourlyReading | null;
+  /** The round's hours. Empty when the forecast stops before the round does. */
+  hours: HourlyReading[];
+  conditions: RoundConditions | null;
   score: RoundScore | null;
+  /** What it's doing as you tee off. */
   sky: Sky | null;
-  /** The sun is down for the whole hour, so there is nothing to colour. */
+  /** The sun's down for the whole of the first hour, so nobody's teeing off in it. */
   dark: boolean;
   /** Begun or over, by the clock at the course, so no longer a tee time. */
   past: boolean;
@@ -45,7 +50,7 @@ export function courseTime(utcOffsetSeconds: number, now: Date): string {
   return shifted.toISOString().slice(0, 16);
 }
 
-export function scoreOutlook(forecast: OutlookForecast, now: Date): OutlookDay[] {
+export function scoreOutlook(forecast: OutlookForecast, now: Date, length: number): OutlookDay[] {
   const byTime = new Map(forecast.hours.map((hour) => [hour.time, hour]));
   const here = courseTime(forecast.utcOffsetSeconds, now);
 
@@ -53,51 +58,38 @@ export function scoreOutlook(forecast: OutlookForecast, now: Date): OutlookDay[]
     date: day.date,
     cells: OUTLOOK_HOURS.map((hour) => {
       const time = hourStamp(day.date, hour);
-      const reading = byTime.get(time) ?? null;
-      // Started, not finished: you cannot tee off at two o'clock at half past
-      // two, so the hour stops being a choice the moment it begins.
-      const past = time <= here;
+      const asked = roundHours({ date: day.date, startHour: hour, length });
+      const found = asked.flatMap((at) => byTime.get(at) ?? []);
+      // Most of a round's weather isn't the weather for the round
+      const hours = found.length === length ? found : [];
 
-      const daylight =
-        day.sunrise && day.sunset
-          ? {
-              start: hour * 60,
-              end: (hour + 1) * 60,
-              sunrise: minutesOfDay(day.sunrise),
-              sunset: minutesOfDay(day.sunset),
-            }
-          : undefined;
-
-      const score =
-        reading === null
-          ? null
-          : scoreRound({
-              temperature: reading.temperature,
-              windSpeed: reading.windSpeed,
-              windGust: reading.windGust ?? reading.windSpeed,
-              cloudCover: reading.cloudCover,
-              rainfall: reading.rainfall,
-              rainChance: reading.rainChance ?? 0,
-              daylight,
-            });
+      const conditions =
+        hours.length === 0 ? null : summariseRound({ ...day, hours }, { startHour: hour, length });
 
       return {
         time,
         hour,
-        reading,
-        score,
-        sky: reading === null ? null : describeSky(reading.code),
-        // The daylight factor is nought only when the hour is wholly outside
-        // it, which is exactly the question being asked here.
+        hours,
+        conditions,
+        score: conditions && scoreRound(conditions),
+        sky: hours.length === 0 ? null : describeSky(hours[0].code),
         dark:
-          score !== null && score.factors.find((factor) => factor.key === "daylight")?.score === 0,
-        past,
+          day.sunrise !== null &&
+          day.sunset !== null &&
+          lightOver({
+            start: hour * 60,
+            end: (hour + 1) * 60,
+            sunrise: minutesOfDay(day.sunrise),
+            sunset: minutesOfDay(day.sunset),
+          }) === 0,
+        // Started, not finished: you can't tee off at two o'clock at half past two
+        past: time <= here,
       };
     }),
   }));
 }
 
-/** The best hour of the week, for the line that says where to look. */
+/** The best tee time there is, for the flag. */
 export function bestHour(days: OutlookDay[]): HourCell | null {
   let best: { cell: HourCell; overall: number } | null = null;
 
@@ -118,6 +110,34 @@ export type ChosenRound = {
   startHour: number;
   length: number;
 };
+
+/**
+ * A better tee time than the one that's set, near enough to it on the same day to be worth a phone call.
+ *
+ * Null when there isn't one, or when the round's already teed off or isn't on the grid.
+ */
+export function betterTime(
+  days: OutlookDay[],
+  round: ChosenRound,
+): { cell: HourCell; by: number } | null {
+  const cells = days.find((day) => day.date === round.date)?.cells ?? [];
+  const set = cells.find((cell) => cell.hour === round.startHour);
+  if (!set?.score || set.past) return null;
+
+  const score = set.score.overall;
+  const better = cells
+    .filter((cell) => !cell.past && !cell.dark && cell.score)
+    .filter((cell) => Math.abs(cell.hour - round.startHour) <= NUDGE.within)
+    .map((cell) => ({ cell, by: (cell.score?.overall ?? 0) - score }))
+    .filter(({ by }) => by >= NUDGE.atLeast)
+    // The most to gain, and of those the least to move
+    .toSorted(
+      (a, b) =>
+        b.by - a.by ||
+        Math.abs(a.cell.hour - round.startHour) - Math.abs(b.cell.hour - round.startHour),
+    );
+  return better.at(0) ?? null;
+}
 
 /**
  * The hours of a day the chosen round covers, clipped to the hours drawn.

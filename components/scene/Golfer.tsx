@@ -93,40 +93,6 @@ function Brolly({ insideOut }: { insideOut: boolean }) {
 }
 
 /** The wee dog, who's been brought along and has opinions. */
-function Dog({ pleased }: { pleased: boolean }) {
-  return (
-    <motion.g
-      initial={false}
-      animate={{ y: pleased ? [0, -12, 0, -7, 0] : 0 }}
-      transition={{ duration: 0.9, ease: "easeOut" }}
-    >
-      <g transform="translate(-12 -12)">
-        <path
-          className="scene-wag"
-          d="M0 0 L-7 -10"
-          stroke="var(--fleece)"
-          strokeWidth="4.5"
-          strokeLinecap="round"
-        />
-      </g>
-      <path d="M-12 -4 C-14 -16 -2 -16 6 -15 L9 -3 C4 0 -8 0 -12 -4 Z" fill="var(--fleece)" />
-      <path
-        d="M-9 -4 V0 M-4 -3 V0 M3 -3 V0 M7 -4 V0"
-        stroke="var(--fleece)"
-        strokeWidth="4"
-        strokeLinecap="round"
-      />
-      <path
-        d="M2 -24 L4 -30 L8 -25 L13 -30 L15 -23 C21 -20 20 -12 13 -11 C6 -10 0 -14 2 -24 Z"
-        fill="var(--fleece)"
-      />
-      <circle cx="11" cy="-20.5" r="1.3" fill="var(--hole)" />
-      <ellipse cx="18" cy="-17" rx="2" ry="1.5" fill="var(--hole)" />
-      <path d="M3 -12 L12 -10" stroke="var(--flag)" strokeWidth="2.4" strokeLinecap="round" />
-    </motion.g>
-  );
-}
-
 const HAPPY: TargetAndTransition = {
   y: [0, -15, 0, -9, 0],
   transition: { duration: 0.95, ease: "easeOut" },
@@ -160,10 +126,7 @@ export default function Golfer({
 
   return (
     <g transform={`translate(${x} ${GROUND})`}>
-      <ellipse cx="-4" cy="2" rx="40" ry="4.5" fill="var(--shade)" />
-      <g transform="translate(-38 1)">
-        <Dog pleased={chuffed} />
-      </g>
+      <ellipse cy="2" rx="26" ry="4.5" fill="var(--shade)" />
 
       <motion.g initial={false} animate={chuffed ? HAPPY : { y: 0 }}>
         {/* Legs: in tartan, or out in the sun */}

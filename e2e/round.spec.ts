@@ -11,9 +11,7 @@ test.describe("the round", () => {
   test("says the score in words as well as in the sky", async ({ page }) => {
     await serveWeather(page, FOUL);
     await page.goto("/");
-    await expect(
-      page.getByRole("heading", { name: /^17 out of 100 at St Andrews/ }),
-    ).toBeAttached();
+    await expect(page.getByRole("heading", { name: /^0 out of 100 at St Andrews/ })).toBeAttached();
   });
 
   test("opens an hour of the round, and shuts it again", async ({ page }) => {
@@ -33,9 +31,19 @@ test.describe("the round", () => {
     await serveWeather(page, FOUL);
     await page.goto("/");
 
-    await page.getByRole("button", { name: /^8 out of 100 for Wind/ }).click();
-    await expect(page.getByText("Over 20 mph")).toBeVisible();
+    await page.getByRole("button", { name: /^2 out of 100 for Wind/ }).click();
+    await expect(page.getByRole("heading", { name: /^Wind 23/ })).toBeVisible();
     await expect(page.getByText(/^Gusting to 47 mph/)).toBeVisible();
+  });
+
+  test("offers a better tee time, and takes it", async ({ page }) => {
+    await serveWeather(page);
+    await page.goto("/round?course=Somewhere&lat=56&lon=-3&date=2026-10-02&tee=16:00&hours=4");
+
+    // Four hours from four o'clock runs out of light, and from two it doesn't
+    await page.getByRole("button", { name: "Tee off at 14:00 instead" }).click();
+    await expect(page.locator("#tee-time")).toHaveValue("14:00");
+    await expect(page.getByRole("button", { name: /^Tee off at .* instead/ })).toHaveCount(0);
   });
 
   test("never scrolls sideways", async ({ page }) => {

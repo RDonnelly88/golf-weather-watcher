@@ -113,10 +113,11 @@ export default function Weather({ look, world, id }: { look: Look; world: World;
               key={y}
               className="scene-gust"
               style={{ animationDelay: `${delay}s` }}
-              d={`M${x * width} ${y} h70 c26 0 26 -22 10 -22 c-11 0 -11 13 -2 13`}
+              d={`M${x * width} ${y} q28 -9 56 0 t56 0`}
               pathLength="1"
               fill="none"
               stroke="var(--chalk)"
+              strokeOpacity="0.5"
               strokeWidth="2"
               strokeLinecap="round"
             />

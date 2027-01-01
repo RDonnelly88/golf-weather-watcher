@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import {
   WEIGHTS,
+  along,
+  lightOver,
   scoreCloud,
   scoreDaylight,
   scoreRain,
@@ -16,76 +18,90 @@ import {
 function conditions(overrides: Partial<RoundConditions> = {}): RoundConditions {
   return {
     temperature: 17,
+    feelsLike: 17,
     windSpeed: 6,
     windGust: 8,
     cloudCover: 15,
     rainfall: 0,
     rainChance: 5,
+    sight: [20, 20, 20, 20],
+    thunder: false,
     daylight: { start: 13 * 60, end: 17 * 60, sunrise: 6 * 60, sunset: 20 * 60 },
     ...overrides,
   };
 }
 
+describe("reading a curve", () => {
+  const curve = [
+    [0, 100],
+    [10, 50],
+    [20, 0],
+  ] as const;
+
+  it("joins the points with straight lines", () => {
+    expect([0, 5, 10, 15, 20].map((at) => along(curve, at))).toEqual([100, 75, 50, 25, 0]);
+  });
+
+  it("stays at the end when it's off the end", () => {
+    expect(along(curve, -5)).toBe(100);
+    expect(along(curve, 99)).toBe(0);
+  });
+});
+
 describe("temperature", () => {
   it("scores the ideal range top", () => {
-    expect(scoreTemperature(17).score).toBe(100);
+    expect(scoreTemperature(17, 18).score).toBe(100);
   });
 
-  it("marks the band the reading fell into, and only that one", () => {
-    const active = scoreTemperature(17).bands.filter((band) => band.active);
-    expect(active).toHaveLength(1);
-    expect(active[0].label).toBe("15–20°C");
+  it("goes by what it feels like, and says what it is", () => {
+    const biting = scoreTemperature(1, 7);
+    expect(biting.score).toBeLessThan(scoreTemperature(7, 7).score);
+    expect(biting.reading).toContain("1.0°C");
+    expect(biting.note).toContain("7.0°C");
   });
 
-  it("puts a boundary in the band above it", () => {
-    expect(scoreTemperature(15).score).toBe(100);
-    expect(scoreTemperature(14.9).score).toBe(70);
+  it("never turns a tenth of a degree into more than a point", () => {
+    for (let at = -50; at < 400; at++) {
+      const here = scoreTemperature(at / 10, 15).score;
+      const next = scoreTemperature((at + 1) / 10, 15).score;
+      expect(Math.abs(here - next)).toBeLessThanOrEqual(1);
+    }
   });
 
   it("scores a heatwave below a mild day", () => {
-    expect(scoreTemperature(30).score).toBeLessThan(scoreTemperature(17).score);
+    expect(scoreTemperature(32, 30).score).toBeLessThan(scoreTemperature(17, 17).score);
   });
 });
 
 describe("wind", () => {
   it("scores a still day top", () => {
-    expect(scoreWind(1, 1).score).toBe(100);
+    expect(scoreWind(0, 0).score).toBe(100);
   });
 
-  it("cuts the band when gusts run well above the wind", () => {
-    expect(scoreWind(6, 20).score).toBe(Math.round(85 * 0.8));
+  it("counts a gust well over the wind as more wind", () => {
+    expect(scoreWind(6, 20).score).toBe(scoreWind(9, 9).score);
     expect(scoreWind(6, 20).note).toContain("20 mph");
   });
 
   it("leaves a steady wind alone, however hard it blows", () => {
-    // 25 mph gusting to 30 is not gusty, it is just windy.
-    expect(scoreWind(25, 30).score).toBe(10);
+    expect(scoreWind(25, 30).score).toBe(scoreWind(25, 25).score);
     expect(scoreWind(25, 30).note).toBeUndefined();
-  });
-
-  it("ignores a gust that is strong but close to the wind", () => {
-    expect(scoreWind(6, 15).note).toBeUndefined();
   });
 });
 
 describe("rain", () => {
-  it("reads the chance when the round stays dry", () => {
-    expect(scoreRain(0, 5).score).toBe(100);
-    expect(scoreRain(0, 60).score).toBe(80);
-  });
-
-  it("scores a dry round with a high chance below a dry round without one", () => {
+  it("scores a dry round that might not be below one that will", () => {
+    expect(scoreRain(0, 0).score).toBe(100);
     expect(scoreRain(0, 60).score).toBeLessThan(scoreRain(0, 5).score);
   });
 
-  it("reads the amount once rain is forecast", () => {
-    expect(scoreRain(3, 0).score).toBe(25);
+  it("doesn't fall off a cliff at the first drop", () => {
+    expect(scoreRain(0, 40).score - scoreRain(0.1, 40).score).toBeLessThanOrEqual(5);
   });
 
   it("shades the amount by how likely it is", () => {
     const certain = scoreRain(0.3, 90);
-    const outside = scoreRain(0.3, 10);
-    expect(certain.score).toBeLessThan(outside.score);
+    expect(certain.score).toBeLessThan(scoreRain(0.3, 10).score);
     expect(certain.note).toContain("90%");
   });
 
@@ -96,70 +112,73 @@ describe("rain", () => {
 
 describe("cloud", () => {
   it("scores a clear sky top and an overcast one bottom", () => {
-    expect(scoreCloud(10).score).toBe(100);
-    expect(scoreCloud(95).score).toBe(30);
+    expect(scoreCloud(0).score).toBe(100);
+    expect(scoreCloud(100).score).toBe(32);
   });
 });
 
 describe("daylight", () => {
   const day = { sunrise: 6 * 60, sunset: 20 * 60 };
+  const from = (start: number, end: number) =>
+    scoreDaylight({ ...day, start: start * 60, end: end * 60 }).score;
 
-  it("scores the middle of the day top", () => {
-    expect(scoreDaylight({ ...day, start: 13 * 60, end: 17 * 60 }).score).toBe(100);
+  it("scores the middle of the day top, and the dark nothing", () => {
+    expect(from(13, 17)).toBe(100);
+    expect(from(21, 23)).toBe(0);
   });
 
-  it("counts the minutes, not the hour", () => {
-    // Sunset at 19:52 and a round ending at 19:30 finishes in the light.
-    // Truncating the sunset to "the seven o'clock hour" made it a late finish.
-    const dusk = { sunrise: 6 * 60, sunset: 19 * 60 + 52 };
-    expect(scoreDaylight({ ...dusk, start: 15 * 60, end: 19 * 60 + 30 }).score).toBe(85);
+  it("loses more the later you finish", () => {
+    const finishes = [19, 19.5, 20, 21, 22, 24].map((end) => from(end - 4, end));
+    expect(finishes).toEqual(finishes.toSorted((a, b) => b - a));
+    expect(new Set(finishes).size).toBe(finishes.length);
   });
 
-  it("wants an hour in hand before sunset to call it a full day", () => {
-    expect(scoreDaylight({ ...day, start: 14 * 60, end: 19 * 60 }).score).toBe(100);
-    expect(scoreDaylight({ ...day, start: 14 * 60, end: 19 * 60 + 1 }).score).toBe(85);
-  });
-
-  it("penalises a finish after sunset", () => {
-    const late = scoreDaylight({ ...day, start: 17 * 60, end: 21 * 60 });
-    expect(late.score).toBe(60);
-  });
-
-  it("penalises a long finish after sunset harder", () => {
-    const verylate = scoreDaylight({ ...day, start: 18 * 60, end: 22 * 60 });
-    expect(verylate.score).toBe(20);
-  });
-
-  it("scores a round entirely after sunset at nothing", () => {
-    expect(scoreDaylight({ ...day, start: 21 * 60, end: 23 * 60 }).score).toBe(0);
+  it("calls half a round in the light worse than half a round", () => {
+    expect(from(18, 22)).toBeLessThan(50);
   });
 
   it("handles a round that runs past midnight", () => {
-    // The window arrives in minutes past the tee-off day's midnight, so a
-    // round finishing at 01:00 is 1500, not 60.
-    expect(scoreDaylight({ ...day, start: 22 * 60, end: 25 * 60 }).score).toBe(0);
+    // The window's in minutes past the midnight before, so one o'clock the next morning is 1500
+    expect(from(22, 25)).toBe(0);
+  });
+
+  it("comes out into the next morning", () => {
+    expect(from(28, 32)).toBe(from(4, 8));
+  });
+
+  it("has light until the sun goes down, even when that's after midnight", () => {
+    // Reykjavik in June
+    const midsummer = { sunrise: 2 * 60 + 55, sunset: 4 };
+    expect(lightOver({ ...midsummer, start: 13 * 60, end: 17 * 60 })).toBe(1);
   });
 
   it("neither rewards nor punishes when the sun times are missing", () => {
-    const unknown = scoreDaylight(undefined);
-    expect(unknown.score).toBe(85);
-    expect(unknown.bands.every((band) => !band.active)).toBe(true);
+    expect(scoreDaylight(undefined)).toMatchObject({ score: 85, at: null });
   });
 });
 
 describe("the round", () => {
-  it("weights the four weather factors and multiplies by the light", () => {
-    const round = scoreRound(conditions());
-    const byKey = Object.fromEntries(round.factors.map((f) => [f.key, f.score]));
+  const overall = (overrides: Partial<RoundConditions> = {}) =>
+    scoreRound(conditions(overrides)).overall;
 
-    const base =
-      byKey.temperature * WEIGHTS.temperature +
-      byKey.wind * WEIGHTS.wind +
-      byKey.rain * WEIGHTS.rain +
-      byKey.cloud * WEIGHTS.cloud;
-
-    expect(round.base).toBe(Math.round(base));
-    expect(round.overall).toBe(Math.round(base * (byKey.daylight / 100)));
+  it("adds up: the four, less what the worst takes off, times everything else", () => {
+    const rounds = [
+      conditions(),
+      conditions({ windSpeed: 24, windGust: 40 }),
+      conditions({ thunder: true, sight: [0.3, 0.6, 2, 9], temperature: 1, feelsLike: -3 }),
+    ];
+    for (const each of rounds) {
+      const round = scoreRound(each);
+      const score = Object.fromEntries(round.factors.map((f) => [f.key, f.score]));
+      const sum =
+        score.temperature * WEIGHTS.temperature +
+        score.wind * WEIGHTS.wind +
+        score.rain * WEIGHTS.rain +
+        score.cloud * WEIGHTS.cloud -
+        (round.drag?.points ?? 0);
+      const times = round.hazards.reduce((all, h) => all * h.times, score.daylight / 100);
+      expect(round.overall).toBe(Math.round(Math.max(0, sum) * times));
+    }
   });
 
   it("reports every factor exactly once", () => {
@@ -168,29 +187,40 @@ describe("the round", () => {
     expect(keys).toContain("daylight");
   });
 
-  it("scores a perfect afternoon high and a foul one low", () => {
-    expect(scoreRound(conditions()).overall).toBeGreaterThan(90);
-    expect(
-      scoreRound(
-        conditions({
-          temperature: 3,
-          windSpeed: 25,
-          windGust: 40,
-          rainfall: 9,
-          rainChance: 100,
-          cloudCover: 100,
-        }),
-      ).overall,
-    ).toBeLessThan(30);
+  it("scores a perfect afternoon high", () => {
+    expect(overall()).toBeGreaterThan(90);
+    expect(scoreRound(conditions())).toMatchObject({ drag: null, hazards: [] });
+  });
+
+  it.each([
+    ["a gale", { windSpeed: 45, windGust: 60 }],
+    ["a downpour", { rainfall: 20, rainChance: 100 }],
+    ["a hard frost", { temperature: -5, feelsLike: -8 }],
+    ["thunder", { thunder: true }],
+  ])("doesn't let sunshine make up for %s", (_, spoiled) => {
+    expect(overall(spoiled)).toBeLessThan(50);
+  });
+
+  it("says which of them spoiled it", () => {
+    expect(scoreRound(conditions({ windSpeed: 45, windGust: 60 })).drag).toEqual({
+      label: "Wind",
+      points: 40,
+    });
+  });
+
+  it("leaves a grey day alone, when that's all that's wrong with it", () => {
+    expect(scoreRound(conditions({ cloudCover: 100 })).drag).toBeNull();
+  });
+
+  it("marks it down for fog and for frost, and doesn't when nobody said", () => {
+    expect(scoreRound(conditions({ sight: [0.2, 0.2] })).hazards).toMatchObject([{ key: "fog" }]);
+    expect(scoreRound(conditions({ temperature: 0 })).hazards).toMatchObject([{ key: "frost" }]);
+    expect(scoreRound(conditions({ sight: [null, null] })).hazards).toEqual([]);
   });
 
   it("wipes out the weather when the round is played in the dark", () => {
-    const dark = scoreRound(
-      conditions({
-        daylight: { start: 22 * 60, end: 26 * 60, sunrise: 6 * 60, sunset: 20 * 60 },
-      }),
-    );
-    expect(dark.overall).toBe(0);
+    const daylight = { start: 22 * 60, end: 26 * 60, sunrise: 6 * 60, sunset: 20 * 60 };
+    expect(overall({ daylight })).toBe(0);
   });
 });
 

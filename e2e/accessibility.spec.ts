@@ -33,7 +33,7 @@ for (const colorScheme of ["light", "dark"] as const) {
       await page.getByRole("button", { name: /^13:00 / }).click();
       await page.getByRole("button", { name: /out of 100 for Wind/ }).click();
       await page.getByRole("button", { name: /14:00 on Tuesday 29 September/ }).click();
-      await expect(page.getByText("Over 20 mph")).toBeVisible();
+      await expect(page.getByRole("heading", { name: /^Wind 23/ })).toBeVisible();
       expect(await problems(page)).toEqual([]);
     });
   });

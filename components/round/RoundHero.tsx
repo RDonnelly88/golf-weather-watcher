@@ -1,10 +1,12 @@
 "use client";
 
+import { ArrowRight } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import { useId, useState } from "react";
 
 import Counter from "@/components/Counter";
 import RoundForm from "@/components/round/RoundForm";
+import ShareButton from "@/components/round/ShareButton";
 import Scene from "@/components/scene/Scene";
 import ThemeToggle from "@/components/ThemeToggle";
 import HourChips from "@/components/timeline/HourChips";
@@ -13,7 +15,8 @@ import type { useFavouriteCourses } from "@/hooks/useFavouriteCourses";
 import { useLapse } from "@/hooks/useLapse";
 import type { RoundSettings } from "@/hooks/useRoundSettings";
 import { finishTime, type RoundForecast } from "@/lib/forecast";
-import { EASE } from "@/lib/motion";
+import { EASE, SPRUNG } from "@/lib/motion";
+import type { betterTime } from "@/lib/outlook";
 import { MIST, lookOf } from "@/lib/scene";
 import type { RoundScore } from "@/lib/scoring";
 
@@ -29,6 +32,7 @@ export default function RoundHero({
   onChange,
   forecast,
   round,
+  better,
   failed,
 }: {
   settings: RoundSettings;
@@ -36,6 +40,7 @@ export default function RoundHero({
   onChange: (changes: Partial<RoundSettings>) => void;
   forecast: RoundForecast | undefined;
   round: RoundScore | null;
+  better: ReturnType<typeof betterTime>;
   failed: boolean;
 }) {
   const still = useReducedMotion();
@@ -72,7 +77,10 @@ export default function RoundHero({
           <h1 className="text-sm font-semibold tracking-tight md:text-base">
             Golf Weather Watcher
           </h1>
-          <ThemeToggle />
+          <div className="flex items-center gap-2">
+            {settings.date && <ShareButton settings={settings} />}
+            <ThemeToggle />
+          </div>
         </header>
 
         <div className="mt-2 w-full md:mt-0">
@@ -102,6 +110,26 @@ export default function RoundHero({
                 {finish.nextDay && " the next day"}
               </p>
             </>
+          )}
+          {better && (
+            <motion.button
+              key={`${shot} ${better.cell.time}`}
+              type="button"
+              onClick={() => onChange({ teeTime: better.cell.time.slice(11, 16) })}
+              className="focus-ring tabular relative mt-2 flex items-center gap-1 rounded-full bg-(--sun) px-3 py-1 text-xs font-bold text-(--ink) text-shadow-none after:absolute after:-inset-2"
+              // After the score's landed, as it's no use until you've seen what it beats
+              initial={still ? false : { opacity: 0, scale: 0.6 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ ...SPRUNG, delay: 2.6 }}
+            >
+              <span aria-hidden>
+                +{better.by} at {better.cell.time.slice(11, 16)}
+              </span>
+              <span className="sr-only">
+                Tee off at {better.cell.time.slice(11, 16)} instead, for {better.by} more points
+              </span>
+              <ArrowRight className="size-3" aria-hidden />
+            </motion.button>
           )}
           {!round && !failed && (
             <output aria-busy="true" className="mt-10 block text-7xl display">

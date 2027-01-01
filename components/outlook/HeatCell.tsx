@@ -11,8 +11,12 @@ import { cn } from "@/lib/cn";
 import { SPRUNG } from "@/lib/motion";
 import type { HourCell } from "@/lib/outlook";
 
+/** How far apart the forecasts have to be, in points, for a square to be as small as it gets. */
+const ALL_OVER = 60;
+const SMALLEST = 0.66;
+
 /**
- * One hour of one day.
+ * One tee time on one day.
  *
  * Colour carries the score and the icon carries the sky, which is why the
  * accessible name spells the score out: a grid where the number exists only as
@@ -22,6 +26,8 @@ import type { HourCell } from "@/lib/outlook";
  * A button rather than a cell with a hover handler — hovering is a convenience
  * for a mouse, and focusing and tapping have to reach the same detail.
  *
+ * How big the square is says how sure the forecast is, and what you press stays the same size.
+ *
  * The name says everything the strip below would: the strip is a convenience
  * for the eye, and pointing every cell at it with `aria-describedby` would
  * read the whole thing out again on each of the hundred and nineteen.
@@ -30,6 +36,7 @@ export default function HeatCell({
   cell,
   column,
   row,
+  range,
   waiting,
   best,
   chosen,
@@ -41,6 +48,8 @@ export default function HeatCell({
   /** Placed rather than flowed, so the chosen round can be drawn over it. */
   column: number;
   row: number;
+  /** What it might turn out to score, when anybody can say. */
+  range: [low: number, high: number] | undefined;
   /** Nobody can see it yet, so it hasn't arrived. */
   waiting: boolean;
   /** The best hour of the fortnight, which gets the flag. */
@@ -66,16 +75,6 @@ export default function HeatCell({
     animationPlayState: waiting ? "paused" : undefined,
   };
 
-  if (cell.score === null || cell.reading === null) {
-    return (
-      <div
-        style={at}
-        className="h-10 cell-in rounded-lg border border-dashed border-border"
-        title={`No forecast for ${when}`}
-      />
-    );
-  }
-
   if (cell.dark) {
     return (
       <div
@@ -89,6 +88,18 @@ export default function HeatCell({
     );
   }
 
+  if (cell.score === null) {
+    return (
+      <div
+        style={at}
+        className="h-10 cell-in rounded-lg border border-dashed border-border"
+        title={`No forecast for ${when}`}
+      />
+    );
+  }
+
+  const unsure = range ? Math.min(1, (range[1] - range[0]) / ALL_OVER) : 0;
+
   return (
     <button
       type="button"
@@ -98,8 +109,7 @@ export default function HeatCell({
       onClick={onPin}
       aria-pressed={selected}
       className={cn(
-        "focus-ring relative flex h-10 cell-in items-center justify-center rounded-lg text-score-foreground transition-[scale] duration-150",
-        heatFill(cell.score.overall),
+        "focus-ring relative isolate flex h-10 cell-in items-center justify-center rounded-lg text-score-foreground transition-[scale] duration-150",
         // Already been and gone: still worth seeing the shape of, not worth
         // considering.
         cell.past && "opacity-35",
@@ -109,6 +119,13 @@ export default function HeatCell({
           : "hover:z-10 hover:scale-110",
       )}
     >
+      <motion.span
+        aria-hidden
+        className={cn("absolute inset-0 -z-10 rounded-lg", heatFill(cell.score.overall))}
+        initial={false}
+        animate={{ scale: 1 - (1 - SMALLEST) * unsure }}
+        transition={SPRUNG}
+      />
       {cell.sky && <SkyIcon kind={cell.sky.kind} className="h-5 w-5 text-current" />}
       {best && (
         <motion.span
@@ -124,6 +141,7 @@ export default function HeatCell({
       )}
       <span className="sr-only">
         {cell.score.overall} out of 100, {when}, {cell.sky?.label}
+        {range && range[1] > range[0] && `, could be ${range[0]} to ${range[1]}`}
         {cell.past && ", already gone"}
         {best && ", the best of the fortnight"}
         {/* The outline is no use to a reader who can't see it. */}

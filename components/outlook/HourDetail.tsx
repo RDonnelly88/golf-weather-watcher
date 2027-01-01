@@ -15,34 +15,42 @@ import Scene from "@/components/scene/Scene";
 import { ScoreBar } from "@/components/score/ScoreBar";
 import { TONE } from "@/components/score/tone";
 import { Button } from "@/components/ui/button";
+import { useLapse } from "@/hooks/useLapse";
 import { cn } from "@/lib/cn";
+import { finishTime } from "@/lib/forecast";
 import type { HourCell } from "@/lib/outlook";
 import { lookOf } from "@/lib/scene";
 import { toneFor } from "@/lib/scoring";
 import { compassPoint } from "@/lib/wind";
 
-const LABEL = "The hour you're looking at";
+const LABEL = "The tee time you're looking at";
 
 /** Less sky than at the top of the page, so the golfer's big enough to see. */
 const TOP = 118;
 const BOTTOM = 330;
 
 /**
- * Everything about the hour under the pointer.
+ * Everything about the tee time under the pointer.
  *
  * Under the grid rather than in a tooltip on the square. A tooltip belongs to the mouse: a keyboard can't reach it, it
  * doesn't survive a tap, and there's no room in one for a golfer. This fills on hover, on focus and on a tap alike, and
  * stays the same height so the page doesn't jump as the pointer crosses the grid.
  *
- * Moving across the grid only changes the weather. Holding an hour has somebody go and play it.
+ * Moving across the grid only changes the weather. Holding one has somebody go and play it, and the weather goes through
+ * the round as they do.
  */
 export default function HourDetail({
   cell,
+  length,
+  range,
   light,
   held,
   onChoose,
 }: {
   cell: HourCell | null;
+  length: number;
+  /** What it might turn out to score, when anybody can say. */
+  range: [low: number, high: number] | undefined;
   light: { sunrise: string | null; sunset: string | null };
   /** Whether it's been tapped, rather than just pointed at. */
   held: boolean;
@@ -50,23 +58,26 @@ export default function HourDetail({
 }) {
   // MotionConfig drops movement and keeps fades, and this should do neither
   const still = useReducedMotion();
+  const lapse = useLapse(held && cell ? cell.time : null, cell?.hours.length ?? 0);
+  const hour = cell?.hours.at(held ? lapse.at : 0);
 
-  if (!cell?.score || !cell.reading) {
+  if (!cell?.score || !cell.conditions || !hour) {
     return (
       <p
         role="group"
         aria-label={LABEL}
         className="mt-4 flex min-h-52 items-center justify-center rounded-2xl bg-surface p-4 text-center text-sm text-muted-foreground"
       >
-        Point at an hour to see what it's doing.
+        Point at a tee time to see what you'd get.
       </p>
     );
   }
 
-  const { reading, score } = cell;
+  const { conditions, score } = cell;
   const date = cell.time.slice(0, 10);
   const clock = `${String(cell.hour).padStart(2, "0")}:00`;
-  const gusting = reading.windGust !== null && reading.windGust > reading.windSpeed + 2;
+  const finish = finishTime(clock, length);
+  const gusting = conditions.windGust > conditions.windSpeed + 2;
 
   return (
     <div
@@ -76,7 +87,7 @@ export default function HourDetail({
     >
       <div className="relative isolate h-52 text-(--chalk) md:h-full md:min-h-64">
         <Scene
-          look={lookOf(reading, light)}
+          look={lookOf(hour, light)}
           score={score.overall}
           shot={held ? cell.time : "looking"}
           top={TOP}
@@ -86,6 +97,14 @@ export default function HourDetail({
         <p className="tabular mt-2 text-center text-7xl leading-none display md:mt-4 md:text-8xl">
           <Counter value={score.overall} from={score.overall} duration={0.4} />
         </p>
+        {held && cell.hours.length > 1 && (
+          <p
+            className="tabular absolute right-3 bottom-3 rounded-full glass px-2 py-0.5 text-xs font-medium"
+            aria-hidden
+          >
+            {hour.time.slice(11, 16)}
+          </p>
+        )}
       </div>
 
       {/* Keyed on the hour so each one's its own thing landing, and quick, because the pointer can cross a fortnight of
@@ -99,9 +118,15 @@ export default function HourDetail({
         className="flex flex-col gap-4 p-4 md:p-6"
       >
         <div className="flex items-center justify-between gap-3">
-          <p className="tabular section-title leading-tight">
-            {clock}, {format(parseISO(date), "EEEE d MMMM")}
-          </p>
+          <div>
+            <p className="tabular section-title leading-tight">
+              {clock}, {format(parseISO(date), "EEEE d MMMM")}
+            </p>
+            <p className="tabular mt-1 text-sm text-muted-foreground">
+              Back in by {finish.clock}
+              {range && range[1] > range[0] && ` · could be ${range[0]} to ${range[1]}`}
+            </p>
+          </div>
           <Button className="shrink-0" onClick={() => onChoose({ date, teeTime: clock })}>
             Tee off then
           </Button>
@@ -127,11 +152,12 @@ export default function HourDetail({
         </dl>
 
         <p className="tabular text-sm text-muted-foreground">
-          {Math.round(reading.temperature)}°C, feels like {Math.round(reading.feelsLike)}°C ·{" "}
-          {Math.round(reading.windSpeed)} mph {compassPoint(reading.windDirection)}
-          {gusting && `, gusting ${Math.round(reading.windGust ?? 0)}`} ·{" "}
-          {reading.rainfall > 0 ? `${reading.rainfall.toFixed(1)} mm` : "dry"}
-          {reading.rainChance !== null && ` (${Math.round(reading.rainChance)}%)`}
+          {[
+            `${Math.round(conditions.temperature)}°C, feels like ${Math.round(conditions.feelsLike)}°C`,
+            `${Math.round(conditions.windSpeed)} mph ${compassPoint(hour.windDirection)}${gusting ? `, gusting ${Math.round(conditions.windGust)}` : ""}`,
+            `${conditions.rainfall > 0 ? `${conditions.rainfall.toFixed(1)} mm` : "dry"} (${Math.round(conditions.rainChance)}%)`,
+            ...score.hazards.map((hazard) => hazard.label.toLowerCase()),
+          ].join(" · ")}
         </p>
       </motion.div>
     </div>

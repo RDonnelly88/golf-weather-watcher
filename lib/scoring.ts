@@ -1,14 +1,12 @@
 /**
  * The scoring model, pure and tested.
  *
- * One round of golf, one number out of a hundred. Four weather factors are
- * weighted against each other for a base score, and daylight then multiplies
- * it — because a round you cannot see is not a good round in any weather.
+ * One round of golf, one number out of a hundred. Four weather factors are weighted against each other for a base
+ * score. Whatever's worst then comes off it if it's bad enough, because sunshine doesn't make up for a gale. Daylight
+ * multiplies what's left, and so do thunder, fog and frost when there are any.
  *
- * Every factor reports the whole band table alongside its own score, not just
- * the answer. That is what lets a card show why it said 70 rather than asking
- * the reader to take it on trust, and it means the table exists once rather
- * than once here and again in the component that explains it.
+ * Every factor carries the curve it was read off, and the score carries each step of the sum. That's what lets the page
+ * show why it said 70, and it means the numbers are written down once.
  */
 
 /** The three colours a score is ever drawn in. */
@@ -16,11 +14,8 @@ export type Tone = "good" | "fair" | "poor";
 
 export type FactorKey = "temperature" | "wind" | "rain" | "cloud" | "daylight";
 
-type Band = {
-  label: string;
-  score: number;
-  active: boolean;
-};
+/** A reading and what it scores. Everything between two of them is on the straight line joining them. */
+type Point = readonly [at: number, score: number];
 
 export type FactorScore = {
   key: FactorKey;
@@ -28,14 +23,29 @@ export type FactorScore = {
   score: number;
   /** The measurement this score came from, formatted for display. */
   reading: string;
-  bands: Band[];
-  /** An adjustment applied on top of the band, when there was one. */
+  /** Where that is on the curve. Null when it wasn't known. */
+  at: number | null;
+  curve: readonly Point[];
+  /** What the curve's readings are in. */
+  unit: string;
+  /** Anything that happened to the reading or the score on the way. */
   note?: string;
 };
 
+type Hazard = {
+  key: "thunder" | "fog" | "frost";
+  label: string;
+  /** What's left of the score after it, as a share. */
+  times: number;
+};
+
 export type RoundScore = {
-  /** The weather score before daylight is applied. */
+  /** The four weather factors added up, and nothing else. */
   base: number;
+  /** What the worst of them takes off again. Null when none's bad enough to. */
+  drag: { label: string; points: number } | null;
+  /** Only the ones there are. */
+  hazards: Hazard[];
   overall: number;
   factors: FactorScore[];
 };
@@ -53,8 +63,10 @@ export type DaylightWindow = {
 };
 
 export type RoundConditions = {
-  /** Mean over the round, °C. */
+  /** Mean over the round, °C. What a thermometer says, which is what freezes the ground. */
   temperature: number;
+  /** Mean over the round, °C. What it's like to stand in. */
+  feelsLike: number;
   /** Mean over the round, mph. */
   windSpeed: number;
   /** The strongest gust in the round, mph. */
@@ -65,6 +77,10 @@ export type RoundConditions = {
   rainfall: number;
   /** Mean over the round, %. */
   rainChance: number;
+  /** How far you can see in each hour of the round, in km. Null where nobody said. */
+  sight: (number | null)[];
+  /** Whether there's thunder in any of it. */
+  thunder: boolean;
   /** Absent when the forecast carried no sunrise and sunset. */
   daylight?: DaylightWindow;
 };
@@ -116,195 +132,184 @@ export function heatBand(score: number): HeatBand {
 }
 
 /**
- * A band table is read in order and the first `upTo` the value falls under
- * wins, so the boundaries can't overlap or leave a gap the way a list of
- * min/max pairs can.
+ * What each reading's worth.
+ *
+ * Curves rather than bands, so a tenth of a degree is never worth more than a tenth of a degree. Temperature's by what
+ * it feels like, which in Scotland is a few degrees under what it is.
  */
-type BandRow = {
-  upTo: number;
-  score: number;
-  label: string;
-};
+const CURVES = {
+  temperature: [
+    [-5, 0],
+    [0, 20],
+    [5, 46],
+    [10, 74],
+    [14, 94],
+    [17, 100],
+    [22, 100],
+    [26, 86],
+    [30, 62],
+    [35, 30],
+    [40, 0],
+  ],
+  wind: [
+    [0, 100],
+    [5, 95],
+    [10, 76],
+    [15, 48],
+    [20, 26],
+    [25, 12],
+    [32, 0],
+  ],
+  rain: [
+    [0, 100],
+    [0.2, 90],
+    [0.5, 80],
+    [1, 66],
+    [2, 46],
+    [4, 24],
+    [7, 8],
+    [10, 0],
+  ],
+  cloud: [
+    [0, 100],
+    [25, 94],
+    [50, 76],
+    [75, 54],
+    [100, 32],
+  ],
+  // The share of the round there's light for. Half a round isn't half as good as a round
+  daylight: [
+    [0, 0],
+    [50, 25],
+    [75, 60],
+    [90, 88],
+    [100, 100],
+  ],
+} as const satisfies Record<FactorKey, readonly Point[]>;
 
-const TEMPERATURE_BANDS: BandRow[] = [
-  { upTo: 5, score: 20, label: "Under 5°C" },
-  { upTo: 10, score: 40, label: "5–10°C" },
-  { upTo: 15, score: 70, label: "10–15°C" },
-  { upTo: 20, score: 100, label: "15–20°C" },
-  { upTo: 25, score: 90, label: "20–25°C" },
-  { upTo: Infinity, score: 60, label: "Over 25°C" },
+/** Gusts this far over the wind are only what wind does. Past that, this share of the rest counts as more wind. */
+const GUST = { allowed: 8, share: 0.5 } as const;
+
+/** What's lost off the rain's score when it's certain, and in proportion when it's only likely. */
+const CHANCE = 0.15;
+
+/** Under this a factor's bad enough to spoil the others, and every point it's under by comes off again. */
+const SPOILS_UNDER = 40;
+
+/** Minutes either side of sunrise and sunset that are light, but not yet light enough. */
+const HALF_LIGHT = { minutes: 60, atTheEdge: 0.6 } as const;
+
+/** One flash and everybody's off the course. */
+const THUNDER = 0.25;
+
+/** What's left of the score by how far you can see, in km. */
+const SIGHT: readonly Point[] = [
+  [0, 0.2],
+  [0.2, 0.4],
+  [0.5, 0.7],
+  [1, 1],
 ];
 
-const WIND_BANDS: BandRow[] = [
-  { upTo: 2, score: 100, label: "Under 2 mph" },
-  { upTo: 5, score: 95, label: "2–5 mph" },
-  { upTo: 8, score: 85, label: "5–8 mph" },
-  { upTo: 12, score: 70, label: "8–12 mph" },
-  { upTo: 15, score: 50, label: "12–15 mph" },
-  { upTo: 20, score: 30, label: "15–20 mph" },
-  { upTo: Infinity, score: 10, label: "Over 20 mph" },
+/** And by the temperature. Frozen greens are usually shut ones. */
+const FROST: readonly Point[] = [
+  [-4, 0.4],
+  [-1, 0.6],
+  [0, 0.75],
+  [2, 1],
 ];
 
-const RAINFALL_BANDS: BandRow[] = [
-  { upTo: 0.5, score: 85, label: "Under 0.5 mm" },
-  { upTo: 1, score: 70, label: "0.5–1 mm" },
-  { upTo: 2, score: 50, label: "1–2 mm" },
-  { upTo: 5, score: 25, label: "2–5 mm" },
-  { upTo: Infinity, score: 5, label: "Over 5 mm" },
-];
+/** Reads a curve. Off either end, it's whatever the end is. */
+export function along(curve: readonly Point[], at: number): number {
+  const next = curve.findIndex(([x]) => x >= at);
+  const to = curve.at(next);
+  if (next <= 0 || !to) return (next === 0 ? to : curve.at(-1))?.[1] ?? 0;
 
-/** Used only when the round is forecast to stay dry, where the risk is all there is. */
-const RAIN_CHANCE_BANDS: BandRow[] = [
-  { upTo: 10, score: 100, label: "Under 10% chance" },
-  { upTo: 20, score: 95, label: "10–20% chance" },
-  { upTo: 30, score: 90, label: "20–30% chance" },
-  { upTo: 40, score: 85, label: "30–40% chance" },
-  { upTo: Infinity, score: 80, label: "Over 40% chance" },
-];
-
-const CLOUD_BANDS: BandRow[] = [
-  { upTo: 20, score: 100, label: "Under 20%" },
-  { upTo: 40, score: 85, label: "20–40%" },
-  { upTo: 60, score: 70, label: "40–60%" },
-  { upTo: 80, score: 50, label: "60–80%" },
-  { upTo: Infinity, score: 30, label: "Over 80%" },
-];
-
-/** Gusts are only worth a penalty when they are both strong and unlike the wind. */
-const GUST = { minSpeed: 10, aboveWind: 10, penalty: 0.8 } as const;
-
-function bandFor(value: number, rows: BandRow[]): BandRow {
-  return rows.find((row) => value < row.upTo) ?? rows[rows.length - 1];
+  const from = curve.at(next - 1) ?? to;
+  return from[1] + ((to[1] - from[1]) * (at - from[0])) / (to[0] - from[0]);
 }
 
-function toBands(rows: BandRow[], active: BandRow): Band[] {
-  return rows.map((row) => ({
-    label: row.label,
-    score: row.score,
-    active: row === active,
-  }));
-}
+const mean = (values: number[]) =>
+  values.length === 0 ? 0 : values.reduce((total, value) => total + value, 0) / values.length;
 
-export function scoreTemperature(temperature: number): FactorScore {
-  const band = bandFor(temperature, TEMPERATURE_BANDS);
+export function scoreTemperature(feelsLike: number, temperature: number): FactorScore {
   return {
     key: "temperature",
     label: "Temperature",
-    score: band.score,
-    reading: `${temperature.toFixed(1)}°C`,
-    bands: toBands(TEMPERATURE_BANDS, band),
+    score: Math.round(along(CURVES.temperature, feelsLike)),
+    reading: `Feels like ${feelsLike.toFixed(1)}°C`,
+    at: feelsLike,
+    curve: CURVES.temperature,
+    unit: "°C",
+    note: `It's ${temperature.toFixed(1)}°C, scored on what it feels like`,
   };
 }
 
 export function scoreWind(windSpeed: number, windGust: number): FactorScore {
-  const band = bandFor(windSpeed, WIND_BANDS);
-  const gusty = windGust > GUST.minSpeed && windGust > windSpeed + GUST.aboveWind;
-  const score = gusty ? Math.round(band.score * GUST.penalty) : band.score;
+  const extra = GUST.share * Math.max(0, windGust - windSpeed - GUST.allowed);
+  const felt = windSpeed + extra;
 
   return {
     key: "wind",
     label: "Wind",
-    score,
+    score: Math.round(along(CURVES.wind, felt)),
     reading: `${windSpeed.toFixed(1)} mph`,
-    bands: toBands(WIND_BANDS, band),
-    note: gusty
-      ? `Gusting to ${Math.round(windGust)} mph, so the band is cut to ${Math.round(GUST.penalty * 100)}%`
-      : undefined,
-  };
-}
-
-/**
- * Rain is scored on what falls, or on the risk of it when nothing does.
- *
- * A dry round with a forty per cent chance is not the same as a dry round
- * under a clear sky — you carry the waterproofs either way — so the two cases
- * read different tables. When it does rain, the chance still shades the score:
- * a certainty of half a millimetre is worse than an outside possibility of it.
- */
-export function scoreRain(rainfall: number, rainChance: number): FactorScore {
-  if (rainfall === 0) {
-    const band = bandFor(rainChance, RAIN_CHANCE_BANDS);
-    return {
-      key: "rain",
-      label: "Rain",
-      score: band.score,
-      reading: `Dry, ${Math.round(rainChance)}% chance`,
-      bands: toBands(RAIN_CHANCE_BANDS, band),
-    };
-  }
-
-  const band = bandFor(rainfall, RAINFALL_BANDS);
-  // Lighter rain is shaded harder, because at half a millimetre the chance of
-  // it is most of what you are deciding on.
-  const divisor = rainfall < 0.5 ? 10 : rainfall < 1 ? 15 : 20;
-  const adjustment = rainChance > 0 ? rainChance / divisor : 0;
-
-  return {
-    key: "rain",
-    label: "Rain",
-    score: Math.round(band.score - adjustment),
-    reading: `${rainfall.toFixed(1)} mm, ${Math.round(rainChance)}% chance`,
-    bands: toBands(RAINFALL_BANDS, band),
+    at: felt,
+    curve: CURVES.wind,
+    unit: " mph",
     note:
-      adjustment > 0
-        ? `Less ${Math.round(adjustment)} for a ${Math.round(rainChance)}% chance of it`
+      extra > 0
+        ? `Gusting to ${Math.round(windGust)} mph, so it's scored as ${felt.toFixed(1)}`
         : undefined,
   };
 }
 
-export function scoreCloud(cloudCover: number): FactorScore {
-  const band = bandFor(cloudCover, CLOUD_BANDS);
+/** What falls over the whole round, and then how likely it is. A dry round that might not be is still a risk. */
+export function scoreRain(rainfall: number, rainChance: number): FactorScore {
+  const fallen = along(CURVES.rain, rainfall);
+  const score = Math.round(fallen * (1 - (CHANCE * rainChance) / 100));
+  const lost = Math.round(fallen) - score;
+
   return {
-    key: "cloud",
-    label: "Cloud",
-    score: band.score,
-    reading: `${Math.round(cloudCover)}% cover`,
-    bands: toBands(CLOUD_BANDS, band),
+    key: "rain",
+    label: "Rain",
+    score,
+    reading: `${rainfall > 0 ? `${rainfall.toFixed(1)} mm` : "Dry"}, ${Math.round(rainChance)}% chance`,
+    at: rainfall,
+    curve: CURVES.rain,
+    unit: " mm",
+    note: lost > 0 ? `Less ${lost} for a ${Math.round(rainChance)}% chance of it` : undefined,
   };
 }
 
-/**
- * How much of the round is played in daylight.
- *
- * Ordered rules rather than a band table: the answer depends on two edges at
- * once, and the first rule that matches wins. Read top to bottom, they go from
- * the round that never sees the sun, through the two comfortable cases, to the
- * degrees of being caught out at one end or the other.
- */
-const DAYLIGHT_RULES: {
-  label: string;
-  score: number;
-  test: (w: DaylightWindow) => boolean;
-}[] = [
-  {
-    label: "In the dark",
-    score: 0,
-    test: (w) => w.end <= w.sunrise || w.start >= w.sunset,
-  },
-  {
-    label: "Full daylight",
-    score: 100,
-    // An hour's grace at each end: the light at sunrise is not light to play in.
-    test: (w) => w.start >= w.sunrise + 120 && w.end <= w.sunset - 60,
-  },
-  {
-    label: "Shoulder hours",
-    score: 85,
-    test: (w) => w.start >= w.sunrise && w.end <= w.sunset,
-  },
-  {
-    label: "Well before sunrise",
-    score: 10,
-    test: (w) => w.sunrise - w.start >= 120,
-  },
-  {
-    label: "Well after sunset",
-    score: 20,
-    test: (w) => w.end - w.sunset >= 120,
-  },
-  { label: "Early start", score: 50, test: (w) => w.start < w.sunrise },
-  { label: "Late finish", score: 60, test: (w) => w.end > w.sunset },
-];
+export function scoreCloud(cloudCover: number): FactorScore {
+  return {
+    key: "cloud",
+    label: "Cloud",
+    score: Math.round(along(CURVES.cloud, cloudCover)),
+    reading: `${Math.round(cloudCover)}% cover`,
+    at: cloudCover,
+    curve: CURVES.cloud,
+    unit: "%",
+  };
+}
+
+/** How light it is at a minute of the day, from nought to one. */
+function lightAt(minute: number, { sunrise, sunset }: DaylightWindow): number {
+  const inside = Math.min(minute - sunrise, sunset - minute);
+  if (inside < 0) return 0;
+  const risen = Math.min(1, inside / HALF_LIGHT.minutes);
+  return HALF_LIGHT.atTheEdge + (1 - HALF_LIGHT.atTheEdge) * risen;
+}
+
+/** How much of a stretch of the day there's light for, from nought to one. */
+export function lightOver(window: DaylightWindow): number {
+  // Far enough north, the sun goes down after midnight, and its time's a small number on the next day's clock
+  const sunset = window.sunset < window.sunrise ? window.sunset + 1440 : window.sunset;
+  const day = { ...window, sunset };
+  const minutes = Array.from({ length: window.end - window.start }, (_, i) => window.start + i);
+  // A round that goes past midnight can come out into the next morning
+  return mean(minutes.map((m) => Math.max(lightAt(m, day), lightAt(m - 1440, day))));
+}
 
 /** When the forecast carries no sunrise, daylight can't count for or against. */
 const DAYLIGHT_UNKNOWN = 85;
@@ -317,41 +322,42 @@ function clock(minutes: number): string {
 }
 
 export function scoreDaylight(window?: DaylightWindow): FactorScore {
-  if (!window) {
-    return {
-      key: "daylight",
-      label: "Daylight",
-      score: DAYLIGHT_UNKNOWN,
-      reading: "Sunrise and sunset unknown",
-      bands: DAYLIGHT_RULES.map((rule) => ({
-        label: rule.label,
-        score: rule.score,
-        active: false,
-      })),
-    };
-  }
+  const share = window ? lightOver(window) * 100 : null;
 
-  const rule = DAYLIGHT_RULES.find((candidate) => candidate.test(window));
   return {
     key: "daylight",
     label: "Daylight",
-    score: rule?.score ?? DAYLIGHT_UNKNOWN,
-    reading: `Light from ${clock(window.sunrise)} to ${clock(window.sunset)}`,
-    bands: DAYLIGHT_RULES.map((candidate) => ({
-      label: candidate.label,
-      score: candidate.score,
-      active: candidate === rule,
-    })),
+    score: share === null ? DAYLIGHT_UNKNOWN : Math.round(along(CURVES.daylight, share)),
+    reading: window
+      ? `Light from ${clock(window.sunrise)} to ${clock(window.sunset)}`
+      : "Sunrise and sunset unknown",
+    at: share,
+    curve: CURVES.daylight,
+    unit: "% of the round",
   };
+}
+
+function hazardsOf({ thunder, sight, temperature }: RoundConditions): Hazard[] {
+  const seen = mean(sight.map((km) => (km === null ? 1 : along(SIGHT, km))));
+  const all: Hazard[] = [
+    { key: "thunder", label: "Thunder", times: thunder ? THUNDER : 1 },
+    { key: "fog", label: "Fog", times: sight.length === 0 ? 1 : seen },
+    { key: "frost", label: "Frost", times: along(FROST, temperature) },
+  ];
+  // To two places, which is what's shown, so that the sum on the page adds up
+  return all
+    .map((hazard) => ({ ...hazard, times: Math.round(hazard.times * 100) / 100 }))
+    .filter((hazard) => hazard.times < 1);
 }
 
 /** The whole round, scored. */
 export function scoreRound(conditions: RoundConditions): RoundScore {
-  const temperature = scoreTemperature(conditions.temperature);
+  const temperature = scoreTemperature(conditions.feelsLike, conditions.temperature);
   const wind = scoreWind(conditions.windSpeed, conditions.windGust);
   const rain = scoreRain(conditions.rainfall, conditions.rainChance);
   const cloud = scoreCloud(conditions.cloudCover);
   const daylight = scoreDaylight(conditions.daylight);
+  const hazards = hazardsOf(conditions);
 
   const base =
     temperature.score * WEIGHTS.temperature +
@@ -359,10 +365,19 @@ export function scoreRound(conditions: RoundConditions): RoundScore {
     rain.score * WEIGHTS.rain +
     cloud.score * WEIGHTS.cloud;
 
-  const overall = Math.round(base * (daylight.score / 100));
+  // Not the cloud: a grey day's a grey day, and nobody ever went home because of one
+  const worst = [rain, wind, temperature].toSorted((a, b) => a.score - b.score).at(0) ?? rain;
+  const points = Math.max(0, SPOILS_UNDER - worst.score);
+
+  const left = [daylight.score / 100, ...hazards.map((hazard) => hazard.times)];
+  const overall = Math.round(
+    left.reduce((score, times) => score * times, Math.max(0, base - points)),
+  );
 
   return {
-    base: Math.round(base),
+    base,
+    drag: points > 0 ? { label: worst.label, points } : null,
+    hazards,
     overall,
     factors: [rain, temperature, wind, cloud, daylight],
   };

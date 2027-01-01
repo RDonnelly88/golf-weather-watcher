@@ -41,9 +41,13 @@ can disagree, eventually they will.
 
 **One model, in one file.** `lib/scoring.ts` decides what a score is, and
 nothing else does. A component that works out its own weighting, or a second
-copy of a band table so a card can explain itself, is how the explanation comes
-to describe a number the app no longer produces. The factors carry their own
-band tables out with them for exactly this reason.
+copy of a curve so a card can explain itself, is how the explanation comes to
+describe a number the app no longer produces. The factors carry their own curves
+out with them for exactly this reason, and the score carries every step of its
+sum.
+
+**The grid and the top of the page agree.** A square is a whole round from that
+tee time, through the same `summariseRound` and `scoreRound`.
 
 **Never invent a course rating.** They are typed in off the card because
 nothing publishes them, and a plausible default is indistinguishable from a
@@ -106,14 +110,15 @@ unrounded because the system rounds once at the end; rounding them first moves
 a quarter of all nine-hole differentials by a tenth, so anything displaying
 them shows enough decimals to add up.
 
-**Colour is never the only carrier of a score.** The heatmap paints an hour and
-says nothing in the cell, so the accessible name spells the number out. Any new
+**Colour and size are never the only carrier.** The heatmap paints a tee time and
+says nothing in the cell, so the accessible name spells out the score and how far it might be off. Any new
 thing drawn on the `--score-*` ramp owes the same.
 
 ## Architecture
 
 One page, `app/page.tsx`, carrying `"use client"` and fetching through TanStack
-Query against two route handlers in `app/api/`. There is no database, no auth
+Query against the route handlers in `app/api/`. `/round` is the same page set to
+the round in its link. There is no database, no auth
 and no account — the only stored state is the round you last asked about, in
 `localStorage`.
 
@@ -172,11 +177,14 @@ exit.
 | `lib/forecast.ts`      | The shape of a round and of an outlook, and the pure work of summarising one |
 | `lib/scene.ts`         | What the weather and the score do to the picture, pure and tested            |
 | `lib/outlook.ts`       | The fortnight cut into hours and scored, pure and tested                     |
+| `lib/certainty.ts`     | How far apart the forecasts are, in points, pure and tested                  |
+| `lib/share.ts`         | A round as a link, and which picture goes with it                            |
 | `lib/open-meteo.ts`    | The weather, from whichever of the two models holds the day                  |
 | `lib/places.ts`        | Course search                                                                |
 | `lib/comfort.ts`       | The readings that don't score but change what you pack                       |
 | `lib/handicap.ts`      | The World Handicap System's arithmetic, pure and tested                      |
 | `lib/weather-codes.ts` | WMO codes to a label and a picture                                           |
+| `assets/share/`        | What goes behind a shared score. Photographed by `npm run e2e:shots`         |
 | `tests/`               | Unit tests over the pure logic in `lib/`                                     |
 | `e2e/`                 | Playwright; `screenshots.spec.ts` is the visual record                       |
 

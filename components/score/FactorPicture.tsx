@@ -60,7 +60,7 @@ export default function FactorPicture({
   }
 
   if (factor === "temperature") {
-    const level = share((conditions.temperature - COLDEST) / (HOTTEST - COLDEST));
+    const level = share((conditions.feelsLike - COLDEST) / (HOTTEST - COLDEST));
     return (
       <g>
         <rect x="-7" y="-28" width="14" height="44" rx="7" fill="hsl(var(--muted))" />

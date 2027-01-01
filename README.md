@@ -32,20 +32,25 @@ the flag flying the way the wind's going. A wee golfer, dressed for it, hits one
 shot, and **how close it finishes to the flag is the score**. From 75 it's on the
 green. Under 50 it's in the bunker, and under 25 it's in the burn. Then the
 picture goes through the round an hour at a time, and pressing an hour shows
-everything known about it.
+everything known about it. The collie goes after the ball.
+
+If another tee time near yours would score a good bit better, there's a button
+for it. **Share** sends a link that opens the same round, with its score and the
+golfer as the picture.
 
 It works anywhere in the world, forwards to the end of the forecast and back to 1940. Under the picture are the five things the score's made of and the sum they
-go into, and pressing one shows the bands it was scored against.
+go into. Pressing one shows what it scores at every reading, as a hill with a
+flag in yours. Take the dog along it to see what you're hoping for.
 
-Then there's the fortnight ahead at the same course: every hour from six in the
-morning to ten at night, coloured by its score, with a flag in the best one and
-the round you've set outlined. So "when should I book?" is a shape you can look
-at. Point at an hour for its weather, tap it to have it played, and press **Tee
-off then** to make it your round.
+Then there's the fortnight ahead at the same course: a round from every tee time
+between six in the morning and ten at night, coloured by its score, with a flag
+in the best one and the round you've set outlined. So "when should I book?" is a
+shape you can look at. Point at one for its weather, tap it to have it played,
+and press **Tee off then** to make it your round.
 
-An hour scores kinder than a whole round in the same weather, because less rain
-falls in one. The grid's for finding the day, and the score at the top is the
-round you'd play.
+The smaller a square is, the less sure the forecast. That comes from thirty-odd
+forecasts started off from slightly different weather: each is scored, and the
+further apart the scores are the less there is to go on.
 
 Courses you play often can be saved. They live in your browser, and they sit at
 the top of the picker.
@@ -58,20 +63,24 @@ question you ask on the first tee.
 
 ## What it scores
 
-Five things, four of which are weighted against each other and one of which
-multiplies the rest.
+Four things, added up by how much they matter:
 
-|                 |                                                                |
-| --------------- | -------------------------------------------------------------- |
-| **Rain**        | What falls over the round, or the risk of it when nothing does |
-| **Temperature** | Average over the round; fifteen to twenty is the top band      |
-| **Wind**        | Average over the round, with a penalty for gusts well above it |
-| **Cloud**       | Average cover, because a round in the sun is a better round    |
-| **Daylight**    | How much of the round is played in light. Nought in the dark   |
+|                 |                                                            |
+| --------------- | ---------------------------------------------------------- |
+| **Rain**        | What falls over the round, and how likely it is            |
+| **Temperature** | What it feels like, rather than what it is                 |
+| **Wind**        | Average over the round, and more for gusts well above it   |
+| **Cloud**       | Average cover, because a round in the sun's a better round |
 
-The exact weights, bands and thresholds live in `lib/scoring.ts`, which is pure
-and has the tests. Nothing else in the app decides what a score is — the
-outlook runs the same five factors over every hour of it.
+Then whichever of rain, wind and temperature is worst takes more off, if it's
+bad enough. Sunshine doesn't make up for a gale.
+
+What's left is multiplied by how much of the round there's daylight for, and cut
+again for thunder, fog and frozen ground.
+
+The curves, weights and thresholds live in `lib/scoring.ts`, which is pure and
+has the tests. Nothing else in the app decides what a score is, and the grid
+scores a round the same way the top of the page does.
 
 ## Handicaps
 
@@ -112,6 +121,9 @@ its models answer, depending on the date:
 - the **forecast** model for the days ahead and the last few behind
 - the **archive** — reanalysis, what the weather actually did — for anything
   older
+
+How sure the fortnight is comes from its **ensemble**, which is the same days
+forecast over and over from slightly different starts.
 
 The page says which one answered, because they are different claims. Course
 search is [Nominatim](https://nominatim.openstreetmap.org), OpenStreetMap's

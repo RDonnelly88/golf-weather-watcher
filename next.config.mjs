@@ -5,6 +5,8 @@ const nextConfig = {
   // A link to a page that isn't there won't compile
   typedRoutes: true,
   poweredByHeader: false,
+  // Opened by name when they're wanted, which the build can't see coming
+  outputFileTracingIncludes: { "/round/picture": ["./assets/share/*"] },
   headers: async () => [
     {
       source: "/:path*",

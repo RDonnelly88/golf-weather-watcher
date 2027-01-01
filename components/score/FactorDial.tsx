@@ -99,17 +99,19 @@ const NAMES = {
 } as const;
 
 /** The reading in as few words as it'll go into. The whole of it's in the workings. */
-function briefly({ key, bands }: FactorScore, conditions: RoundConditions): string {
+function briefly({ key, at }: FactorScore, conditions: RoundConditions): string {
   switch (key) {
     case "rain":
       return conditions.rainfall > 0 ? `${conditions.rainfall.toFixed(1)} mm` : "Dry";
     case "temperature":
-      return `${Math.round(conditions.temperature)}°C`;
+      return `Feels ${Math.round(conditions.feelsLike)}°C`;
     case "wind":
       return `${Math.round(conditions.windSpeed)} mph`;
     case "cloud":
       return `${Math.round(conditions.cloudCover)}%`;
     case "daylight":
-      return bands.find((band) => band.active)?.label ?? "Not known";
+      if (at === null) return "Not known";
+      if (at === 100) return "All of it";
+      return at === 0 ? "Dark" : `For ${Math.round(at)}%`;
   }
 }
