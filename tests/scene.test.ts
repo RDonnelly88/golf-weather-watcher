@@ -59,6 +59,14 @@ describe("the weather", () => {
     expect(lookOf(hour(12, { windDirection: 90 }), SUN).blowing).toBe(-1);
   });
 
+  it("goes white when the air's freezing, whatever the wind feels like", () => {
+    const frost = (overrides: Partial<HourlyReading>) => lookOf(hour(9, overrides), SUN).frost;
+    expect(frost({ temperature: 5, feelsLike: -4 })).toBe(0);
+    expect(frost({ temperature: 0 })).toBeCloseTo(0.67, 2);
+    expect(frost({ temperature: -3 })).toBe(1);
+    expect(frost({ temperature: 1.5, code: 73 })).toBe(1);
+  });
+
   it("flies the flag straighter the more it blows", () => {
     expect(flagDroop(0)).toBeGreaterThan(flagDroop(10));
     expect(flagDroop(10)).toBeGreaterThan(flagDroop(25));
@@ -76,6 +84,9 @@ describe("what the golfer's wearing", () => {
       brolly: null,
       shades: true,
       shorts: true,
+      scarf: false,
+      shivering: false,
+      icicles: false,
       torch: false,
     });
   });
@@ -88,6 +99,17 @@ describe("what the golfer's wearing", () => {
   it("loses a cap to a gust, but not a bobble hat", () => {
     expect(kit(13, { windGust: 40 }).hat).toBe("gone");
     expect(kit(13, { windGust: 40, temperature: 3 }).hat).toBe("bobble");
+  });
+
+  it("wraps up by how cold the wind makes it", () => {
+    const wrapped = (feelsLike: number) => {
+      const { scarf, shivering, icicles } = kit(13, { temperature: 3, feelsLike });
+      return [scarf, shivering, icicles];
+    };
+    expect(wrapped(6)).toEqual([false, false, false]);
+    expect(wrapped(2)).toEqual([true, false, false]);
+    expect(wrapped(-3)).toEqual([true, true, false]);
+    expect(wrapped(-8)).toEqual([true, true, true]);
   });
 
   it("needs a torch in the dark", () => {

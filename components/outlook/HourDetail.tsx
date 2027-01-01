@@ -19,7 +19,7 @@ import { useLapse } from "@/hooks/useLapse";
 import { cn } from "@/lib/cn";
 import { finishTime } from "@/lib/forecast";
 import type { HourCell } from "@/lib/outlook";
-import { lookOf } from "@/lib/scene";
+import { glassOn, lookOf } from "@/lib/scene";
 import { toneFor } from "@/lib/scoring";
 import { compassPoint } from "@/lib/wind";
 
@@ -85,7 +85,10 @@ export default function HourDetail({
       aria-label={LABEL}
       className="mt-4 grid overflow-hidden rounded-2xl bg-surface md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]"
     >
-      <div className="relative isolate h-52 text-(--chalk) md:h-full md:min-h-64">
+      <div
+        style={{ "--glass": glassOn(lookOf(hour, light)) } as React.CSSProperties}
+        className="relative isolate h-52 text-(--chalk) md:h-full md:min-h-64"
+      >
         <Scene
           look={lookOf(hour, light)}
           score={score.overall}

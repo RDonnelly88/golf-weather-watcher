@@ -23,6 +23,7 @@ import { useEffect, useId, useState } from "react";
 import Collie from "@/components/scene/Collie";
 import { useSize } from "@/hooks/useSize";
 import { SPRUNG, SWEEP } from "@/lib/motion";
+import { kitFor, MIST } from "@/lib/scene";
 import { WEIGHTS, along, type FactorKey, type FactorScore } from "@/lib/scoring";
 
 /** In pixels: where a hundred is, where nought is, and the bottom of the turf under it. */
@@ -94,6 +95,9 @@ export default function FactorHill({ factor, id }: { factor: FactorScore; id: st
   const [on, setOn] = useState(false);
 
   const wet = key === "rain" && (tried ?? factor.at ?? 0) > 0;
+  const cold =
+    key === "temperature" &&
+    kitFor({ ...MIST, feelsLike: tried ?? factor.at ?? MIST.feelsLike }).scarf;
 
   const x = useSpring(-SIDE * 2, { stiffness: 130, damping: 21 });
   const y = useTransform(x, groundAt);
@@ -200,7 +204,7 @@ export default function FactorHill({ factor, id }: { factor: FactorScore; id: st
             <motion.g style={{ x, y }}>
               <motion.g style={{ rotate: tilt, transformBox: "view-box", originX: 0, originY: 0 }}>
                 <g transform={`scale(${going.facing} 1)`}>
-                  <Collie running={going.running} wet={wet && !going.running} />
+                  <Collie running={going.running} wet={wet && !going.running} coat={cold} />
                 </g>
               </motion.g>
             </motion.g>

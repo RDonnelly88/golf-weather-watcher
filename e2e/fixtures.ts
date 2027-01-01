@@ -125,6 +125,19 @@ export const FOUL: RoundForecast = {
   ],
 };
 
+/** A clear winter's morning, and who'd be out in it. */
+export const FREEZING: RoundForecast = {
+  ...FINE,
+  hours: FINE.hours.map((reading) => ({
+    ...reading,
+    temperature: -2,
+    feelsLike: -7,
+    dewPoint: -4,
+    cloudCover: 5,
+    code: 0,
+  })),
+};
+
 /** The day everybody remembers. */
 export const PERFECT: RoundForecast = {
   ...FINE,

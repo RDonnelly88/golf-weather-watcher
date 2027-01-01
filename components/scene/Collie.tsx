@@ -1,3 +1,5 @@
+import { Breath } from "@/components/scene/Golfer";
+
 /** A wet dog's spray, as an angle and a distance. */
 const SPRAY = [
   [-160, 26],
@@ -36,7 +38,16 @@ function Leg({ x, beat, running, far }: { x: number; beat: number; running: bool
  *
  * Grey with black patches, a white blaze, chest and legs, and a tail that's mostly feathers.
  */
-export default function Collie({ running, wet }: { running: boolean; wet: boolean }) {
+export default function Collie({
+  running,
+  wet,
+  coat,
+}: {
+  running: boolean;
+  wet: boolean;
+  /** It's cold enough for one, and for breath to show. */
+  coat: boolean;
+}) {
   return (
     <g>
       <Leg x={-9} beat={0.5} running={running} far />
@@ -72,6 +83,27 @@ export default function Collie({ running, wet }: { running: boolean; wet: boolea
           fill="var(--fleece)"
         />
 
+        {coat && (
+          <g>
+            <path
+              d="M-14.5 -17.5 C-13 -23.6 -4 -23.2 6 -23.4 L9 -11.5 C2 -9.6 -8 -9.6 -14.8 -11 Z"
+              fill="var(--tartan)"
+            />
+            <path
+              d="M-9.5 -22 L-10.2 -10.4 M-2.5 -22.9 L-2.5 -10 M4 -23 L5.6 -10.8 M-14.6 -15.5 C-6 -17 2 -17 7.8 -16.6"
+              stroke="var(--tartan-line)"
+              strokeWidth="1.3"
+              fill="none"
+            />
+            <path
+              d="M6 -23.6 L9.2 -11.4"
+              stroke="var(--fleece)"
+              strokeWidth="2.6"
+              strokeLinecap="round"
+            />
+          </g>
+        )}
+
         {/* Head */}
         <path
           d="M5 -33 L3.5 -42 L10 -36 Z M12 -35.5 L15.5 -42.5 L17 -33 Z"
@@ -101,6 +133,11 @@ export default function Collie({ running, wet }: { running: boolean; wet: boolea
           strokeWidth="0.8"
           strokeLinecap="round"
         />
+        {coat && !running && (
+          <g transform="translate(24 -23) scale(0.8)">
+            <Breath />
+          </g>
+        )}
       </g>
 
       <Leg x={-11} beat={0} running={running} />

@@ -28,7 +28,14 @@ const KIT = {
   hatOffGust: 30,
   brollyOutGust: 30,
   flagOutWind: 22,
+  /** These go by what it feels like. */
+  scarfBelow: 4,
+  shiverBelow: 0,
+  iciclesBelow: -5,
 } as const;
+
+/** The air has to be this cold before the ground starts going white, and this cold to finish. */
+const FROST = { from: 2, full: -1 } as const;
 
 export type Look = {
   /** Nought to one. */
@@ -46,6 +53,10 @@ export type Look = {
   blowing: 1 | -1;
   /** °C */
   temperature: number;
+  /** °C, in the wind. */
+  feelsLike: number;
+  /** How white the ground is. */
+  frost: number;
   /** How far across the sky the sun is, nought at sunrise and one at sunset. Null once it's set. */
   sun: number | null;
   /** Nought in daylight and one in the dark. */
@@ -69,6 +80,8 @@ export const MIST: Look = {
   gust: 4,
   blowing: 1,
   temperature: 14,
+  feelsLike: 14,
+  frost: 0,
   sun: null,
   night: 0,
   golden: 0,
@@ -117,6 +130,8 @@ export function lookOf(
     // Reported as where it comes from, so a westerly blows to the right
     blowing: Math.sin((hour.windDirection * Math.PI) / 180) > 0 ? -1 : 1,
     temperature: hour.temperature,
+    feelsLike: hour.feelsLike,
+    frost: snow ? 1 : clamp((FROST.from - hour.temperature) / (FROST.from - FROST.full)),
     moon: moonAt(hour.time),
     ...light(hour, sunrise, sunset),
   };
@@ -132,8 +147,15 @@ export type Kit = {
   brolly: "up" | "inside out" | null;
   shades: boolean;
   shorts: boolean;
+  /** And a coat for the dog. */
+  scarf: boolean;
+  shivering: boolean;
+  icicles: boolean;
   torch: boolean;
 };
+
+/** What goes behind white writing: darker once the ground's white as well. */
+export const glassOn = ({ frost }: Look) => `rgb(6 28 44 / ${0.42 + frost * 0.22})`;
 
 /** What you'd want to be wearing. */
 export function kitFor(look: Look): Kit {
@@ -147,6 +169,9 @@ export function kitFor(look: Look): Kit {
     brolly: wet ? (look.gust >= KIT.brollyOutGust ? "inside out" : "up") : null,
     shades: look.sun !== null && look.cloud < 0.3 && !wet && !look.fog,
     shorts: look.temperature >= KIT.shortsFrom,
+    scarf: look.feelsLike < KIT.scarfBelow,
+    shivering: look.feelsLike < KIT.shiverBelow,
+    icicles: look.feelsLike < KIT.iciclesBelow,
     torch: dark,
   };
 }

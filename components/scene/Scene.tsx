@@ -18,7 +18,7 @@ import { useSize } from "@/hooks/useSize";
 import { useSounds } from "@/hooks/useSounds";
 import { cn } from "@/lib/cn";
 import { CHANGE } from "@/lib/motion";
-import { FEELINGS, ownShot, resultOf, shotFor, type Look, type Shot } from "@/lib/scene";
+import { FEELINGS, kitFor, ownShot, resultOf, shotFor, type Look, type Shot } from "@/lib/scene";
 import { toneFor } from "@/lib/scoring";
 
 /**
@@ -112,6 +112,7 @@ export default function Scene({
               pleased={phase === "stand" && mood === "good"}
               party={party}
               wet={look.rain > 0 || look.snow}
+              coat={kitFor(look).scarf}
             />
             {landed && (
               <Flight

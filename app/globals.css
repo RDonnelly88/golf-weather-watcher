@@ -212,6 +212,8 @@
   --green: light-dark(#63cf7c, #2f8a54);
   --sand: light-dark(#f4dfa3, #c2a768);
   --burn: light-dark(#3fb0dd, #256f92);
+  --frost: light-dark(#f1f9fc, #b4ceda);
+  --ice: light-dark(#d3edf7, #86afc1);
   --flag: #ff5a2a;
   --hole: #10201a;
   --chalk: #ffffff;
@@ -530,6 +532,40 @@ html[data-theme="dark"] {
     transform: translateY(3px) rotate(1deg);
   }
 }
+/* Breath, teeth and frost */
+@keyframes scene-breath {
+  from {
+    opacity: 0;
+    transform: translate(-3px, 1px) scale(0.3);
+  }
+  25% {
+    opacity: 0.85;
+  }
+  70%,
+  to {
+    opacity: 0;
+    transform: translate(13px, -5px) scale(1.7);
+  }
+}
+@keyframes scene-shiver {
+  from {
+    transform: translateX(-0.5px);
+  }
+  to {
+    transform: translateX(0.6px);
+  }
+}
+@keyframes scene-twinkle {
+  from,
+  60% {
+    opacity: 0.15;
+    transform: scale(0.5);
+  }
+  80% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
 @keyframes scene-shake {
   from {
     transform: rotate(-5deg);
@@ -625,6 +661,20 @@ html[data-theme="dark"] {
   transform-box: fill-box;
   transform-origin: center;
   animation: scene-hover 1.4s ease-in-out infinite alternate;
+}
+@utility scene-breath {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0.6;
+  animation: scene-breath 2.6s ease-out infinite;
+}
+@utility scene-shiver {
+  animation: scene-shiver 0.07s linear infinite alternate;
+}
+@utility scene-twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: scene-twinkle 3s ease-in-out infinite;
 }
 @utility scene-tumble {
   transform-box: fill-box;

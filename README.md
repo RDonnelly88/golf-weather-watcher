@@ -34,6 +34,9 @@ green. Under 50 it's in the bunker, and under 25 it's in the burn. Then the
 picture goes through the round an hour at a time, and pressing an hour shows
 everything known about it. The collie goes after the ball.
 
+When it's freezing the ground goes white and the burn ices over. The scarf comes out
+by what it feels like in the wind, and so does the collie's coat.
+
 You can have a go yourself. **Pull the golfer back** and let go, and the further
 you pull the further it goes, with the wind in the picture helping or holding it
 up. Yours is the yellow ball. The white one's still the score. Getting one in the

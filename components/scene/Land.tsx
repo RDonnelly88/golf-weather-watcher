@@ -38,17 +38,80 @@ function Turbine({ x, size, wind }: { x: number; size: number; wind: number }) {
   );
 }
 
-function Grass({ x, y, blowing, wind }: { x: number; y: number; blowing: number; wind: number }) {
+const BLADES = "M-7 0 Q-8 -9 -11 -13 M-3 0 Q-3 -12 -4 -18 M1 0 Q2 -11 4 -16 M5 0 Q7 -8 11 -11";
+
+function Grass({ look, x, y }: { look: Look; x: number; y: number }) {
+  const { blowing, wind, frost } = look;
   return (
-    <g transform={`translate(${x} ${y}) scale(${blowing} 1) skewX(${-Math.min(32, wind * 1.3)})`}>
-      <path
-        d="M-7 0 Q-8 -9 -11 -13 M-3 0 Q-3 -12 -4 -18 M1 0 Q2 -11 4 -16 M5 0 Q7 -8 11 -11"
-        stroke="var(--marram)"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        fill="none"
+    <g
+      transform={`translate(${x} ${y}) scale(${blowing} 1) skewX(${-Math.min(32, wind * 1.3)})`}
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      fill="none"
+    >
+      <path d={BLADES} stroke="var(--marram)" />
+      <motion.path
+        d={BLADES}
+        stroke="var(--frost)"
+        initial={false}
+        animate={{ opacity: frost }}
+        transition={CHANGE}
       />
     </g>
+  );
+}
+
+/** Where the frost catches the light: shares of the width, and how far down. */
+const GLINTS = [
+  [0.03, 284],
+  [0.11, 322],
+  [0.24, 262],
+  [0.29, 308],
+  [0.38, 276],
+  [0.44, 325],
+  [0.52, 256],
+  [0.58, 284],
+  [0.64, 318],
+  [0.69, 264],
+  [0.79, 282],
+  [0.9, 272],
+  [0.96, 312],
+] as const;
+
+/** A frost on the ground, thickest in the distance and thinner towards us. */
+function Frost({ id, frost, width }: { id: string; frost: number; width: number }) {
+  return (
+    <motion.g initial={false} animate={{ opacity: frost }} transition={CHANGE}>
+      <linearGradient id={`${id}-frost`} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="var(--frost)" stopOpacity="0.9" />
+        <stop offset="0.5" stopColor="var(--frost)" stopOpacity="0.72" />
+        <stop offset="1" stopColor="var(--frost)" stopOpacity="0.3" />
+      </linearGradient>
+      <rect y="235" width={width} height={TALL - 235} fill={`url(#${id}-frost)`} />
+    </motion.g>
+  );
+}
+
+function Glints({ frost, width }: { frost: number; width: number }) {
+  return (
+    <motion.g
+      initial={false}
+      animate={{ opacity: frost }}
+      transition={CHANGE}
+      fill="var(--chalk)"
+      stroke="var(--ice)"
+      strokeWidth="0.4"
+    >
+      {GLINTS.map(([x, y], i) => (
+        <g key={x} transform={`translate(${x * width} ${y})`}>
+          <path
+            className="scene-twinkle"
+            style={{ animationDelay: `${-(i * 0.73) % 3}s` }}
+            d="M0 -5.5 L1.1 -1.1 L5.5 0 L1.1 1.1 L0 5.5 L-1.1 1.1 L-5.5 0 L-1.1 -1.1 Z"
+          />
+        </g>
+      ))}
+    </motion.g>
   );
 }
 
@@ -117,14 +180,45 @@ export default function Land({ look, world, id }: { look: Look; world: World; id
 
       <path d={hill(width, 212, 12, 1.5, 3.6)} fill="var(--dune-far)" />
       <path d={hill(width, 232, 11, 2.4, 0.4)} fill="var(--dune-near)" />
+      <motion.g
+        fill="var(--frost)"
+        initial={false}
+        animate={{ opacity: look.frost }}
+        transition={CHANGE}
+      >
+        <path d={hill(width, 212, 12, 1.5, 3.6)} opacity="0.75" />
+        <path d={hill(width, 232, 11, 2.4, 0.4)} opacity="0.55" />
+      </motion.g>
       <path d={turf} fill="var(--turf)" />
       <g clipPath={`url(#${id}-turf)`}>
         <path d={stripes} fill="var(--turf-stripe)" />
+        <Frost id={id} frost={look.frost} width={width} />
         {/* The burn, winding down across the hole and out of the front of the picture */}
         <path
           d={`M${burn.middle + burn.width * 0.9} 240 C${burn.middle + burn.width * 0.2} 262 ${burn.middle + burn.width * 0.5} 280 ${burn.from + burn.width * 0.1} 294 C${burn.from - burn.width * 0.5} 318 ${burn.middle} 350 ${burn.from - burn.width} ${TALL} L${burn.to - burn.width * 0.2} ${TALL} C${burn.to + burn.width * 0.5} 350 ${burn.to - burn.width * 0.2} 320 ${burn.to} 300 C${burn.to + burn.width * 0.5} 282 ${burn.middle + burn.width * 0.6} 262 ${burn.middle + burn.width * 1.1} 240 Z`}
           fill="var(--burn)"
         />
+        {/* Ice, a plate at a time, and it takes a proper frost */}
+        <motion.g
+          initial={false}
+          animate={{ opacity: look.frost >= 0.6 ? 1 : 0 }}
+          transition={CHANGE}
+          fill="var(--ice)"
+        >
+          {[
+            [0.62, 252, 0.3],
+            [0.3, 268, 0.42],
+            [0.02, 286, 0.36],
+            [-0.2, 304, 0.5],
+            [-0.5, 326, 0.56],
+          ].map(([x = 0, y = 0, size = 0]) => (
+            <path
+              key={y}
+              transform={`translate(${burn.middle + x * burn.width * 0.8} ${y}) scale(${Math.min(1.5, burn.width / 34) * size * 1.5} ${size * 1.5})`}
+              d="M-16 1 L-9 -6 L4 -7 L15 -3 L13 5 L0 8 L-12 6 Z"
+            />
+          ))}
+        </motion.g>
       </g>
 
       <ellipse
@@ -141,6 +235,16 @@ export default function Land({ look, world, id }: { look: Look; world: World; id
         ry="8.5"
         fill="var(--sand)"
       />
+      <motion.ellipse
+        cx={bunker.middle}
+        cy={GROUND + 3}
+        rx={bunker.width * 0.6}
+        ry="8.5"
+        fill="var(--frost)"
+        initial={false}
+        animate={{ opacity: look.frost * 0.45 }}
+        transition={CHANGE}
+      />
 
       <ellipse
         cx={pin - hazard(world, "green").width * 0.35}
@@ -149,6 +253,17 @@ export default function Land({ look, world, id }: { look: Look; world: World; id
         ry="13"
         fill="var(--green)"
       />
+      <motion.ellipse
+        cx={pin - hazard(world, "green").width * 0.35}
+        cy={GROUND + 2}
+        rx={hazard(world, "green").width * 1.05}
+        ry="13"
+        fill="var(--frost)"
+        initial={false}
+        animate={{ opacity: look.frost * 0.55 }}
+        transition={CHANGE}
+      />
+      <Glints frost={look.frost} width={width} />
 
       {[
         [0.02, 268],
@@ -157,7 +272,7 @@ export default function Land({ look, world, id }: { look: Look; world: World; id
         [0.45, 262],
         [0.5, 266],
       ].map(([x = 0, y = 0]) => (
-        <Grass key={x} x={x * width} y={y} blowing={look.blowing} wind={look.wind} />
+        <Grass key={x} look={look} x={x * width} y={y} />
       ))}
       <Flag look={look} x={pin} />
     </g>
