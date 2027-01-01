@@ -18,7 +18,7 @@ const SMALLEST = 0.66;
 /**
  * One tee time on one day.
  *
- * Colour carries the score and the icon carries the sky, which is why the
+ * Colour carries the score and the icon what's behind it, which is why the
  * accessible name spells the score out: a grid where the number exists only as
  * a shade is a grid that says nothing to a screen reader and not much to
  * anybody who can't separate the middle of the ramp.
@@ -126,7 +126,7 @@ export default function HeatCell({
         animate={{ scale: 1 - (1 - SMALLEST) * unsure }}
         transition={SPRUNG}
       />
-      {cell.sky && <SkyIcon kind={cell.sky.kind} className="h-5 w-5 text-current" />}
+      {cell.sign && <SkyIcon kind={cell.sign.kind} className="h-5 w-5 text-current" />}
       {best && (
         <motion.span
           aria-hidden
@@ -141,6 +141,7 @@ export default function HeatCell({
       )}
       <span className="sr-only">
         {cell.score.overall} out of 100, {when}, {cell.sky?.label}
+        {cell.sign?.trouble && `, mostly down to ${cell.sign.trouble}`}
         {range && range[1] > range[0] && `, could be ${range[0]} to ${range[1]}`}
         {cell.past && ", already gone"}
         {best && ", the best of the fortnight"}

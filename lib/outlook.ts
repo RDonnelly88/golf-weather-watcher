@@ -8,7 +8,8 @@ import {
   type OutlookForecast,
 } from "@/lib/forecast";
 import { lightOver, scoreRound, type RoundConditions, type RoundScore } from "@/lib/scoring";
-import { describeSky, type Sky } from "@/lib/weather-codes";
+import { signOf, usualSky, type Sign } from "@/lib/signs";
+import type { Sky } from "@/lib/weather-codes";
 
 /**
  * The fortnight ahead, a tee time at a time.
@@ -25,8 +26,10 @@ export type HourCell = {
   hours: HourlyReading[];
   conditions: RoundConditions | null;
   score: RoundScore | null;
-  /** What it's doing as you tee off. */
+  /** What it's doing for most of the round. */
   sky: Sky | null;
+  /** What's drawn on the square. */
+  sign: Sign | null;
   /** The sun's down for the whole of the first hour, so nobody's teeing off in it. */
   dark: boolean;
   /** Begun or over, by the clock at the course, so no longer a tee time. */
@@ -66,13 +69,16 @@ export function scoreOutlook(forecast: OutlookForecast, now: Date, length: numbe
       const conditions =
         hours.length === 0 ? null : summariseRound({ ...day, hours }, { startHour: hour, length });
 
+      const score = conditions && scoreRound(conditions);
+
       return {
         time,
         hour,
         hours,
         conditions,
-        score: conditions && scoreRound(conditions),
-        sky: hours.length === 0 ? null : describeSky(hours[0].code),
+        score,
+        sky: usualSky(hours),
+        sign: score && conditions && signOf(score, conditions, hours),
         dark:
           day.sunrise !== null &&
           day.sunset !== null &&

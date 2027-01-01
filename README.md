@@ -56,7 +56,8 @@ flag in yours. Take the dog along it to see what you're hoping for.
 
 Then there's the fortnight ahead at the same course: a round from every tee time
 between six in the morning and ten at night, coloured by its score, with a flag
-in the best one and the round you've set outlined. So "when should I book?" is a
+in the best one and the round you've set outlined. A green one shows its sky, and any
+other shows what's costing it the most: the cold, the wind, the rain. So "when should I book?" is a
 shape you can look at. Point at one for its weather, tap it to have it played,
 and press **Tee off then** to make it your round.
 

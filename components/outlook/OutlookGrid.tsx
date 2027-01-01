@@ -8,14 +8,24 @@ import HeatCell from "@/components/outlook/HeatCell";
 import HourDetail from "@/components/outlook/HourDetail";
 import PinFlag from "@/components/outlook/PinFlag";
 import { HEAT_STEPS } from "@/components/score/heat";
+import { SkyIcon } from "@/components/timeline/SkyIcon";
 import { cn } from "@/lib/cn";
 import { OUTLOOK, OUTLOOK_HOURS } from "@/lib/config";
 import type { Certainty, OutlookForecast } from "@/lib/forecast";
 import { SWEEP } from "@/lib/motion";
 import { bestHour, chosenWindow, type ChosenRound, type OutlookDay } from "@/lib/outlook";
+import type { Spoiler } from "@/lib/signs";
 
 /** Wide enough to tap, which is what decides when the grid starts scrolling. */
 const CELL = "2.5rem";
+
+/** The pictures that aren't a sky, so they're named above the grid when they're on it. */
+const SPOILERS: { kind: Spoiler; name: string }[] = [
+  { kind: "cold", name: "Cold" },
+  { kind: "hot", name: "Hot" },
+  { kind: "windy", name: "Windy" },
+  { kind: "dusk", name: "Getting dark" },
+];
 
 /** Column one is the day's name, so the hours begin at two. */
 function columnOf(hour: number): number {
@@ -65,6 +75,9 @@ export default function OutlookGrid({
   // Tapping an hour means hold this one, so it has to survive the pointer drifting across the grid
   const activeTime = pinned ?? hovered ?? best?.time ?? null;
   const active = days.flatMap((day) => day.cells).find((cell) => cell.time === activeTime) ?? null;
+  const shown = new Set(
+    days.flatMap((day) => day.cells).flatMap((cell) => (cell.dark ? [] : (cell.sign?.kind ?? []))),
+  );
   const light = forecast.days.find((day) => day.date === active?.time.slice(0, 10));
 
   return (
@@ -75,7 +88,8 @@ export default function OutlookGrid({
             The fortnight ahead
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            A {round.length}-hour round from each tee time
+            A {round.length}-hour round from each tee time. Where it isn't green, the icon's what's
+            costing it the most.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
@@ -96,6 +110,12 @@ export default function OutlookGrid({
             </span>
             Better
           </span>
+          {SPOILERS.filter(({ kind }) => shown.has(kind)).map(({ kind, name }) => (
+            <span key={kind} className="flex items-center gap-1">
+              <SkyIcon kind={kind} className="h-4 w-4" />
+              {name}
+            </span>
+          ))}
           {certainty && (
             <span className="flex items-center gap-1.5">
               <span className="flex items-center gap-0.5" aria-hidden>

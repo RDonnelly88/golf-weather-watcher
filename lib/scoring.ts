@@ -32,8 +32,10 @@ export type FactorScore = {
   note?: string;
 };
 
+type HazardKey = "thunder" | "fog" | "frost";
+
 type Hazard = {
-  key: "thunder" | "fog" | "frost";
+  key: HazardKey;
   label: string;
   /** What's left of the score after it, as a share. */
   times: number;
@@ -47,6 +49,8 @@ export type RoundScore = {
   /** Only the ones there are. */
   hazards: Hazard[];
   overall: number;
+  /** What's costing it the most. There's always one, however good the round. */
+  worst: FactorKey | HazardKey;
   factors: FactorScore[];
 };
 
@@ -350,35 +354,67 @@ function hazardsOf({ thunder, sight, temperature }: RoundConditions): Hazard[] {
     .filter((hazard) => hazard.times < 1);
 }
 
-/** The whole round, scored. */
-export function scoreRound(conditions: RoundConditions): RoundScore {
-  const temperature = scoreTemperature(conditions.feelsLike, conditions.temperature);
-  const wind = scoreWind(conditions.windSpeed, conditions.windGust);
-  const rain = scoreRain(conditions.rainfall, conditions.rainChance);
-  const cloud = scoreCloud(conditions.cloudCover);
-  const daylight = scoreDaylight(conditions.daylight);
-  const hazards = hazardsOf(conditions);
+/** The sum itself, from the factors to the number. */
+function addUp(factors: FactorScore[], hazards: Hazard[]) {
+  const scoreOf = (key: FactorKey) => factors.find((factor) => factor.key === key)?.score ?? 100;
 
   const base =
-    temperature.score * WEIGHTS.temperature +
-    wind.score * WEIGHTS.wind +
-    rain.score * WEIGHTS.rain +
-    cloud.score * WEIGHTS.cloud;
+    scoreOf("temperature") * WEIGHTS.temperature +
+    scoreOf("wind") * WEIGHTS.wind +
+    scoreOf("rain") * WEIGHTS.rain +
+    scoreOf("cloud") * WEIGHTS.cloud;
 
   // Not the cloud: a grey day's a grey day, and nobody ever went home because of one
-  const worst = [rain, wind, temperature].toSorted((a, b) => a.score - b.score).at(0) ?? rain;
-  const points = Math.max(0, SPOILS_UNDER - worst.score);
-
-  const left = [daylight.score / 100, ...hazards.map((hazard) => hazard.times)];
-  const overall = Math.round(
-    left.reduce((score, times) => score * times, Math.max(0, base - points)),
+  const drags = factors.filter(
+    ({ key }) => key === "rain" || key === "wind" || key === "temperature",
   );
+  const worst = drags.toSorted((a, b) => a.score - b.score).at(0);
+  const points = Math.max(0, SPOILS_UNDER - (worst?.score ?? 100));
+
+  const left = [scoreOf("daylight") / 100, ...hazards.map((hazard) => hazard.times)];
+  return {
+    base,
+    drag: worst && points > 0 ? { label: worst.label, points } : null,
+    total: left.reduce((score, times) => score * times, Math.max(0, base - points)),
+  };
+}
+
+/**
+ * What's doing the most damage: whichever would bring a perfect round down the furthest all by itself.
+ *
+ * Going by itself, rather than by what the score would be without it, still has an answer when there's enough wrong
+ * that putting any one thing right wouldn't help.
+ */
+function worstOf(factors: FactorScore[], hazards: Hazard[]): FactorKey | HazardKey {
+  const alone = [
+    // Something nobody knows can't be the trouble
+    ...factors
+      .filter((factor) => factor.at !== null)
+      .map((factor) => ({ key: factor.key, leaves: addUp([factor], []).total })),
+    ...hazards.map((hazard) => ({ key: hazard.key, leaves: addUp([], [hazard]).total })),
+  ];
+  return alone.toSorted((a, b) => a.leaves - b.leaves).at(0)?.key ?? "cloud";
+}
+
+/** The whole round, scored. */
+export function scoreRound(conditions: RoundConditions): RoundScore {
+  // The order they're shown in
+  const factors = [
+    scoreRain(conditions.rainfall, conditions.rainChance),
+    scoreTemperature(conditions.feelsLike, conditions.temperature),
+    scoreWind(conditions.windSpeed, conditions.windGust),
+    scoreCloud(conditions.cloudCover),
+    scoreDaylight(conditions.daylight),
+  ];
+  const hazards = hazardsOf(conditions);
+  const { base, drag, total } = addUp(factors, hazards);
 
   return {
     base,
-    drag: points > 0 ? { label: worst.label, points } : null,
+    drag,
     hazards,
-    overall,
-    factors: [rain, temperature, wind, cloud, daylight],
+    overall: Math.round(total),
+    worst: worstOf(factors, hazards),
+    factors,
   };
 }
