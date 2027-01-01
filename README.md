@@ -52,14 +52,17 @@ The smaller a square is, the less sure the forecast. That comes from thirty-odd
 forecasts started off from slightly different weather: each is scored, and the
 further apart the scores are the less there is to go on.
 
-Courses you play often can be saved. They live in your browser, and they sit at
-the top of the picker.
+Press the course's name to go somewhere else. The picker scores the same round at
+every course in it, with a flag on the best, so it's how you choose between them
+too. Courses you play often can be saved, and sit at the top. They live in your
+browser.
 
 Underneath is what you'd need to shoot. Put your handicap index in and the
 ratings off the card for the tees you play, and it works out your course
-handicap and lays out the scores either side of playing to it, with the
-differential each one would return. It doesn't record a round — it answers the
-question you ask on the first tee.
+handicap and the score that'd match it. Slide the ball along to see what any
+other would be worth: better ones stand up out of the ground and worse ones are
+in the sand. It doesn't record a round. It answers the question you ask on the
+first tee.
 
 ## What it scores
 

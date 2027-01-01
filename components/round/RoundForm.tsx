@@ -37,7 +37,7 @@ export default function RoundForm({
         <span className="w-11 shrink-0 max-sm:hidden" aria-hidden />
         <CourseField
           id="course"
-          course={settings.course}
+          settings={settings}
           saved={favourites.courses}
           onChange={(course) => onChange({ course })}
         />

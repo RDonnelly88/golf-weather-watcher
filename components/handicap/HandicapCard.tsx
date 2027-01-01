@@ -1,9 +1,11 @@
 "use client";
 
 import { Pencil, Plus, Trash2 } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import { useId, useState } from "react";
 
-import ScoreBand from "@/components/handicap/ScoreBand";
+import ShotChart from "@/components/handicap/ShotChart";
+import ShotSum from "@/components/handicap/ShotSum";
 import TeeSetForm from "@/components/handicap/TeeSetForm";
 import Working from "@/components/handicap/Working";
 import { Button } from "@/components/ui/button";
@@ -27,11 +29,32 @@ import {
   teeFaults,
   type TeeSet,
 } from "@/lib/handicap";
+import { EASE } from "@/lib/motion";
+
+/** Somewhere to say what's still to be filled in: a green with nobody on it yet. */
+function Waiting({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="overflow-hidden rounded-2xl bg-linear-to-b from-(--sky-day-1) to-(--sky-day-2) text-(--chalk)">
+      <p className="mx-auto max-w-md px-5 pt-6 pb-2 text-center text-sm font-medium text-balance">
+        {children}
+      </p>
+      <svg viewBox="0 0 400 70" className="block h-20 w-full overflow-visible" aria-hidden>
+        {/* Carries on past both sides, for however wide the card is */}
+        <path d="M-999 46 H0 C110 26 250 30 400 44 H1399 V71 H-999 Z" fill="var(--turf)" />
+        <ellipse cx="200" cy="50" rx="84" ry="11" fill="var(--green)" />
+        <ellipse cx="208" cy="50" rx="6" ry="2" fill="var(--hole)" />
+        <path d="M208 50 V8" stroke="var(--chalk)" strokeWidth="2.5" strokeLinecap="round" />
+        <path d="M209 7 L236 15 L209 24 Z" fill="var(--flag)" />
+        <circle cx="170" cy="47" r="4" fill="var(--chalk)" />
+      </svg>
+    </div>
+  );
+}
 
 /**
  * What you would have to go round in.
  *
- * Not a scorecard — nothing here records a round. It answers the question you
+ * Not a scorecard: nothing here records a round. It answers the question you
  * ask on the first tee, which is what a given number would take, and it sits
  * under the weather because the two are the same decision.
  *
@@ -84,9 +107,9 @@ export default function HandicapCard({
         <CardHeader>
           <CardTitle id={titleId}>What you'd need to shoot</CardTitle>
           <CardDescription>
-            Your handicap index and the ratings off the card at {course.name}, turned into the score
-            behind each differential. It doesn't record anything — it says what a round would be
-            worth before you play it.
+            {tee && handicap.index !== null && strokes !== null
+              ? `Off ${formatHandicap(handicap.index)} from the ${tee.name} tees you ${strokes < 0 ? "give" : "get"} ${Math.abs(strokes)} ${Math.abs(strokes) === 1 ? "shot" : "shots"} over ${tee.holes} holes`
+              : `The score that'd match your handicap at ${course.name}`}
           </CardDescription>
         </CardHeader>
 
@@ -167,28 +190,37 @@ export default function HandicapCard({
             </div>
           </div>
 
-          {(adding || editing) && (
-            <TeeSetForm
-              key={editing?.id ?? "new"}
-              tee={editing ?? undefined}
-              onSave={(saved) => {
-                handicap.saveTee(key, saved);
-                setAdding(false);
-                setEditing(null);
-              }}
-              onCancel={() => {
-                setAdding(false);
-                setEditing(null);
-              }}
-            />
-          )}
+          <AnimatePresence initial={false}>
+            {(adding || editing) && (
+              <motion.div
+                className="overflow-hidden"
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: "auto", opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={{ duration: 0.35, ease: EASE }}
+              >
+                <TeeSetForm
+                  key={editing?.id ?? "new"}
+                  tee={editing ?? undefined}
+                  onSave={(saved) => {
+                    handicap.saveTee(key, saved);
+                    setAdding(false);
+                    setEditing(null);
+                  }}
+                  onCancel={() => {
+                    setAdding(false);
+                    setEditing(null);
+                  }}
+                />
+              </motion.div>
+            )}
+          </AnimatePresence>
 
           {tees.length === 0 && !adding && (
-            <p className="rounded-lg border border-dashed border-border p-4 text-center text-sm text-muted-foreground">
-              Add the tees you play at {course.name} — par, course rating and slope, off the card.
-              Nobody publishes them, so they can't be looked up. Add the nine as its own set if you
-              play one; a card rates it in its own right.
-            </p>
+            <Waiting>
+              Add the tees you play here: par, course rating and slope, which are all on the card.
+              If you play a nine, add it as its own set.
+            </Waiting>
           )}
 
           {tee && faults.length > 0 && !editing && (
@@ -200,32 +232,14 @@ export default function HandicapCard({
           )}
 
           {tee && usable && handicap.index === null && (
-            <p className="rounded-lg border border-dashed border-border p-4 text-center text-sm text-muted-foreground">
-              Put your handicap index in and this fills up.
-            </p>
+            <Waiting>Put your handicap index in and this fills up.</Waiting>
           )}
 
-          {tee && strokes !== null && (
+          {tee && handicap.index !== null && strokes !== null && (
             <>
-              <p className="pretty text-sm">
-                Off {formatHandicap(handicap.index ?? 0)} from the {tee.name} tees you get{" "}
-                <span className="tabular font-semibold text-accent">
-                  {formatHandicap(strokes, 0)}
-                </span>{" "}
-                {Math.abs(strokes) === 1 ? "shot" : "shots"} over {tee.holes} holes, so playing to
-                your handicap is <span className="tabular font-semibold">{tee.par + strokes}</span>.
-              </p>
-
-              <ScoreBand rows={band} />
-
-              <Working tee={tee} index={handicap.index ?? 0} />
-
-              <p className="pretty text-xs text-muted-foreground">
-                Scores here are gross, before the net double bogey cap a real card applies, and the
-                Playing Conditions Calculation is taken as nought — it's worked out from the day's
-                scores afterwards, and a rough day is exactly when it moves. What a round would do
-                to your index needs your last twenty, which this doesn't have.
-              </p>
+              <ShotSum tee={tee} strokes={strokes} />
+              <ShotChart rows={band} index={handicap.index} />
+              <Working tee={tee} index={handicap.index} />
             </>
           )}
         </CardContent>

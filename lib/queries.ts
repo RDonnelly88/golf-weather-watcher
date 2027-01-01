@@ -1,39 +1,70 @@
-import { useQuery } from "@tanstack/react-query";
+import { queryOptions, useQueries, useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 
 import type { RoundSettings } from "@/hooks/useRoundSettings";
 import { fetchCertainty, fetchForecast, fetchOutlook, fetchPlaces } from "@/lib/api";
 import { CERTAINTY, SEARCH, type Course } from "@/lib/config";
-import type { Certainty, OutlookForecast, RoundForecast } from "@/lib/forecast";
+import {
+  summariseRound,
+  type Certainty,
+  type OutlookForecast,
+  type RoundForecast,
+} from "@/lib/forecast";
 import type { Place } from "@/lib/places";
 import { startHourOf } from "@/lib/round";
+import { lookOf, type Look } from "@/lib/scene";
+import { scoreRound } from "@/lib/scoring";
+import { describeSky, type Sky } from "@/lib/weather-codes";
+
+/** Keyed on everything the answer depends on, so changing the tee time asks again and changing it back is free. */
+function forecastFor(settings: RoundSettings, ready: boolean) {
+  const { course, date, length } = settings;
+  const { latitude, longitude } = course;
+  const startHour = startHourOf(settings);
+
+  return queryOptions<RoundForecast>({
+    queryKey: ["forecast", latitude, longitude, date, startHour, length],
+    queryFn: ({ signal }) =>
+      fetchForecast({ latitude, longitude, date, startHour, length }, signal),
+    enabled: ready && date !== "",
+  });
+}
 
 /**
  * The forecast for the round currently described by the form.
  *
- * Keyed on everything the answer depends on, so changing the tee time asks a
- * new question and changing it back is free. It runs on its own rather than
- * behind a button: there is no state where the form says one thing and the
- * scores below it describe another.
+ * It runs on its own rather than behind a button, so there's no state where the form says one thing and the scores
+ * below it describe another.
  */
 export function useForecast(settings: RoundSettings, ready: boolean) {
-  const { course, date, length } = settings;
-  const startHour = startHourOf(settings);
+  return useQuery(forecastFor(settings, ready));
+}
 
-  return useQuery<RoundForecast>({
-    queryKey: ["forecast", course.latitude, course.longitude, date, startHour, length],
-    queryFn: ({ signal }) =>
-      fetchForecast(
-        {
-          latitude: course.latitude,
-          longitude: course.longitude,
-          date,
-          startHour,
-          length,
-        },
-        signal,
-      ),
-    enabled: ready && date !== "",
+export type CourseScore = { overall: number; look: Look; sky: Sky };
+
+/**
+ * What the same round would score somewhere else, for each of these courses.
+ *
+ * Undefined while it's being asked for, and null if there isn't an answer. The sky's the one halfway round.
+ */
+export function useCourseScores(
+  courses: Course[],
+  settings: RoundSettings,
+  ready: boolean,
+): (CourseScore | null | undefined)[] {
+  const answers = useQueries({
+    queries: courses.map((course) => forecastFor({ ...settings, course }, ready)),
+  });
+
+  return answers.map(({ data, isError }) => {
+    const halfway = data?.hours.at(Math.floor(data.hours.length / 2));
+    if (!data || !halfway) return isError || data ? null : undefined;
+    const request = { startHour: startHourOf(settings), length: settings.length };
+    return {
+      overall: scoreRound(summariseRound(data, request)).overall,
+      look: lookOf(halfway, data),
+      sky: describeSky(halfway.code),
+    };
   });
 }
 
