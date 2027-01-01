@@ -23,23 +23,29 @@
 
 ---
 
-Pick a course, a date and a tee time, and the
-weather for exactly those hours is scored out of a hundred.
+Pick a course, a date and a tee time, and the weather for exactly those hours is
+scored out of a hundred.
 
-It works anywhere in the world, forwards to the end of the forecast and back to
-1940, and it will tell you why it said what it said — every factor shows the
-band table it was scored against.
+Then somebody goes and plays it. The top of the page is the hole, drawn in the
+weather you'd get: the sun as low as it'll be, as much cloud as there'll be, and
+the flag flying the way the wind's going. A wee golfer, dressed for it, hits one
+shot, and **how close it finishes to the flag is the score**. From 75 it's on the
+green. Under 50 it's in the bunker, and under 25 it's in the burn. Then the
+picture goes through the round an hour at a time, and pressing an hour shows
+everything known about it.
 
-Under that is the fortnight ahead at the same course as a heatmap — every hour
-from six in the morning to ten at night, coloured by its score and marked with
-its sky, with the round you have set outlined — so the question "when should I
-book?" is a shape you can look at rather than a fortnight of forecasts you have
-to hold in your head. Point at an hour for everything known about it, or hand
-it to the form above for the full read.
+It works anywhere in the world, forwards to the end of the forecast and back to 1940. Under the picture are the five things the score's made of and the sum they
+go into, and pressing one shows the bands it was scored against.
+
+Then there's the fortnight ahead at the same course: every hour from six in the
+morning to ten at night, coloured by its score, with a flag in the best one and
+the round you've set outlined. So "when should I book?" is a shape you can look
+at. Point at an hour for its weather, tap it to have it played, and press **Tee
+off then** to make it your round.
 
 An hour scores kinder than a whole round in the same weather, because less rain
-falls in one. The grid is for finding the day; the score above it is the round
-you would actually play.
+falls in one. The grid's for finding the day, and the score at the top is the
+round you'd play.
 
 Courses you play often can be saved. They live in your browser, and they sit at
 the top of the picker.
@@ -136,4 +142,6 @@ runs are comparable. They land in `e2e/screenshots/`.
 ## Built with
 
 Next.js on the App Router, React, Tailwind, shadcn/ui on Radix, TanStack Query,
-lucide icons and Motion. Deployed on Vercel.
+lucide icons and Motion. The hole,
+the golfer and the dog are drawn in `components/scene/`, and `lib/scene.ts`
+decides what the weather does to them. Deployed on Vercel.

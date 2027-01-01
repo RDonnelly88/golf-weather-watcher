@@ -47,7 +47,7 @@ export default function ThemeToggle() {
       label="Colour theme"
       value={mounted ? choice : ""}
       onValueChange={(next) => apply(next as ThemeChoice)}
-      className="p-0.5"
+      className="border-(--glass-edge) bg-(--glass) p-0.5"
       aria-busy={!mounted}
     >
       {OPTIONS.map(({ value, label, Icon }) => (
@@ -55,7 +55,7 @@ export default function ThemeToggle() {
           key={value}
           value={value}
           title={label}
-          className="h-8 w-8 justify-center hover:text-accent"
+          className="h-8 w-8 justify-center text-(--chalk) hover:text-(--chalk) data-[state=on]:bg-(--chalk) data-[state=on]:text-(--ink)"
         >
           <Icon size={14} aria-hidden />
           <span className="sr-only">{label}</span>

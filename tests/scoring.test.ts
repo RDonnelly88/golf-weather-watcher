@@ -9,7 +9,6 @@ import {
   scoreTemperature,
   scoreWind,
   toneFor,
-  verdictFor,
   type RoundConditions,
 } from "@/lib/scoring";
 
@@ -192,21 +191,10 @@ describe("the round", () => {
       }),
     );
     expect(dark.overall).toBe(0);
-    expect(dark.verdict).toContain("dark");
   });
 });
 
-describe("verdicts and tone", () => {
-  it("gives every score a verdict", () => {
-    for (let score = 0; score <= 100; score++) {
-      expect(verdictFor(score, 100)).toBeTruthy();
-    }
-  });
-
-  it("lets the light overrule the weather when there is none", () => {
-    expect(verdictFor(95, 0)).toBe(verdictFor(10, 0));
-  });
-
+describe("tone", () => {
   it("colours a score by how good it is", () => {
     expect(toneFor(80)).toBe("good");
     expect(toneFor(60)).toBe("fair");

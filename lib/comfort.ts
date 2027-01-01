@@ -31,10 +31,10 @@ export function uvBand(uvIndex: number): Reading {
 export const UV_SUNSCREEN = 5;
 
 const PRESSURE_BANDS: { above: number; label: string }[] = [
-  { above: 1020, label: "High — settled" },
-  { above: 1013, label: "Normal — stable" },
-  { above: 1000, label: "Low — changeable" },
-  { above: -Infinity, label: "Very low — stormy" },
+  { above: 1020, label: "High, settled" },
+  { above: 1013, label: "Normal, stable" },
+  { above: 1000, label: "Low, changeable" },
+  { above: -Infinity, label: "Very low, stormy" },
 ];
 
 export function pressureNote(hPa: number): string {

@@ -2,10 +2,13 @@
 
 import { format, parseISO } from "date-fns";
 import { Moon } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
 
+import PinFlag from "@/components/outlook/PinFlag";
 import { heatFill } from "@/components/score/heat";
 import { SkyIcon } from "@/components/timeline/SkyIcon";
 import { cn } from "@/lib/cn";
+import { SPRUNG } from "@/lib/motion";
 import type { HourCell } from "@/lib/outlook";
 
 /**
@@ -27,6 +30,8 @@ export default function HeatCell({
   cell,
   column,
   row,
+  waiting,
+  best,
   chosen,
   selected,
   onShow,
@@ -36,6 +41,10 @@ export default function HeatCell({
   /** Placed rather than flowed, so the chosen round can be drawn over it. */
   column: number;
   row: number;
+  /** Nobody can see it yet, so it hasn't arrived. */
+  waiting: boolean;
+  /** The best hour of the fortnight, which gets the flag. */
+  best: boolean;
   /** Inside the round the form is set to. Outlined, and said out loud. */
   chosen: boolean;
   selected: boolean;
@@ -44,22 +53,24 @@ export default function HeatCell({
   /** Tap or Enter: hold it there. */
   onPin: () => void;
 }) {
+  const still = useReducedMotion();
   const clock = `${String(cell.hour).padStart(2, "0")}:00`;
   const when = `${clock} on ${format(parseISO(cell.time.slice(0, 10)), "EEEE d MMMM")}`;
   // Down and across at once, so the fortnight sweeps in on a diagonal rather
-  // than a row at a time. Twelve milliseconds a step puts the last cell of the
-  // last day a third of a second behind the first.
+  // than a row at a time. The last of them is two thirds of
+  // a second behind the first.
   const at = {
     gridColumn: column,
     gridRow: row,
-    animationDelay: `${(column + row - 4) * 12}ms`,
+    animationDelay: `${(column + row - 4) * 22}ms`,
+    animationPlayState: waiting ? "paused" : undefined,
   };
 
   if (cell.score === null || cell.reading === null) {
     return (
       <div
         style={at}
-        className="h-9 cell-in rounded border border-dashed border-border"
+        className="h-10 cell-in rounded-lg border border-dashed border-border"
         title={`No forecast for ${when}`}
       />
     );
@@ -69,7 +80,7 @@ export default function HeatCell({
     return (
       <div
         style={at}
-        className="flex h-9 cell-in items-center justify-center rounded border border-border bg-surface-2/60"
+        className="flex h-10 cell-in items-center justify-center rounded-lg bg-surface-2/60"
         title={`Dark at ${when}`}
       >
         <Moon className="h-3 w-3 text-muted-foreground/60" aria-hidden />
@@ -87,22 +98,34 @@ export default function HeatCell({
       onClick={onPin}
       aria-pressed={selected}
       className={cn(
-        "focus-ring flex h-9 cell-in items-center justify-center rounded text-score-foreground transition-[filter,outline]",
+        "focus-ring relative flex h-10 cell-in items-center justify-center rounded-lg text-score-foreground transition-[scale] duration-150",
         heatFill(cell.score.overall),
         // Already been and gone: still worth seeing the shape of, not worth
         // considering.
         cell.past && "opacity-35",
-        // Neutral, not accent: accent means the round you have set, and two
-        // green outlines a row apart is two things looking like one.
+        // The flag's colour rather than the outline's, so that it isn't taken for the round that's set
         selected
-          ? "z-10 outline outline-2 outline-offset-1 outline-foreground/60"
-          : "hover:brightness-110",
+          ? "z-10 scale-110 shadow-lg ring-2 ring-(--flag) ring-offset-2 ring-offset-bg"
+          : "hover:z-10 hover:scale-110",
       )}
     >
-      {cell.sky && <SkyIcon kind={cell.sky.kind} className="h-4 w-4 text-current" />}
+      {cell.sky && <SkyIcon kind={cell.sky.kind} className="h-5 w-5 text-current" />}
+      {best && (
+        <motion.span
+          aria-hidden
+          className="absolute -top-3.5 -right-1"
+          // A fade's kept for anybody who's asked for less movement, and a flag fading in late is only late
+          initial={still ? false : { y: -40, opacity: 0 }}
+          animate={waiting ? undefined : { y: 0, opacity: 1 }}
+          transition={{ ...SPRUNG, delay: 0.9 }}
+        >
+          <PinFlag className="h-7 w-6 drop-shadow" />
+        </motion.span>
+      )}
       <span className="sr-only">
         {cell.score.overall} out of 100, {when}, {cell.sky?.label}
         {cell.past && ", already gone"}
+        {best && ", the best of the fortnight"}
         {/* The outline is no use to a reader who can't see it. */}
         {chosen && ", your round"}
       </span>

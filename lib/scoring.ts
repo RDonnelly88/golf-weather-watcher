@@ -38,7 +38,6 @@ export type RoundScore = {
   base: number;
   overall: number;
   factors: FactorScore[];
-  verdict: string;
 };
 
 /**
@@ -346,32 +345,6 @@ export function scoreDaylight(window?: DaylightWindow): FactorScore {
   };
 }
 
-/**
- * The verdicts, worst first, each one the floor for the score above the next.
- * Read as a list they are the whole opinion the app has.
- */
-const VERDICTS: { from: number; text: string }[] = [
-  { from: 90, text: "Perfect conditions. We're going to have a ball." },
-  { from: 75, text: "For the time of year, we'll take it." },
-  { from: 60, text: "Decent — we've done worse." },
-  { from: 45, text: "Yuk, but we'll survive." },
-  { from: 30, text: "This will be grim. Are we sure it's a good idea?" },
-  { from: 0, text: "Can we get our money back and go on the piss instead?" },
-];
-
-const DARK_VERDICT = "Playing in the dark? Might as well go to the pub.";
-const GLOOM_VERDICT = "You'll be finishing in the dark. This will be grim.";
-/** Below this the light is the story, whatever the weather is doing. */
-const GLOOM_DAYLIGHT = 20;
-
-export function verdictFor(overall: number, daylight: number): string {
-  if (daylight === 0) return DARK_VERDICT;
-  if (daylight <= GLOOM_DAYLIGHT) return GLOOM_VERDICT;
-  return (
-    VERDICTS.find((verdict) => overall >= verdict.from)?.text ?? VERDICTS[VERDICTS.length - 1].text
-  );
-}
-
 /** The whole round, scored. */
 export function scoreRound(conditions: RoundConditions): RoundScore {
   const temperature = scoreTemperature(conditions.temperature);
@@ -392,6 +365,5 @@ export function scoreRound(conditions: RoundConditions): RoundScore {
     base: Math.round(base),
     overall,
     factors: [rain, temperature, wind, cloud, daylight],
-    verdict: verdictFor(overall, daylight.score),
   };
 }
