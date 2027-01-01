@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <a href="https://golf-weather-watcher.vercel.app"><img src="app/opengraph-image.png" width="720" alt="A golfer and a dog on the tee in the sun, with the round's score above them and the ball beside the flag" /></a>
+  <a href="https://golf-weather-watcher.vercel.app"><img src="app/opengraph-image.png" width="720" alt="A golfer with an arm in the air, a collie with the ball by the flag, and the round scored 94" /></a>
 </p>
 
 ---
