@@ -35,10 +35,10 @@ export default function ThemeToggle() {
 
     if (next === "system") {
       localStorage.removeItem(THEME_STORAGE_KEY);
-      document.documentElement.removeAttribute("data-theme");
+      delete document.documentElement.dataset.theme;
     } else {
       localStorage.setItem(THEME_STORAGE_KEY, next);
-      document.documentElement.setAttribute("data-theme", next);
+      document.documentElement.dataset.theme = next;
     }
   }
 

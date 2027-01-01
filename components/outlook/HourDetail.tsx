@@ -6,7 +6,6 @@
  * region of supplementary content, which is what `group` is for, and naming it
  * is what lets a screen reader — and a test — find it.
  */
-/* eslint-disable jsx-a11y/prefer-tag-over-role */
 
 import { format, parseISO } from "date-fns";
 import { motion, useReducedMotion } from "motion/react";
@@ -38,7 +37,10 @@ export default function HourDetail({
   cell: HourCell | null;
   onChoose: (choice: { date: string; teeTime: string }) => void;
 }) {
-  if (cell === null || cell.score === null || cell.reading === null) {
+  // See the note in CLAUDE.md: MotionConfig drops transforms, not fades.
+  const still = useReducedMotion();
+
+  if (!cell?.score || !cell.reading) {
     return (
       <p
         role="group"
@@ -50,8 +52,6 @@ export default function HourDetail({
     );
   }
 
-  // See the note in CLAUDE.md: MotionConfig drops transforms, not fades.
-  const still = useReducedMotion();
   const { reading, score } = cell;
   const date = cell.time.slice(0, 10);
   const clock = `${String(cell.hour).padStart(2, "0")}:00`;

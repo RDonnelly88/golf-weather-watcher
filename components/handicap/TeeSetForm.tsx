@@ -90,7 +90,7 @@ export default function TeeSetForm({
   const set = (name: keyof Fields) => (event: React.ChangeEvent<HTMLInputElement>) =>
     setFields((current) => ({ ...current, [name]: event.target.value }));
 
-  function submit(event: React.FormEvent) {
+  function submit(event: React.SubmitEvent) {
     event.preventDefault();
 
     const par = Number(fields.par);

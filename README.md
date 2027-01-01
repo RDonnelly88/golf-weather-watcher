@@ -126,7 +126,7 @@ database, no accounts.
 ## The checks
 
 ```bash
-npm run check      # typecheck → lint → knip → unit tests
+npm run check      # typecheck → lint → format → knip → unit tests
 npm run e2e:shots  # writes the screenshots, then look at them
 ```
 

@@ -20,7 +20,7 @@ import type { Place } from "@/lib/places";
  * the windows that have already gone are the same in every run — otherwise no
  * two screenshots can be compared.
  */
-export const TODAY = "2026-09-26";
+const TODAY = "2026-09-26";
 
 const DATE = TODAY;
 
@@ -222,7 +222,7 @@ function fortnight(): OutlookForecast {
   };
 }
 
-export const FORTNIGHT: OutlookForecast = fortnight();
+const FORTNIGHT: OutlookForecast = fortnight();
 
 /** Seeds the courses this browser has kept, as if they had been starred. */
 export async function saveCourses(

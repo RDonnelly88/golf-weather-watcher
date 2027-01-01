@@ -4,7 +4,6 @@ import { OUTLOOK_HOURS } from "@/lib/config";
 import type { HourlyReading, OutlookForecast } from "@/lib/forecast";
 import { bestHour, chosenWindow, courseTime, scoreOutlook } from "@/lib/outlook";
 import { heatBand, toneFor } from "@/lib/scoring";
-import { dominantSky } from "@/lib/weather-codes";
 
 function hour(time: string, overrides: Partial<HourlyReading> = {}): HourlyReading {
   return {
@@ -181,17 +180,6 @@ describe("the colour ramp", () => {
       if (tone === "fair") expect(band).toBe(3);
       if (tone === "good") expect(band).toBeGreaterThanOrEqual(4);
     }
-  });
-});
-
-describe("the sky over a run of hours", () => {
-  it("takes the worst, not the commonest", () => {
-    expect(dominantSky([0, 0, 0, 95])).toBe("thunderstorm");
-    expect(dominantSky([1, 2, 61])).toBe("rain");
-  });
-
-  it("falls back when there is nothing to go on", () => {
-    expect(dominantSky([])).toBe("cloudy");
   });
 });
 

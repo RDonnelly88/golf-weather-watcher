@@ -2,12 +2,25 @@
 
 import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import * as React from "react";
-import { DayPicker } from "react-day-picker";
+import { DayPicker, type ChevronProps } from "react-day-picker";
 
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 type CalendarProps = React.ComponentProps<typeof DayPicker>;
+
+// One component for every arrow in the calendar, told which way it points: left and right move the
+// month, down opens a dropdown.
+const ARROWS = { left: ChevronLeft, right: ChevronRight, up: ChevronDown, down: ChevronDown };
+function Chevron({
+  orientation = "right",
+  size: _size,
+  disabled: _disabled,
+  ...props
+}: ChevronProps) {
+  const Icon = ARROWS[orientation];
+  return <Icon {...props} className="h-4 w-4 opacity-60" />;
+}
 
 function Calendar({ className, classNames, showOutsideDays = true, ...props }: CalendarProps) {
   return (
@@ -64,17 +77,7 @@ function Calendar({ className, classNames, showOutsideDays = true, ...props }: C
         ...classNames,
       }}
       components={{
-        // One component for every arrow in the calendar, told which way it
-        // points: left and right move the month, down opens a dropdown.
-        Chevron: ({ orientation, ...iconProps }) => {
-          const Icon =
-            orientation === "left"
-              ? ChevronLeft
-              : orientation === "down"
-                ? ChevronDown
-                : ChevronRight;
-          return <Icon className="h-4 w-4 opacity-60" {...iconProps} />;
-        },
+        Chevron,
       }}
       {...props}
     />

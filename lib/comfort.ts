@@ -9,10 +9,10 @@ import type { Tone } from "@/lib/scoring";
  * written once rather than at each of the places that shows the figure.
  */
 
-export interface Reading {
+export type Reading = {
   label: string;
   tone: Tone;
-}
+};
 
 const UV_BANDS: { upTo: number; label: string; tone: Tone }[] = [
   { upTo: 3, label: "Low", tone: "good" },
