@@ -46,6 +46,17 @@ test.describe("the round", () => {
     await expect(page.getByRole("button", { name: /^Tee off at .* instead/ })).toHaveCount(0);
   });
 
+  test("keeps the better tee time up beside the calendar where there's room", async ({ page }) => {
+    await page.setViewportSize({ width: 660, height: 900 });
+    await serveWeather(page);
+    await page.goto("/round?course=Somewhere&lat=56&lon=-3&date=2026-10-02&tee=16:00&hours=4");
+
+    const better = await page.getByRole("button", { name: /^Tee off at .* instead/ }).boundingBox();
+    const calendar = await page.getByRole("button", { name: "Add to calendar" }).boundingBox();
+    // Any lower and it's on top of the dog
+    expect(better?.y).toBeLessThan((calendar?.y ?? 0) + (calendar?.height ?? 0));
+  });
+
   test("never scrolls sideways", async ({ page }) => {
     await serveWeather(page);
     await page.goto("/");

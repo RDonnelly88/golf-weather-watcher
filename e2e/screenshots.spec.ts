@@ -8,6 +8,7 @@ import { toneFor } from "@/lib/scoring";
 import {
   FINE,
   FOUL,
+  FREEZING,
   RECORDED,
   freezeClock,
   saveCourses,
@@ -94,6 +95,14 @@ for (const theme of ["light", "dark"] as const) {
     await page.goto("/");
     await settled(page);
     await shot(page, info.project.name, `02-foul-${theme}`);
+  });
+
+  test(`the round, freezing — ${theme}`, async ({ page }, info) => {
+    await setTheme(page, theme);
+    await serveWeather(page, FREEZING);
+    await page.goto("/");
+    await settled(page);
+    await shot(page, info.project.name, `02-freezing-${theme}`);
   });
 
   test(`an hour, opened — ${theme}`, async ({ page }, info) => {

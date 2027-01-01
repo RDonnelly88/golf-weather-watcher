@@ -20,7 +20,7 @@ import { useSoundChoice } from "@/hooks/useSounds";
 import { finishTime, type RoundForecast } from "@/lib/forecast";
 import { EASE, SPRUNG } from "@/lib/motion";
 import type { betterTime } from "@/lib/outlook";
-import { MIST, lookOf } from "@/lib/scene";
+import { MIST, glassOn, lookOf } from "@/lib/scene";
 import type { RoundScore } from "@/lib/scoring";
 
 /**
@@ -68,6 +68,7 @@ export default function RoundHero({
     <>
       <section
         aria-label="Your round"
+        style={{ "--glass": glassOn(look) } as React.CSSProperties}
         className="relative isolate flex h-[38.5rem] flex-col items-center px-3 pt-3 pb-4 text-(--chalk) text-shadow-(--lettering) md:h-[42rem] md:px-6 md:pt-5 md:pb-6"
       >
         <Scene
@@ -108,41 +109,45 @@ export default function RoundHero({
                 initial={still ? false : { opacity: 0, scale: 0.7, y: 30 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 transition={{ duration: 0.7, ease: EASE }}
-                className="tabular relative text-[clamp(8.5rem,38vw,15rem)] leading-[0.95] display"
+                className="tabular relative text-[clamp(8.5rem,38vw,13rem)] leading-[0.95] display md:text-[15rem]"
               >
                 <Counter value={round.overall} duration={2.2} />
               </motion.p>
-              <div className="flex items-center gap-1.5">
-                <p className="tabular rounded-full glass px-3 py-1 text-xs font-medium">
-                  Out of 100, {forecast.source === "archive" ? "recorded" : "forecast"} from{" "}
-                  {teeTime} to {finish.clock}
-                  {finish.nextDay && " the next day"}
-                </p>
-                {forecast.source === "forecast" && forecast.zone && (
-                  <CalendarButton settings={settings} zone={forecast.zone} />
+              {/* Side by side where there's room, as any lower's where the dog is */}
+              <div className="flex flex-col items-center gap-2 sm:flex-row">
+                <div className="flex items-center gap-1.5">
+                  <p className="tabular rounded-full glass px-3 py-1 text-xs font-medium">
+                    Out of 100, {forecast.source === "archive" ? "recorded" : "forecast"} from{" "}
+                    {teeTime} to {finish.clock}
+                    {finish.nextDay && " the next day"}
+                  </p>
+                  {forecast.source === "forecast" && forecast.zone && (
+                    <CalendarButton settings={settings} zone={forecast.zone} />
+                  )}
+                </div>
+                {better && (
+                  <motion.button
+                    key={`${shot} ${better.cell.time}`}
+                    type="button"
+                    onClick={() => onChange({ teeTime: better.cell.time.slice(11, 16) })}
+                    className="focus-ring tabular relative flex items-center gap-1 rounded-full bg-(--sun) px-3 py-1 text-xs font-bold text-(--ink) text-shadow-none after:absolute after:-inset-2"
+                    // After the score's landed, as it's no use until you've seen what it beats
+                    initial={still ? false : { opacity: 0, scale: 0.6 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ ...SPRUNG, delay: 2.6 }}
+                  >
+                    <span aria-hidden>
+                      +{better.by} at {better.cell.time.slice(11, 16)}
+                    </span>
+                    <span className="sr-only">
+                      Tee off at {better.cell.time.slice(11, 16)} instead, for {better.by} more
+                      points
+                    </span>
+                    <ArrowRight className="size-3" aria-hidden />
+                  </motion.button>
                 )}
               </div>
             </>
-          )}
-          {better && (
-            <motion.button
-              key={`${shot} ${better.cell.time}`}
-              type="button"
-              onClick={() => onChange({ teeTime: better.cell.time.slice(11, 16) })}
-              className="focus-ring tabular relative mt-2 flex items-center gap-1 rounded-full bg-(--sun) px-3 py-1 text-xs font-bold text-(--ink) text-shadow-none after:absolute after:-inset-2"
-              // After the score's landed, as it's no use until you've seen what it beats
-              initial={still ? false : { opacity: 0, scale: 0.6 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ ...SPRUNG, delay: 2.6 }}
-            >
-              <span aria-hidden>
-                +{better.by} at {better.cell.time.slice(11, 16)}
-              </span>
-              <span className="sr-only">
-                Tee off at {better.cell.time.slice(11, 16)} instead, for {better.by} more points
-              </span>
-              <ArrowRight className="size-3" aria-hidden />
-            </motion.button>
           )}
           {!round && !failed && (
             <output aria-busy="true" className="mt-10 block text-7xl display">

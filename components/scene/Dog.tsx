@@ -49,6 +49,7 @@ export default function Dog({
   pleased,
   party,
   wet,
+  coat,
 }: {
   phase: Phase;
   /** Where the ball's going. Null until there's a shot. */
@@ -58,6 +59,7 @@ export default function Dog({
   /** It's gone in, and it's the best day there's ever been. */
   party: boolean;
   wet: boolean;
+  coat: boolean;
 }) {
   const still = useReducedMotion();
   const home = world.tee - 34;
@@ -108,7 +110,7 @@ export default function Dog({
           transition={{ duration: 0.9, ease: "easeOut", repeat: party ? 4 : 0 }}
         >
           <g transform={`scale(${facing} 1)`}>
-            <Collie running={running} wet={wet} />
+            <Collie running={running} wet={wet} coat={coat} />
           </g>
         </motion.g>
       </motion.g>
