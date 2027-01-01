@@ -13,12 +13,11 @@ import { arrowRotation, compassPoint } from "@/lib/wind";
 /**
  * The hours of the round, along the bottom of the picture they're drawn in.
  *
- * Pressing one shows the hole as it'll be then, and opens everything else known about it underneath.
+ * Pressing one shows the hole as it'll be then, with everything else known about it underneath.
  */
 export default function HourChips({
   hours,
   at,
-  open,
   panelId,
   playing,
   onChoose,
@@ -26,10 +25,8 @@ export default function HourChips({
   onPause,
 }: {
   hours: HourlyReading[];
-  /** The hour in the picture. */
+  /** The hour in the picture, and on the card. */
   at: number;
-  /** The hour that's open underneath, if one is. */
-  open: number | null;
   panelId: string;
   playing: boolean;
   onChoose: (hour: number) => void;
@@ -64,8 +61,8 @@ export default function HourChips({
               <button
                 type="button"
                 onClick={() => onChoose(i)}
-                aria-expanded={open === i}
-                aria-controls={open === i ? panelId : undefined}
+                aria-pressed={showing}
+                aria-controls={panelId}
                 className={cn(
                   "focus-ring relative flex w-full flex-col items-center gap-0.5 rounded-xl glass py-1.5 text-xs",
                   showing && "text-(--ink)",

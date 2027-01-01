@@ -5,11 +5,13 @@ import {
   lastDay,
   minutesOfDay,
   roundHours,
+  summariseHour,
   summariseRound,
   type HourlyReading,
   type RoundForecast,
 } from "@/lib/forecast";
 import { sourceFor } from "@/lib/open-meteo";
+import { scoreRound } from "@/lib/scoring";
 
 function hour(time: string, overrides: Partial<HourlyReading> = {}): HourlyReading {
   return {
@@ -167,5 +169,38 @@ describe("when the round ends", () => {
 
   it("treats midnight itself as the next day", () => {
     expect(finishTime("20:00", 4)).toEqual({ clock: "00:00", nextDay: true });
+  });
+});
+
+describe("an hour on its own", () => {
+  const scores = (overrides: Partial<HourlyReading>[], startHour = 13) => {
+    const forecast = {
+      hours: overrides.map((each, i) => hour(`2026-09-26T${startHour + i}:00`, each)),
+      sunrise: "2026-09-26T07:00",
+      sunset: "2026-09-26T19:00",
+    };
+    return {
+      round: scoreRound(summariseRound(forecast, { startHour, length: overrides.length })).overall,
+      hours: overrides.map((_, i) => scoreRound(summariseHour(forecast, { startHour }, i)).overall),
+    };
+  };
+
+  it("scores what the round does when every hour's the same, rain and all", () => {
+    const wet = { rainfall: 0.5, rainChance: 80 };
+    const { round, hours } = scores([wet, wet, wet, wet]);
+    expect(hours).toEqual([round, round, round, round]);
+  });
+
+  it("shows which hour's the trouble", () => {
+    const { round, hours } = scores([{}, {}, { rainfall: 1.5, rainChance: 90 }, {}]);
+    expect(hours[2]).toBeLessThan(round);
+    expect(hours[0]).toBeGreaterThan(round);
+  });
+
+  it("goes by the light there is in that hour", () => {
+    const { hours } = scores([{}, {}, {}], 17);
+    // The sun's down at seven, and going for a while before that
+    expect(hours[1]).toBeLessThan(hours[0] ?? 0);
+    expect(hours[2]).toBeLessThan(5);
   });
 });

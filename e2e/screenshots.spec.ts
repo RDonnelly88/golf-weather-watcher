@@ -110,8 +110,8 @@ for (const theme of ["light", "dark"] as const) {
     await serveWeather(page, FINE);
     await page.goto("/");
     await settled(page);
-    // Anchored, so it can't also match a heatmap cell at one o'clock.
-    await page.getByRole("button", { name: /^13:00 / }).click();
+    // Anchored, so it can't also match a heatmap cell at three o'clock.
+    await page.getByRole("button", { name: /^15:00 / }).click();
     await page.getByRole("button", { name: /out of 100 for Wind/ }).click();
     await shot(page, info.project.name, `03-opened-${theme}`);
   });
