@@ -71,6 +71,7 @@ export default function RoundPage() {
             days={days}
             certainty={certainty.data}
             round={set}
+            latitude={settings.course.latitude}
             onChoose={(choice) => {
               update(choice);
               // The round's at the top of the page and this is further down it, so choosing an hour has to take you to

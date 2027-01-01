@@ -76,7 +76,7 @@ export default function RoundHero({
           shot={shot}
           live
           sound={sound.on}
-          south={course.latitude < 0}
+          latitude={course.latitude}
           className="absolute inset-0 -z-10"
         />
 

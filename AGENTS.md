@@ -184,6 +184,7 @@ exit.
 | `lib/certainty.ts`     | How far apart the forecasts are, in points, pure and tested                  |
 | `lib/share.ts`         | A round as a link, and which picture goes with it                            |
 | `lib/calendar.ts`      | A round as an event, for Google's calendar and for everybody else's          |
+| `lib/sun.ts`           | How high the sun gets, by the day and the latitude, pure and tested          |
 | `lib/moon.ts`          | How full the moon is, pure and tested                                        |
 | `lib/sounds.ts`        | Every noise, made rather than recorded. Nothing plays until it's asked for   |
 | `lib/open-meteo.ts`    | The weather, from whichever of the two models holds the day                  |

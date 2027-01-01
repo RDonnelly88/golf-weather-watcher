@@ -35,7 +35,7 @@ export default function Scene({
   bottom = TALL,
   live = false,
   sound = false,
-  south = false,
+  latitude,
   className,
 }: {
   look: Look;
@@ -49,8 +49,8 @@ export default function Scene({
   /** Whether it's for playing with, rather than only for looking at. */
   live?: boolean;
   sound?: boolean;
-  /** The course is south of the equator. */
-  south?: boolean;
+  /** Where the course is, for the sun and the moon. */
+  latitude: number;
   className?: string;
 }) {
   const id = useId();
@@ -85,7 +85,7 @@ export default function Scene({
       {size && (
         <svg viewBox={`0 0 ${world.width} ${height}`} className="block h-full w-full" aria-hidden>
           <g transform={`translate(0 ${-top})`}>
-            <Sky look={look} world={world} top={top} south={south} id={id} />
+            <Sky look={look} world={world} top={top} latitude={latitude} id={id} />
             <Land look={look} world={world} id={id} />
             <motion.rect
               y={HORIZON}

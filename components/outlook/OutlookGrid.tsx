@@ -46,6 +46,7 @@ export default function OutlookGrid({
   days,
   certainty,
   round,
+  latitude,
   onChoose,
 }: {
   forecast: OutlookForecast;
@@ -54,6 +55,7 @@ export default function OutlookGrid({
   /** Turns up after the rest, if at all. */
   certainty: Certainty | undefined;
   round: ChosenRound;
+  latitude: number;
   onChoose: (choice: { date: string; teeTime: string }) => void;
 }) {
   const [hovered, setHovered] = useState<string | null>(null);
@@ -228,6 +230,7 @@ export default function OutlookGrid({
         cell={active}
         length={round.length}
         range={active ? certainty?.[active.time] : undefined}
+        latitude={latitude}
         light={light ?? { sunrise: null, sunset: null }}
         held={pinned !== null}
         onChoose={onChoose}

@@ -44,6 +44,7 @@ export default function HourDetail({
   length,
   range,
   light,
+  latitude,
   held,
   onChoose,
 }: {
@@ -52,6 +53,7 @@ export default function HourDetail({
   /** What it might turn out to score, when anybody can say. */
   range: [low: number, high: number] | undefined;
   light: { sunrise: string | null; sunset: string | null };
+  latitude: number;
   /** Whether it's been tapped, rather than just pointed at. */
   held: boolean;
   onChoose: (choice: { date: string; teeTime: string }) => void;
@@ -91,6 +93,7 @@ export default function HourDetail({
       >
         <Scene
           look={lookOf(hour, light)}
+          latitude={latitude}
           score={score.overall}
           shot={held ? cell.time : "looking"}
           top={TOP}
