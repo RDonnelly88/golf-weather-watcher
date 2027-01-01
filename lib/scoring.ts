@@ -17,8 +17,9 @@ export type FactorKey = "temperature" | "wind" | "rain" | "cloud" | "daylight";
 /** A reading and what it scores. Everything between two of them is on the straight line joining them. */
 type Point = readonly [at: number, score: number];
 
-export type FactorScore = {
-  key: FactorKey;
+/** A score read off a curve, with everything it takes to draw it. */
+export type Slope<Key = FactorKey | HazardKey> = {
+  key: Key;
   label: string;
   score: number;
   /** The measurement this score came from, formatted for display. */
@@ -32,20 +33,22 @@ export type FactorScore = {
   note?: string;
 };
 
-type HazardKey = "thunder" | "fog" | "frost";
+export type FactorScore = Slope<FactorKey>;
 
-type Hazard = {
-  key: HazardKey;
-  label: string;
+export type HazardKey = "thunder" | "fog" | "frost";
+
+type Hazard = Omit<Slope<HazardKey>, "score" | "curve"> & {
   /** What's left of the score after it, as a share. */
   times: number;
+  /** Out of a hundred, like everybody else's. Null for thunder, which there either is or there isn't. */
+  curve: readonly Point[] | null;
 };
 
 export type RoundScore = {
   /** The four weather factors added up, and nothing else. */
   base: number;
   /** What the worst of them takes off again. Null when none's bad enough to. */
-  drag: { label: string; points: number } | null;
+  drag: { key: FactorKey; label: string; points: number; under: number } | null;
   /** Only the ones there are. */
   hazards: Hazard[];
   overall: number;
@@ -341,12 +344,45 @@ export function scoreDaylight(window?: DaylightWindow): FactorScore {
   };
 }
 
+/** A curve of shares, as scores. */
+const outOfHundred = (curve: readonly Point[]): Point[] =>
+  curve.map(([at, share]) => [at, Math.round(share * 100)]);
+
 function hazardsOf({ thunder, sight, temperature }: RoundConditions): Hazard[] {
   const seen = mean(sight.map((km) => (km === null ? 1 : along(SIGHT, km))));
+  const known = sight.filter((km) => km !== null);
   const all: Hazard[] = [
-    { key: "thunder", label: "Thunder", times: thunder ? THUNDER : 1 },
-    { key: "fog", label: "Fog", times: sight.length === 0 ? 1 : seen },
-    { key: "frost", label: "Frost", times: along(FROST, temperature) },
+    {
+      key: "thunder",
+      label: "Thunder",
+      times: thunder ? THUNDER : 1,
+      reading: "Forecast",
+      at: null,
+      curve: null,
+      unit: "",
+      note: "One flash and everybody's off the course",
+    },
+    {
+      key: "fog",
+      label: "Fog",
+      times: sight.length === 0 ? 1 : seen,
+      reading: `Down to ${Math.min(...known).toFixed(1)} km`,
+      // There's only the one place to put a flag when it's the same all round
+      at: new Set(sight).size === 1 ? (known.at(0) ?? null) : null,
+      curve: outOfHundred(SIGHT),
+      unit: " km",
+      note: "How far you can see, scored an hour at a time and averaged",
+    },
+    {
+      key: "frost",
+      label: "Frost",
+      times: along(FROST, temperature),
+      reading: `${temperature.toFixed(1)}°C`,
+      at: temperature,
+      curve: outOfHundred(FROST),
+      unit: "°C",
+      note: "Frozen greens are usually shut. It goes by how cold it is, and not by what it feels like",
+    },
   ];
   // To two places, which is what's shown, so that the sum on the page adds up
   return all
@@ -374,7 +410,10 @@ function addUp(factors: FactorScore[], hazards: Hazard[]) {
   const left = [scoreOf("daylight") / 100, ...hazards.map((hazard) => hazard.times)];
   return {
     base,
-    drag: worst && points > 0 ? { label: worst.label, points } : null,
+    drag:
+      worst && points > 0
+        ? { key: worst.key, label: worst.label, points, under: SPOILS_UNDER }
+        : null,
     total: left.reduce((score, times) => score * times, Math.max(0, base - points)),
   };
 }

@@ -203,8 +203,10 @@ describe("the round", () => {
 
   it("says which of them spoiled it", () => {
     expect(scoreRound(conditions({ windSpeed: 45, windGust: 60 })).drag).toEqual({
+      key: "wind",
       label: "Wind",
       points: 40,
+      under: 40,
     });
   });
 
@@ -216,6 +218,26 @@ describe("the round", () => {
     expect(scoreRound(conditions({ sight: [0.2, 0.2] })).hazards).toMatchObject([{ key: "fog" }]);
     expect(scoreRound(conditions({ temperature: 0 })).hazards).toMatchObject([{ key: "frost" }]);
     expect(scoreRound(conditions({ sight: [null, null] })).hazards).toEqual([]);
+  });
+
+  it("carries the workings of whatever marks it down", () => {
+    const { hazards } = scoreRound(
+      conditions({ temperature: 1, sight: [0.5, 0.5], thunder: true }),
+    );
+    for (const { at, curve, times } of hazards) {
+      if (curve === null || at === null) continue;
+      expect(Math.round(along(curve, at))).toBe(Math.round(times * 100));
+    }
+    expect(hazards.map(({ key, at }) => [key, at])).toEqual([
+      ["thunder", null],
+      ["fog", 0.5],
+      ["frost", 1],
+    ]);
+  });
+
+  it("doesn't pick one place on the hill for fog that comes and goes", () => {
+    const fog = scoreRound(conditions({ sight: [0.3, 5] })).hazards.at(0);
+    expect(fog).toMatchObject({ key: "fog", at: null, reading: "Down to 0.3 km" });
   });
 
   it("wipes out the weather when the round is played in the dark", () => {
