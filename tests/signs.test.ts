@@ -20,6 +20,7 @@ function hour(at: number, overrides: Partial<HourlyReading> = {}): HourlyReading
     rainChance: 0,
     uvIndex: 3,
     visibility: 20,
+    ground: 0,
     code: 0,
     ...overrides,
   };
@@ -46,6 +47,7 @@ describe("what's drawn on a square", () => {
 
   it.each([
     ["the heat", "hot", { temperature: 38, feelsLike: 41 }],
+    ["the wet ground", "soggy", { ground: 40 }],
     ["the wind", "windy", { windSpeed: 32, windGust: 45 }],
     ["the fog", "fog", { visibility: 0.1, code: 45 }],
     ["the thunder", "thunderstorm", { code: 95 }],

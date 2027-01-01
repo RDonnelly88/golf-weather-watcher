@@ -183,6 +183,7 @@ exit.
 | `lib/outlook.ts`       | The fortnight cut into hours and scored, pure and tested                     |
 | `lib/certainty.ts`     | How far apart the forecasts are, in points, pure and tested                  |
 | `lib/share.ts`         | A round as a link, and which picture goes with it                            |
+| `lib/ground.ts`        | How wet the days before have left the course, pure and tested                |
 | `lib/calendar.ts`      | A round as an event, for Google's calendar and for everybody else's          |
 | `lib/sun.ts`           | How high the sun gets, by the day and the latitude, pure and tested          |
 | `lib/moon.ts`          | How full the moon is, pure and tested                                        |

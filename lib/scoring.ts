@@ -3,7 +3,7 @@
  *
  * One round of golf, one number out of a hundred. Four weather factors are weighted against each other for a base
  * score. Whatever's worst then comes off it if it's bad enough, because sunshine doesn't make up for a gale. Daylight
- * multiplies what's left, and so do thunder, fog and frost when there are any.
+ * multiplies what's left, and so do thunder, fog, frost and a wet course when there are any.
  *
  * Every factor carries the curve it was read off, and the score carries each step of the sum. That's what lets the page
  * show why it said 70, and it means the numbers are written down once.
@@ -35,7 +35,7 @@ export type Slope<Key = FactorKey | HazardKey> = {
 
 export type FactorScore = Slope<FactorKey>;
 
-export type HazardKey = "thunder" | "fog" | "frost";
+export type HazardKey = "thunder" | "fog" | "frost" | "ground";
 
 type Hazard = Omit<Slope<HazardKey>, "score" | "curve"> & {
   /** What's left of the score after it, as a share. */
@@ -86,6 +86,8 @@ export type RoundConditions = {
   rainChance: number;
   /** How far you can see in each hour of the round, in km. Null where nobody said. */
   sight: (number | null)[];
+  /** What the course is already holding at the first tee, mm. Null when it isn't known. */
+  ground: number | null;
   /** Whether there's thunder in any of it. */
   thunder: boolean;
   /** Absent when the forecast carried no sunrise and sunset. */
@@ -225,6 +227,15 @@ const FROST: readonly Point[] = [
   [2, 1],
 ];
 
+/** And by how much water's in the course, in mm. A bit's no bother, and a lot of it's casual water and shut greens. */
+const GROUND: readonly Point[] = [
+  [5, 1],
+  [10, 0.95],
+  [20, 0.8],
+  [35, 0.55],
+  [50, 0.4],
+];
+
 /** Reads a curve. Off either end, it's whatever the end is. */
 export function along(curve: readonly Point[], at: number): number {
   const next = curve.findIndex(([x]) => x >= at);
@@ -348,7 +359,7 @@ export function scoreDaylight(window?: DaylightWindow): FactorScore {
 const outOfHundred = (curve: readonly Point[]): Point[] =>
   curve.map(([at, share]) => [at, Math.round(share * 100)]);
 
-function hazardsOf({ thunder, sight, temperature }: RoundConditions): Hazard[] {
+function hazardsOf({ thunder, sight, temperature, ground }: RoundConditions): Hazard[] {
   const seen = mean(sight.map((km) => (km === null ? 1 : along(SIGHT, km))));
   const known = sight.filter((km) => km !== null);
   const all: Hazard[] = [
@@ -382,6 +393,16 @@ function hazardsOf({ thunder, sight, temperature }: RoundConditions): Hazard[] {
       curve: outOfHundred(FROST),
       unit: "°C",
       note: "Frozen greens are usually shut. It goes by how cold it is, and not by what it feels like",
+    },
+    {
+      key: "ground",
+      label: "Wet course",
+      times: ground === null ? 1 : along(GROUND, ground),
+      reading: `${(ground ?? 0).toFixed(0)} mm in the ground`,
+      at: ground,
+      curve: outOfHundred(GROUND),
+      unit: " mm",
+      note: "What's left of the last five days' rain, once it's had time to drain and dry",
     },
   ];
   // To two places, which is what's shown, so that the sum on the page adds up

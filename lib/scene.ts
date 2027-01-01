@@ -22,6 +22,9 @@ const MINUTES = {
 /** Hourly rain, in mm, that each step of the drawing starts at. */
 const SHOWER = { light: 0, steady: 0.5, heavy: 1.5 } as const;
 
+/** What the ground has to be holding, in mm, before it's lying on top. */
+const PUDDLES = { some: 10, most: 20 } as const;
+
 /** When the golfer changes what they're wearing. */
 const KIT = {
   bobbleBelow: 8,
@@ -68,6 +71,8 @@ export type Look = {
   golden: number;
   /** How far through its month the moon is. */
   moon: number;
+  /** How much water's lying about: none, some, or hardly a dry bit. */
+  puddles: 0 | 1 | 2;
 };
 
 const clamp = (value: number, low = 0, high = 1) => Math.min(high, Math.max(low, value));
@@ -90,6 +95,7 @@ export const MIST: Look = {
   night: 0,
   golden: 0,
   moon: 0,
+  puddles: 0,
 };
 
 function light(hour: HourlyReading, sunrise: string | null, sunset: string | null) {
@@ -140,6 +146,7 @@ export function lookOf(
     frost: snow ? 1 : clamp((FROST.from - hour.temperature) / (FROST.from - FROST.full)),
     moon: moonAt(hour.time),
     overhead: sunOverhead(hour.time),
+    puddles: (hour.ground ?? 0) >= PUDDLES.most ? 2 : (hour.ground ?? 0) >= PUDDLES.some ? 1 : 0,
     ...light(hour, sunrise, sunset),
   };
 }

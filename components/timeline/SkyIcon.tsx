@@ -6,6 +6,7 @@ import {
   CloudRain,
   CloudSnow,
   CloudSun,
+  Droplets,
   Flame,
   Snowflake,
   Sun,
@@ -30,6 +31,7 @@ const ICONS: Record<Sign["kind"], LucideIcon> = {
   hot: Flame,
   windy: Wind,
   dusk: Sunset,
+  soggy: Droplets,
 };
 
 /**

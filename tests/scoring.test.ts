@@ -25,6 +25,7 @@ function conditions(overrides: Partial<RoundConditions> = {}): RoundConditions {
     rainfall: 0,
     rainChance: 5,
     sight: [20, 20, 20, 20],
+    ground: 2,
     thunder: false,
     daylight: { start: 13 * 60, end: 17 * 60, sunrise: 6 * 60, sunset: 20 * 60 },
     ...overrides,
@@ -197,6 +198,7 @@ describe("the round", () => {
     ["a downpour", { rainfall: 20, rainChance: 100 }],
     ["a hard frost", { temperature: -5, feelsLike: -8 }],
     ["thunder", { thunder: true }],
+    ["a course that's under water", { ground: 60 }],
   ])("doesn't let sunshine make up for %s", (_, spoiled) => {
     expect(overall(spoiled)).toBeLessThan(50);
   });
@@ -222,7 +224,7 @@ describe("the round", () => {
 
   it("carries the workings of whatever marks it down", () => {
     const { hazards } = scoreRound(
-      conditions({ temperature: 1, sight: [0.5, 0.5], thunder: true }),
+      conditions({ temperature: 1, sight: [0.5, 0.5], thunder: true, ground: 20 }),
     );
     for (const { at, curve, times } of hazards) {
       if (curve === null || at === null) continue;
@@ -232,12 +234,22 @@ describe("the round", () => {
       ["thunder", null],
       ["fog", 0.5],
       ["frost", 1],
+      ["ground", 20],
     ]);
   });
 
   it("doesn't pick one place on the hill for fog that comes and goes", () => {
     const fog = scoreRound(conditions({ sight: [0.3, 5] })).hazards.at(0);
     expect(fog).toMatchObject({ key: "fog", at: null, reading: "Down to 0.3 km" });
+  });
+
+  it("marks it down more the wetter the course is, and not at all for a bit of dew", () => {
+    const at = (ground: number | null) => overall({ ground });
+    expect(at(4)).toBe(at(0));
+    expect(at(null)).toBe(at(0));
+    expect(at(12)).toBeLessThan(at(0));
+    expect(at(25)).toBeLessThan(at(12));
+    expect(scoreRound(conditions({ ground: 25 })).hazards).toMatchObject([{ key: "ground" }]);
   });
 
   it("wipes out the weather when the round is played in the dark", () => {

@@ -25,6 +25,7 @@ const SPOILERS: { kind: Spoiler; name: string }[] = [
   { kind: "hot", name: "Hot" },
   { kind: "windy", name: "Windy" },
   { kind: "dusk", name: "Getting dark" },
+  { kind: "soggy", name: "Soggy" },
 ];
 
 /** Column one is the day's name, so the hours begin at two. */

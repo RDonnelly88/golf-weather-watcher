@@ -46,6 +46,7 @@ function hour(at: number, overrides: Partial<HourlyReading> = {}): HourlyReading
     rainChance: 8,
     uvIndex: 3,
     visibility: 24,
+    ground: 2,
     code: 1,
     ...overrides,
   };
@@ -82,6 +83,7 @@ export const FOUL: RoundForecast = {
       code: 65,
       uvIndex: 0,
       visibility: 3,
+      ground: 26,
       feelsLike: 1.2,
     }),
     hour(14, {
@@ -94,6 +96,7 @@ export const FOUL: RoundForecast = {
       code: 82,
       uvIndex: 0,
       visibility: 2,
+      ground: 26,
       feelsLike: 0.4,
     }),
     hour(15, {
@@ -106,6 +109,7 @@ export const FOUL: RoundForecast = {
       code: 95,
       uvIndex: 0,
       visibility: 4,
+      ground: 26,
       feelsLike: 0.1,
       pressure: 986,
     }),
@@ -119,6 +123,7 @@ export const FOUL: RoundForecast = {
       code: 61,
       uvIndex: 0,
       visibility: 6,
+      ground: 26,
       feelsLike: 0.6,
       pressure: 984,
     }),

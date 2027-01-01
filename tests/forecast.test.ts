@@ -29,6 +29,7 @@ function hour(time: string, overrides: Partial<HourlyReading> = {}): HourlyReadi
     rainChance: 10,
     uvIndex: 3,
     visibility: 20,
+    ground: 2,
     code: 2,
     ...overrides,
   };
