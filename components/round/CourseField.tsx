@@ -6,10 +6,9 @@
  * pattern below is the one the ARIA practices guide describes.
  */
 
-import { ChevronsUpDown, Flag, LoaderCircle, MapPin, Search, Star } from "lucide-react";
+import { ChevronDown, Flag, LoaderCircle, MapPin, Search, Star } from "lucide-react";
 import { useId, useMemo, useRef, useState } from "react";
 
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/cn";
@@ -150,24 +149,25 @@ export default function CourseField({
       }}
     >
       <PopoverTrigger asChild>
-        <Button
+        <button
+          type="button"
           id={id}
-          variant="outline"
           aria-haspopup="listbox"
           aria-expanded={open}
-          className="w-full justify-between font-normal"
+          aria-label={`Course, ${course.name}`}
+          className="group focus-ring flex min-w-0 items-center gap-2 rounded-xl px-2 py-1 text-left transition-colors hover:bg-(--glass)"
         >
-          <span className="flex min-w-0 items-center gap-2">
-            <MapPin className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
-            <span className="truncate">{course.name}</span>
-          </span>
-          <ChevronsUpDown className="h-4 w-4 shrink-0 opacity-50" aria-hidden />
-        </Button>
+          <span className="truncate text-2xl leading-tight display md:text-4xl">{course.name}</span>
+          <ChevronDown
+            className="h-5 w-5 shrink-0 transition-transform group-data-[state=open]:rotate-180"
+            aria-hidden
+          />
+        </button>
       </PopoverTrigger>
 
       <PopoverContent
-        align="start"
-        className="w-[var(--radix-popover-trigger-width)] p-0"
+        align="center"
+        className="w-[min(24rem,calc(100vw-2rem))] p-0"
         // Radix focuses the panel itself, which leaves the reader a keystroke
         // away from the only thing in it worth doing.
         onOpenAutoFocus={(event) => {

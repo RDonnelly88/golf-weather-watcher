@@ -135,7 +135,23 @@ drops transforms and layout animations, and the block at the end of
 `globals.css` neutralises anything animated in CSS — but a fade is neither.
 Motion keeps opacity on purpose, so a component whose entrance should be
 skipped rather than merely shortened has to ask `useReducedMotion()` and pass
-`initial={false}`. Three of them do.
+`initial={false}`.
+
+**The picture's as true as the numbers.** `lib/scene.ts` turns an hour's weather
+into what's drawn, and a score into where the ball finishes, and it has the
+tests. Anything on the hole that looks like weather has to come from the
+forecast. Until there is one, the picture's mist and the golfer waits.
+
+**The golfer's the one with the opinion.** Don't put a sentence about the round
+beside its score.
+
+**The picture's hidden from screen readers**, so whatever it shows is also
+written next to it. Its paints are in `app/globals.css`, apart from the page's
+own, and only what never stops in it is CSS.
+
+**The golfer's joints turn about their own nought**, which takes
+`transformBox: "view-box"` with `originX: 0` and `originY: 0`. Motion ignores a
+`transformOrigin` in `style`, and the head comes off.
 
 The screenshot run forces reduced motion. Anything that only exists while it
 moves photographs as nothing, and anything that fades in photographs half
@@ -154,6 +170,7 @@ exit.
 | `lib/config.ts`        | Every tunable value. Bands and weights are NOT here — the model owns them    |
 | `lib/scoring.ts`       | The scoring model, pure and tested                                           |
 | `lib/forecast.ts`      | The shape of a round and of an outlook, and the pure work of summarising one |
+| `lib/scene.ts`         | What the weather and the score do to the picture, pure and tested            |
 | `lib/outlook.ts`       | The fortnight cut into hours and scored, pure and tested                     |
 | `lib/open-meteo.ts`    | The weather, from whichever of the two models holds the day                  |
 | `lib/places.ts`        | Course search                                                                |

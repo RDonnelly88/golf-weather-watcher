@@ -30,21 +30,25 @@ export default function DateField({
   const [open, setOpen] = useState(false);
 
   const selected = date ? parseISO(date) : undefined;
+  const shown = selected ? format(selected, "EEE d MMM yyyy") : "Pick a date";
   const first = parseISO(FORECAST.archiveFrom);
   const last = addDays(new Date(), FORECAST.maxDaysAhead);
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button id={id} variant="outline" className="w-full justify-start font-normal">
-          <CalendarDays className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
-          <span className="truncate">
-            {selected ? format(selected, "EEEE d MMMM yyyy") : "Pick a date"}
-          </span>
+        <Button
+          id={id}
+          aria-label={`Date, ${shown}`}
+          variant="glass"
+          className="px-2.5 max-sm:[&>svg]:hidden"
+        >
+          <CalendarDays aria-hidden />
+          <span className="tabular">{shown}</span>
         </Button>
       </PopoverTrigger>
 
-      <PopoverContent align="start" className="w-auto p-0">
+      <PopoverContent align="center" className="w-auto p-0">
         <Calendar
           mode="single"
           locale={enGB}

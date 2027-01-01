@@ -19,7 +19,7 @@ test.describe("saved courses", () => {
     const remove = page.getByRole("button", { name: "Remove from your courses" });
     await expect(remove).toBeVisible();
 
-    await page.getByLabel("Course", { exact: true }).click();
+    await page.getByLabel(/^Course,/).click();
     const yours = page.getByRole("group", { name: "Your courses" });
     await expect(yours.getByRole("option")).toHaveText([/St Andrews/]);
     await page.keyboard.press("Escape");
@@ -28,7 +28,7 @@ test.describe("saved courses", () => {
     await page.reload();
     await expect(page.getByRole("button", { name: "Save to your courses" })).toBeVisible();
 
-    await page.getByLabel("Course", { exact: true }).click();
+    await page.getByLabel(/^Course,/).click();
     await expect(page.getByRole("group", { name: "Your courses" })).toHaveCount(0);
   });
 });

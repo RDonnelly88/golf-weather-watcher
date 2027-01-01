@@ -14,6 +14,9 @@ const buttonVariants = cva(
         outline: "border border-border bg-surface hover:border-border-strong hover:bg-surface-2",
         secondary: "bg-secondary text-secondary-foreground hover:brightness-105",
         ghost: "text-muted-foreground hover:bg-surface-2 hover:text-foreground",
+        // For on top of the picture, where the page's own colours mean nothing
+        glass: "glass",
+        bare: "text-(--chalk) hover:bg-(--glass)",
         link: "text-accent underline-offset-4 hover:underline",
       },
       // Heights match the inputs and selects, so a button beside the date

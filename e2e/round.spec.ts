@@ -1,0 +1,67 @@
+import { expect, test } from "@playwright/test";
+
+import { FOUL, freezeClock, serveWeather } from "./fixtures";
+
+/** The top of the page. The picture itself is for looking at, in the screenshots, and this is what's written round it. */
+test.describe("the round", () => {
+  test.beforeEach(async ({ page }) => {
+    await freezeClock(page);
+  });
+
+  test("says the score in words as well as in the sky", async ({ page }) => {
+    await serveWeather(page, FOUL);
+    await page.goto("/");
+    await expect(
+      page.getByRole("heading", { name: /^17 out of 100 at St Andrews/ }),
+    ).toBeAttached();
+  });
+
+  test("opens an hour of the round, and shuts it again", async ({ page }) => {
+    await serveWeather(page);
+    await page.goto("/");
+
+    const hour = page.getByRole("button", { name: /^14:00 Partly cloudy/ });
+    await hour.click();
+    await expect(page.getByRole("heading", { name: "14:00, partly cloudy" })).toBeVisible();
+    await expect(page.getByText("Feels like", { exact: true })).toBeVisible();
+
+    await hour.click();
+    await expect(page.getByRole("heading", { name: "14:00, partly cloudy" })).toHaveCount(0);
+  });
+
+  test("shows what a factor was scored against", async ({ page }) => {
+    await serveWeather(page, FOUL);
+    await page.goto("/");
+
+    await page.getByRole("button", { name: /^8 out of 100 for Wind/ }).click();
+    await expect(page.getByText("Over 20 mph")).toBeVisible();
+    await expect(page.getByText(/^Gusting to 47 mph/)).toBeVisible();
+  });
+
+  test("never scrolls sideways", async ({ page }) => {
+    await serveWeather(page);
+    await page.goto("/");
+    await expect(page.getByRole("heading", { name: "The fortnight ahead" })).toBeVisible();
+
+    const moved = await page.evaluate(() => {
+      window.scrollTo(500, 0);
+      return window.scrollX;
+    });
+    expect(moved).toBe(0);
+  });
+
+  test.describe("with things moving", () => {
+    test.use({ contextOptions: { reducedMotion: "no-preference" } });
+
+    test("plays through by itself, and stops when it's told to", async ({ page }) => {
+      await serveWeather(page);
+      await page.goto("/");
+
+      await page.getByRole("button", { name: "Pause" }).click();
+      await page.getByRole("button", { name: "Play the round" }).click();
+      // Choosing an hour holds it there
+      await page.getByRole("button", { name: /^15:00 Partly cloudy/ }).click();
+      await expect(page.getByRole("button", { name: "Play the round" })).toBeVisible();
+    });
+  });
+});

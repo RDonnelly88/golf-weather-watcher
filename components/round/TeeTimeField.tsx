@@ -8,15 +8,17 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { cn } from "@/lib/cn";
 import { ROUND } from "@/lib/config";
-import { finishTime } from "@/lib/forecast";
+
+/** What `glass` does, spelled out so that it takes the place of the field's own colours rather than fighting them. */
+const GLASS = "border-(--glass-edge) bg-(--glass) px-2.5 text-(--chalk)";
 
 /**
  * When you tee off and how long you'll be out.
  *
- * The two sit together because neither means much alone — the score covers the
- * hours you are actually on the course, and a four-hour round from six o'clock
- * is a different question from a two-hour one.
+ * The two sit together because neither means much alone: the score covers the hours you're on the course, and a
+ * four-hour round from six o'clock is a different question from a two-hour one.
  */
 export default function TeeTimeField({
   id,
@@ -29,42 +31,33 @@ export default function TeeTimeField({
   length: number;
   onChange: (changes: { teeTime?: string; length?: number }) => void;
 }) {
-  const finish = finishTime(teeTime, length);
-
   return (
-    <div>
-      <div className="flex gap-2">
-        <div className="flex-1">
-          <Input
-            id={id}
-            type="time"
-            value={teeTime}
-            onChange={(event) => {
-              // An emptied time field reports "", which is not a round.
-              if (event.target.value) onChange({ teeTime: event.target.value });
-            }}
-            className="tabular"
-          />
-        </div>
+    <>
+      <Input
+        id={id}
+        type="time"
+        aria-label="Tee time"
+        value={teeTime}
+        onChange={(event) => {
+          // An emptied time field reports "", which isn't a round
+          if (event.target.value) onChange({ teeTime: event.target.value });
+        }}
+        // The browser draws its own clock, which has to be the one for a dark background
+        className={cn(GLASS, "tabular w-auto text-sm scheme-dark")}
+      />
 
-        <Select value={String(length)} onValueChange={(next) => onChange({ length: Number(next) })}>
-          <SelectTrigger className="w-32" aria-label="Round length">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {ROUND.lengths.map((hours) => (
-              <SelectItem key={hours} value={String(hours)}>
-                {hours} hours
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
-
-      <p className="mt-1.5 text-xs text-muted-foreground">
-        Back in the clubhouse by <span className="tabular">{finish.clock}</span>
-        {finish.nextDay && " the next day"}.
-      </p>
-    </div>
+      <Select value={String(length)} onValueChange={(next) => onChange({ length: Number(next) })}>
+        <SelectTrigger className={cn(GLASS, "w-auto gap-1.5")} aria-label="Round length">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {ROUND.lengths.map((hours) => (
+            <SelectItem key={hours} value={String(hours)}>
+              {hours} hours
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </>
   );
 }

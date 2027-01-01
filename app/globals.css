@@ -20,50 +20,43 @@
    ───────────────────────────────────────────────────────────── */
 
 :root {
-  --bg: 140 30% 97%;
-  --background: 140 30% 97%;
+  --bg: 92 38% 95%;
+  --background: 92 38% 95%;
   --surface: 0 0% 100%;
   --card: 0 0% 100%;
-  --surface-2: 140 22% 94%;
+  --surface-2: 100 26% 90%;
   --popover: 0 0% 100%;
 
-  --foreground: 155 30% 10%;
-  --card-foreground: 155 30% 10%;
-  --popover-foreground: 155 30% 10%;
-  --muted: 140 22% 94%;
-  --muted-foreground: 155 10% 38%;
+  --foreground: 160 45% 9%;
+  --card-foreground: 160 45% 9%;
+  --popover-foreground: 160 45% 9%;
+  --muted: 100 26% 90%;
+  --muted-foreground: 158 14% 33%;
 
-  --border: 145 18% 86%;
-  --border-strong: 145 15% 74%;
-  --input: 145 18% 86%;
+  --border: 110 18% 82%;
+  --border-strong: 130 14% 62%;
+  --input: 110 18% 82%;
 
-  --primary: 152 62% 26%;
+  --primary: 153 72% 22%;
   --primary-foreground: 0 0% 100%;
-  --accent: 152 62% 26%;
+  --accent: 153 72% 22%;
   --accent-foreground: 0 0% 100%;
-  --secondary: 145 22% 92%;
-  --secondary-foreground: 155 30% 10%;
-  --ring: 152 62% 26%;
+  --secondary: 105 26% 89%;
+  --secondary-foreground: 160 45% 9%;
+  --ring: 153 72% 22%;
 
-  --good: 145 62% 28%;
-  --fair: 38 80% 33%;
-  --poor: 4 68% 44%;
+  --good: 150 72% 25%;
+  --fair: 34 92% 31%;
+  --poor: 6 74% 43%;
 
-  /* The heatmap's five steps. Hue does the work and lightness is held level,
-     so the ramp reads as one scale rather than as five unrelated colours — and
-     because every step sits at the same lightness, one ink colour clears
-     contrast on all of them.
-
-     Deliberately washed out. Two hundred and thirty-eight of these sit in one
-     grid, and at full strength that many saturated blocks fight both the cards
-     around them and each other, which is the opposite of what a heatmap is
-     for: the eye should find the pattern, not survive the colours. */
-  --score-1: 6 62% 84%;
-  --score-2: 26 68% 82%;
-  --score-3: 44 62% 80%;
-  --score-4: 92 40% 79%;
-  --score-5: 145 42% 76%;
-  --score-foreground: 158 30% 22%;
+  /* The heatmap's five steps. Hue does most of the work, and every step is light enough in this theme, and dark
+     enough in the other, for one ink to be read on all of them. */
+  --score-1: 5 88% 74%;
+  --score-2: 24 96% 70%;
+  --score-3: 46 96% 63%;
+  --score-4: 86 62% 60%;
+  --score-5: 150 58% 50%;
+  --score-foreground: 160 60% 9%;
 
   /* For text sitting ON those colours, not beside them. Good, fair and poor
      are chosen to read as text against a surface, so in light mode they are
@@ -75,50 +68,47 @@
   --destructive: 4 68% 44%;
   --destructive-foreground: 0 0% 100%;
   --info: 205 75% 38%;
-  --grid: 145 20% 90%;
-  --glow: 152 62% 30%;
 
   --radius: 0.75rem;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: 158 30% 5%;
-    --background: 158 30% 5%;
-    --surface: 158 24% 9%;
-    --card: 158 24% 9%;
-    --surface-2: 156 20% 14%;
-    --popover: 158 24% 9%;
+    --bg: 164 44% 6%;
+    --background: 164 44% 6%;
+    --surface: 162 32% 11%;
+    --card: 162 32% 11%;
+    --surface-2: 160 24% 17%;
+    --popover: 162 32% 11%;
 
-    --foreground: 140 20% 95%;
-    --card-foreground: 140 20% 95%;
-    --popover-foreground: 140 20% 95%;
-    --muted: 156 20% 14%;
-    --muted-foreground: 145 12% 68%;
+    --foreground: 95 28% 95%;
+    --card-foreground: 95 28% 95%;
+    --popover-foreground: 95 28% 95%;
+    --muted: 160 24% 17%;
+    --muted-foreground: 130 14% 72%;
 
-    --border: 155 16% 20%;
-    --border-strong: 152 14% 32%;
-    --input: 155 16% 20%;
+    --border: 158 20% 22%;
+    --border-strong: 152 16% 38%;
+    --input: 158 20% 22%;
 
-    --primary: 148 62% 55%;
-    --primary-foreground: 158 40% 6%;
-    --accent: 148 62% 55%;
-    --accent-foreground: 158 40% 6%;
-    --secondary: 156 18% 18%;
-    --secondary-foreground: 140 20% 95%;
-    --ring: 148 62% 55%;
+    --primary: 148 66% 56%;
+    --primary-foreground: 164 50% 6%;
+    --accent: 148 66% 56%;
+    --accent-foreground: 164 50% 6%;
+    --secondary: 158 22% 20%;
+    --secondary-foreground: 95 28% 95%;
+    --ring: 148 66% 56%;
 
-    --good: 145 60% 58%;
-    --fair: 40 88% 62%;
-    --poor: 4 82% 68%;
+    --good: 148 64% 56%;
+    --fair: 42 94% 60%;
+    --poor: 6 90% 69%;
 
-    /* Pale blocks in the dark theme, so the ink on them inverts with them. */
-    --score-1: 6 42% 34%;
-    --score-2: 26 48% 32%;
-    --score-3: 44 46% 30%;
-    --score-4: 92 30% 29%;
-    --score-5: 145 34% 28%;
-    --score-foreground: 140 22% 88%;
+    --score-1: 4 62% 42%;
+    --score-2: 20 74% 39%;
+    --score-3: 42 80% 33%;
+    --score-4: 88 52% 31%;
+    --score-5: 152 66% 29%;
+    --score-foreground: 90 40% 97%;
 
     /* Inverted: the dark theme's score colours are pale blocks. */
     --good-foreground: 158 30% 5%;
@@ -128,49 +118,46 @@
     --destructive: 4 72% 60%;
     --destructive-foreground: 140 20% 95%;
     --info: 202 80% 68%;
-    --grid: 155 16% 18%;
-    --glow: 148 62% 55%;
   }
 }
 
 /* An explicit choice always beats the OS preference. */
 :root[data-theme="dark"] {
-  --bg: 158 30% 5%;
-  --background: 158 30% 5%;
-  --surface: 158 24% 9%;
-  --card: 158 24% 9%;
-  --surface-2: 156 20% 14%;
-  --popover: 158 24% 9%;
+  --bg: 164 44% 6%;
+  --background: 164 44% 6%;
+  --surface: 162 32% 11%;
+  --card: 162 32% 11%;
+  --surface-2: 160 24% 17%;
+  --popover: 162 32% 11%;
 
-  --foreground: 140 20% 95%;
-  --card-foreground: 140 20% 95%;
-  --popover-foreground: 140 20% 95%;
-  --muted: 156 20% 14%;
-  --muted-foreground: 145 12% 68%;
+  --foreground: 95 28% 95%;
+  --card-foreground: 95 28% 95%;
+  --popover-foreground: 95 28% 95%;
+  --muted: 160 24% 17%;
+  --muted-foreground: 130 14% 72%;
 
-  --border: 155 16% 20%;
-  --border-strong: 152 14% 32%;
-  --input: 155 16% 20%;
+  --border: 158 20% 22%;
+  --border-strong: 152 16% 38%;
+  --input: 158 20% 22%;
 
-  --primary: 148 62% 55%;
-  --primary-foreground: 158 40% 6%;
-  --accent: 148 62% 55%;
-  --accent-foreground: 158 40% 6%;
-  --secondary: 156 18% 18%;
-  --secondary-foreground: 140 20% 95%;
-  --ring: 148 62% 55%;
+  --primary: 148 66% 56%;
+  --primary-foreground: 164 50% 6%;
+  --accent: 148 66% 56%;
+  --accent-foreground: 164 50% 6%;
+  --secondary: 158 22% 20%;
+  --secondary-foreground: 95 28% 95%;
+  --ring: 148 66% 56%;
 
-  --good: 145 60% 58%;
-  --fair: 40 88% 62%;
-  --poor: 4 82% 68%;
+  --good: 148 64% 56%;
+  --fair: 42 94% 60%;
+  --poor: 6 90% 69%;
 
-  /* Pale blocks in the dark theme, so the ink on them inverts with them. */
-  --score-1: 6 42% 34%;
-  --score-2: 26 48% 32%;
-  --score-3: 44 46% 30%;
-  --score-4: 92 30% 29%;
-  --score-5: 145 34% 28%;
-  --score-foreground: 140 22% 88%;
+  --score-1: 4 62% 42%;
+  --score-2: 20 74% 39%;
+  --score-3: 42 80% 33%;
+  --score-4: 88 52% 31%;
+  --score-5: 152 66% 29%;
+  --score-foreground: 90 40% 97%;
 
   /* Inverted: the dark theme's score colours are pale blocks. */
   --good-foreground: 158 30% 5%;
@@ -180,8 +167,73 @@
   --destructive: 4 72% 60%;
   --destructive-foreground: 140 20% 95%;
   --info: 202 80% 68%;
-  --grid: 155 16% 18%;
-  --glow: 148 62% 55%;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   The hole
+
+   The picture's own paints. They're finished colours rather than roles: grass is green whatever else is going on. Each
+   has a second shade for the dark theme, which is the same hour seen with the lights down and not a different time of
+   day, so a one o'clock round never looks like a midnight one. `light-dark()` follows `color-scheme`, below.
+   ───────────────────────────────────────────────────────────── */
+
+:root {
+  /* Top, middle and horizon. White writing goes on all but the last. */
+  --sky-day-1: light-dark(#0c5a9e, #0a3152);
+  --sky-day-2: light-dark(#2f86c6, #1d5a80);
+  --sky-day-3: light-dark(#a9def0, #5794a8);
+  --sky-gold-1: light-dark(#3c3a82, #231f52);
+  --sky-gold-2: light-dark(#c9533f, #8a3a34);
+  --sky-gold-3: light-dark(#ffc765, #d08a3c);
+  --sky-grey-1: light-dark(#40535f, #1f2a31);
+  --sky-grey-2: light-dark(#647a86, #3a4952);
+  --sky-grey-3: light-dark(#b3c0c4, #6d7c82);
+  --sky-night-1: light-dark(#081428, #040a16);
+  --sky-night-2: light-dark(#14294a, #0c1a30);
+  --sky-night-3: light-dark(#2f5478, #1d3a56);
+
+  --sun: #ffd23f;
+  /* For on a card, where the real one's too pale to see */
+  --sun-ink: light-dark(#f5a800, #ffd23f);
+  --moon: #f3ecd2;
+  --cloud: light-dark(#ffffff, #c3d2d8);
+  --cloud-dark: light-dark(#73858f, #4a5961);
+  --rain: light-dark(#d8ebf5, #a9c4d3);
+
+  --sea: light-dark(#1f78ad, #133f5c);
+  --glint: light-dark(#8fd0e8, #3d7c99);
+  --turbine: light-dark(#f7fbfc, #b9c9d1);
+  --dune-far: light-dark(#7db48a, #2c5f4c);
+  --dune-near: light-dark(#4f9a63, #1f4f3a);
+  --turf: light-dark(#2a8a4d, #123f2a);
+  --turf-stripe: light-dark(#339a58, #174c33);
+  --turf-edge: light-dark(#1f6e3c, #0d3020);
+  --marram: light-dark(#c9d67a, #7d8f4a);
+  --green: light-dark(#63cf7c, #2f8a54);
+  --sand: light-dark(#f4dfa3, #c2a768);
+  --burn: light-dark(#3fb0dd, #256f92);
+  --flag: #ff5a2a;
+  --hole: #10201a;
+  --chalk: #ffffff;
+  --ink: #10201a;
+  --shade: rgb(6 30 20 / 0.28);
+  --gloom: #0a1a26;
+
+  --skin: #f0b48c;
+  --beard: #b5622f;
+  --tweed: #8a7556;
+  --tweed-dark: #5d4d37;
+  --jumper: #17407f;
+  --tartan: #a5243d;
+  --tartan-line: #ffd23f;
+  --steel: #e6edf0;
+  --fleece: #fbf7ec;
+
+  /* Under the lettering in the sky, for when there's a cloud behind it */
+  --lettering: 0 1px 14px rgb(6 28 44 / 0.5);
+  /* Dark enough behind white writing on the palest sky */
+  --glass: rgb(6 28 44 / 0.42);
+  --glass-edge: rgb(255 255 255 / 0.28);
 }
 
 /*
@@ -231,17 +283,12 @@
   --color-fair-foreground: hsl(var(--fair-foreground));
   --color-poor-foreground: hsl(var(--poor-foreground));
   --color-info: hsl(var(--info));
-  --color-grid: hsl(var(--grid));
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
 
-  --font-display: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
-
-  --animate-fade-in: fade-in 0.3s ease-out;
-  --animate-slide-up: slide-up 0.35s ease-out;
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
 }
 
 /* ─────────────────────────────────────────────────────────────
@@ -276,13 +323,11 @@ html[data-theme="dark"] {
   body {
     background-color: hsl(var(--bg));
     color: hsl(var(--foreground));
-    font-family: var(--font-display);
+    font-family: var(--font-sans);
     font-feature-settings:
       "rlig" 1,
       "calt" 1;
     -webkit-font-smoothing: antialiased;
-    background-image: radial-gradient(circle at 50% -10%, hsl(var(--glow) / 0.09), transparent 55%);
-    background-attachment: fixed;
   }
 }
 
@@ -293,9 +338,27 @@ html[data-theme="dark"] {
   font-feature-settings: "tnum";
 }
 
-/* The small tracked-out label above a value. */
+/* A small label above a group of things. */
 .eyebrow {
-  @apply font-mono text-[11px] font-medium tracking-[0.14em] text-muted-foreground uppercase;
+  @apply text-xs font-semibold text-muted-foreground;
+}
+
+/* The big lettering: the score, the course, and the headings. The wide, heavy end of the one typeface. */
+@utility display {
+  font-stretch: 118%;
+  font-weight: 850;
+  letter-spacing: -0.035em;
+}
+
+/* A control on top of the picture. */
+@utility glass {
+  border: 1px solid var(--glass-edge);
+  background-color: var(--glass);
+  color: var(--chalk);
+
+  &:hover {
+    background-color: rgb(6 28 44 / 0.6);
+  }
 }
 
 /* One focus treatment for every control. Outside the ring rather than on the
@@ -320,26 +383,6 @@ html[data-theme="dark"] {
    animation here, so none of them need their own guard.
    ───────────────────────────────────────────────────────────── */
 
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes slide-up {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 /* An hour of the heatmap arriving. Each cell carries its own delay, so the
    fortnight fills in on a diagonal rather than all at once. `backwards` holds
    the start state through that delay, and leaves the cell's own styling alone
@@ -348,11 +391,11 @@ html[data-theme="dark"] {
 @keyframes cell-in {
   from {
     opacity: 0;
-    transform: scale(0.82);
+    transform: scale(0.3) rotate(-12deg);
   }
-  to {
+  60% {
     opacity: 1;
-    transform: scale(1);
+    transform: scale(1.08);
   }
 }
 
@@ -363,7 +406,7 @@ html[data-theme="dark"] {
 }
 
 @utility cell-in {
-  animation: cell-in 0.32s ease-out backwards;
+  animation: cell-in 0.45s ease-out backwards;
 }
 
 /* Loading placeholder. The sweep has a direction, which reads as content still
@@ -381,6 +424,138 @@ html[data-theme="dark"] {
     background: linear-gradient(90deg, transparent, hsl(var(--border) / 0.6), transparent);
     animation: sheen 1.4s ease-in-out infinite;
   }
+}
+
+/* What never stops in the picture of the hole. Anything whose speed is the weather's sets its own duration. */
+@keyframes scene-drift {
+  from {
+    transform: translateX(-14px);
+  }
+  to {
+    transform: translateX(14px);
+  }
+}
+@keyframes scene-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes scene-flutter {
+  from {
+    transform: skewY(-7deg) scaleX(1);
+  }
+  to {
+    transform: skewY(8deg) scaleX(0.9);
+  }
+}
+/* The same distance the rain's drawn over again, so there's no join */
+@keyframes scene-fall {
+  to {
+    transform: translateY(120px);
+  }
+}
+@keyframes scene-gust {
+  from {
+    stroke-dashoffset: 1.4;
+  }
+  60%,
+  to {
+    stroke-dashoffset: -1;
+  }
+}
+@keyframes scene-wag {
+  from {
+    transform: rotate(-16deg);
+  }
+  to {
+    transform: rotate(20deg);
+  }
+}
+@keyframes scene-shake {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(6deg);
+  }
+}
+@keyframes scene-tumble {
+  from {
+    transform: translate(-5px, 5px) rotate(-28deg);
+  }
+  to {
+    transform: translate(6px, -6px) rotate(34deg);
+  }
+}
+/* One slow fade every six seconds, which is nowhere near often enough to trouble anybody who mustn't see flashing */
+@keyframes scene-flash {
+  0%,
+  70% {
+    opacity: 0;
+  }
+  74% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes scene-wave {
+  to {
+    transform: translateX(40px);
+  }
+}
+@keyframes scene-wait {
+  from {
+    opacity: 0.35;
+  }
+}
+
+@utility scene-drift {
+  animation: scene-drift 12s ease-in-out infinite alternate;
+}
+@utility scene-turn {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: scene-turn 6s linear infinite;
+}
+@utility scene-flutter {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: scene-flutter 0.5s ease-in-out infinite alternate;
+}
+@utility scene-fall {
+  animation: scene-fall 0.6s linear infinite;
+}
+@utility scene-gust {
+  stroke-dasharray: 0.4 3;
+  stroke-dashoffset: 1.4;
+  animation: scene-gust 3.2s ease-in infinite;
+}
+@utility scene-wag {
+  transform-box: fill-box;
+  transform-origin: right bottom;
+  animation: scene-wag 0.28s ease-in-out infinite alternate;
+}
+@utility scene-shake {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: scene-shake 0.16s ease-in-out infinite alternate;
+}
+@utility scene-tumble {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: scene-tumble 0.7s ease-in-out infinite alternate;
+}
+@utility scene-flash {
+  opacity: 0;
+  animation: scene-flash 6s ease-out infinite;
+}
+@utility scene-wave {
+  animation: scene-wave 2.4s linear infinite;
+}
+@utility scene-wait {
+  animation: scene-wait 0.8s ease-in-out infinite alternate;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -407,17 +582,17 @@ html[data-theme="dark"] {
    ───────────────────────────────────────────────────────────── */
 
 @utility page-container {
-  @apply mx-auto w-full max-w-[1100px] px-4 py-6 md:px-6 md:py-10;
+  @apply mx-auto w-full max-w-[1240px] px-4 py-8 md:px-6 md:py-14;
 }
 
-/* The one h1 on the page. */
+/* The heading of a page that's only a message. */
 @utility page-title {
-  @apply text-2xl font-bold tracking-tight text-foreground md:text-3xl;
+  @apply text-3xl display text-foreground md:text-4xl;
 }
 
-/* The sentence under it, explaining what the page is for. */
+/* The sentence under it. */
 @utility page-subtitle {
-  @apply mt-2 max-w-prose text-sm text-muted-foreground md:text-base;
+  @apply max-w-prose text-base text-muted-foreground;
 }
 
 /* A heading inside a page: a card's title, or a band within one. */

@@ -10,34 +10,45 @@
 import { format, parseISO } from "date-fns";
 import { motion, useReducedMotion } from "motion/react";
 
+import Counter from "@/components/Counter";
+import Scene from "@/components/scene/Scene";
 import { ScoreBar } from "@/components/score/ScoreBar";
 import { TONE } from "@/components/score/tone";
-import { SkyIcon } from "@/components/timeline/SkyIcon";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import type { HourCell } from "@/lib/outlook";
+import { lookOf } from "@/lib/scene";
 import { toneFor } from "@/lib/scoring";
 import { compassPoint } from "@/lib/wind";
+
+const LABEL = "The hour you're looking at";
+
+/** Less sky than at the top of the page, so the golfer's big enough to see. */
+const TOP = 118;
+const BOTTOM = 330;
 
 /**
  * Everything about the hour under the pointer.
  *
- * A strip under the grid rather than a tooltip on the cell. A tooltip belongs
- * to the mouse: it can't be reached by a keyboard, it doesn't survive a tap,
- * and there is no room in one for five factor bars. This fills on hover, on
- * focus and on tap alike, and holds its height so the page doesn't jump as the
- * pointer crosses the grid.
+ * Under the grid rather than in a tooltip on the square. A tooltip belongs to the mouse: a keyboard can't reach it, it
+ * doesn't survive a tap, and there's no room in one for a golfer. This fills on hover, on focus and on a tap alike, and
+ * stays the same height so the page doesn't jump as the pointer crosses the grid.
+ *
+ * Moving across the grid only changes the weather. Holding an hour has somebody go and play it.
  */
-const LABEL = "The hour you're looking at";
-
 export default function HourDetail({
   cell,
+  light,
+  held,
   onChoose,
 }: {
   cell: HourCell | null;
+  light: { sunrise: string | null; sunset: string | null };
+  /** Whether it's been tapped, rather than just pointed at. */
+  held: boolean;
   onChoose: (choice: { date: string; teeTime: string }) => void;
 }) {
-  // MotionConfig drops movement and keeps fades, and this should do neither.
+  // MotionConfig drops movement and keeps fades, and this should do neither
   const still = useReducedMotion();
 
   if (!cell?.score || !cell.reading) {
@@ -45,7 +56,7 @@ export default function HourDetail({
       <p
         role="group"
         aria-label={LABEL}
-        className="flex min-h-[9.5rem] items-center justify-center rounded-lg border border-dashed border-border p-3 text-center text-sm text-muted-foreground"
+        className="mt-4 flex min-h-52 items-center justify-center rounded-2xl bg-surface p-4 text-center text-sm text-muted-foreground"
       >
         Point at an hour to see what it's doing.
       </p>
@@ -55,70 +66,56 @@ export default function HourDetail({
   const { reading, score } = cell;
   const date = cell.time.slice(0, 10);
   const clock = `${String(cell.hour).padStart(2, "0")}:00`;
-  const tone = TONE[toneFor(score.overall)];
+  const gusting = reading.windGust !== null && reading.windGust > reading.windSpeed + 2;
 
   return (
     <div
       role="group"
       aria-label={LABEL}
-      className="min-h-[9.5rem] rounded-lg border border-border bg-surface-2/40 p-3"
+      className="mt-4 grid overflow-hidden rounded-2xl bg-surface md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]"
     >
-      {/*
-       * The contents arrive; the box does not move. Keyed on the hour so each
-       * one is its own thing landing, and quick, because the pointer can cross
-       * a fortnight of them in a second and anything slower reads as the page
-       * lagging behind the mouse rather than as movement.
-       *
-       * The hour going out is not animated on its way, and deliberately: an
-       * outgoing panel stays in the document while it leaves, and it carries a
-       * button that would still act on the hour you have just moved off.
-       */}
+      <div className="relative isolate h-52 text-(--chalk) md:h-full md:min-h-64">
+        <Scene
+          look={lookOf(reading, light)}
+          score={score.overall}
+          shot={held ? cell.time : "looking"}
+          top={TOP}
+          bottom={BOTTOM}
+          className="absolute inset-0 -z-10"
+        />
+        <p className="tabular mt-2 text-center text-7xl leading-none display md:mt-4 md:text-8xl">
+          <Counter value={score.overall} from={score.overall} duration={0.4} />
+        </p>
+      </div>
+
+      {/* Keyed on the hour so each one's its own thing landing, and quick, because the pointer can cross a fortnight of
+          them in a second. The one going out isn't animated on its way: it's got a button on it that'd still act on the
+          hour you've just moved off. */}
       <motion.div
         key={cell.time}
         initial={still ? false : { opacity: 0, y: 4 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.12, ease: "easeOut" }}
+        className="flex flex-col gap-4 p-4 md:p-6"
       >
-        <div className="flex flex-wrap items-start justify-between gap-2">
-          <div className="min-w-0">
-            <p className="flex items-center gap-2 font-medium">
-              {cell.sky && <SkyIcon kind={cell.sky.kind} className="h-4 w-4" />}
-              <span className="tabular">{clock}</span>
-              <span className="truncate text-muted-foreground">
-                {format(parseISO(date), "EEEE d MMMM")}
-              </span>
-            </p>
-            <p className="tabular mt-1 text-sm text-muted-foreground">
-              {Math.round(reading.temperature)}°C, feels like {Math.round(reading.feelsLike)}°C ·{" "}
-              {Math.round(reading.windSpeed)} mph {compassPoint(reading.windDirection)}
-              {reading.windGust !== null &&
-                reading.windGust > reading.windSpeed + 2 &&
-                `, gusting ${Math.round(reading.windGust)}`}{" "}
-              · {Math.round(reading.cloudCover)}% cloud ·{" "}
-              {reading.rainfall > 0 ? `${reading.rainfall.toFixed(1)} mm` : "dry"}
-              {reading.rainChance !== null && ` (${Math.round(reading.rainChance)}%)`}
-            </p>
-          </div>
-
-          <div className="flex shrink-0 items-center gap-3">
-            <p className={cn("tabular text-2xl leading-none font-bold", tone.text)}>
-              {score.overall}
-            </p>
-            <Button size="sm" variant="outline" onClick={() => onChoose({ date, teeTime: clock })}>
-              Take a proper look
-            </Button>
-          </div>
+        <div className="flex items-center justify-between gap-3">
+          <p className="tabular section-title leading-tight">
+            {clock}, {format(parseISO(date), "EEEE d MMMM")}
+          </p>
+          <Button className="shrink-0" onClick={() => onChoose({ date, teeTime: clock })}>
+            Tee off then
+          </Button>
         </div>
 
-        <dl className="mt-3 grid gap-x-6 gap-y-1.5 sm:grid-cols-2 lg:grid-cols-3">
+        <dl className="grid gap-2.5">
           {score.factors.map((factor) => (
-            <div key={factor.key} className="flex items-center gap-2">
-              <dt className="w-20 shrink-0 text-xs text-muted-foreground">{factor.label}</dt>
-              <dd className="flex min-w-0 flex-1 items-center gap-2">
-                <ScoreBar score={factor.score} className="h-1.5 flex-1" />
+            <div key={factor.key} className="flex items-center gap-3 text-sm">
+              <dt className="w-24 shrink-0">{factor.label}</dt>
+              <dd className="flex min-w-0 flex-1 items-center gap-3">
+                <ScoreBar score={factor.score} className="h-2.5 flex-1" />
                 <span
                   className={cn(
-                    "tabular w-7 shrink-0 text-right text-xs font-medium",
+                    "tabular w-7 shrink-0 text-right font-bold",
                     TONE[toneFor(factor.score)].text,
                   )}
                 >
@@ -128,6 +125,14 @@ export default function HourDetail({
             </div>
           ))}
         </dl>
+
+        <p className="tabular text-sm text-muted-foreground">
+          {Math.round(reading.temperature)}°C, feels like {Math.round(reading.feelsLike)}°C ·{" "}
+          {Math.round(reading.windSpeed)} mph {compassPoint(reading.windDirection)}
+          {gusting && `, gusting ${Math.round(reading.windGust ?? 0)}`} ·{" "}
+          {reading.rainfall > 0 ? `${reading.rainfall.toFixed(1)} mm` : "dry"}
+          {reading.rainChance !== null && ` (${Math.round(reading.rainChance)}%)`}
+        </p>
       </motion.div>
     </div>
   );

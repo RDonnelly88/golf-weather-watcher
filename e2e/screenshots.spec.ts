@@ -26,6 +26,15 @@ const dir = (project: string) => `e2e/screenshots/${project}`;
 
 async function shot(page: Page, project: string, name: string) {
   fs.mkdirSync(dir(project), { recursive: true });
+  // The weather fades from one hour to the next however little movement's been asked for, so let it finish
+  await page.evaluate(() =>
+    Promise.allSettled(
+      document
+        .getAnimations()
+        .filter((animation) => animation.effect?.getComputedTiming().iterations !== Infinity)
+        .map((animation) => animation.finished),
+    ),
+  );
 
   /*
    * Clipped to the width of the page rather than left to `fullPage` alone.
@@ -91,7 +100,7 @@ for (const theme of ["light", "dark"] as const) {
     await settled(page);
     // Anchored, so it can't also match a heatmap cell at one o'clock.
     await page.getByRole("button", { name: /^13:00 / }).click();
-    await page.getByRole("button", { name: /Bands/ }).first().click();
+    await page.getByRole("button", { name: /out of 100 for Wind/ }).click();
     await shot(page, info.project.name, `03-opened-${theme}`);
   });
 
@@ -100,7 +109,7 @@ for (const theme of ["light", "dark"] as const) {
     await serveWeather(page, FINE);
     await page.goto("/");
     await settled(page);
-    await page.getByLabel("Course", { exact: true }).click();
+    await page.getByLabel(/^Course,/).click();
     await shot(page, info.project.name, `04-courses-${theme}`);
   });
 
@@ -113,7 +122,7 @@ for (const theme of ["light", "dark"] as const) {
     ]);
     await page.goto("/");
     await settled(page);
-    await page.getByLabel("Course", { exact: true }).click();
+    await page.getByLabel(/^Course,/).click();
     await shot(page, info.project.name, `04b-saved-${theme}`);
   });
 

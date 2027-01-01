@@ -5,7 +5,7 @@ import { OUTLOOK } from "@/lib/config";
 import { freezeClock, serveWeather } from "./fixtures";
 
 /**
- * What the grid does beyond being looked at: fills the strip from whatever is
+ * What the grid does beyond being looked at: fills the picture from whatever is
  * under the pointer, and hands an hour to the round above. The scoring behind
  * every cell is covered by the unit tests.
  */
@@ -16,9 +16,9 @@ test.describe("the fortnight ahead", () => {
     await page.goto("/");
 
     await page.getByRole("button", { name: /08:00 on Friday 2 October/ }).click();
-    await page.getByRole("button", { name: "Take a proper look" }).click();
+    await page.getByRole("button", { name: "Tee off then" }).click();
 
-    await expect(page.getByLabel("Date")).toContainText("Friday 2 October 2026");
+    await expect(page.getByLabel("Date")).toContainText("Fri 2 Oct 2026");
     await expect(page.locator("#tee-time")).toHaveValue("08:00");
   });
 
@@ -32,16 +32,16 @@ test.describe("the fortnight ahead", () => {
     await page.goto("/");
 
     const week = page.getByRole("region", { name: "The fortnight ahead" });
-    const strip = page.getByRole("group", { name: "The hour you're looking at" });
+    const detail = page.getByRole("group", { name: "The hour you're looking at" });
 
-    // The strip opens on the best hour of the week and follows the pointer
+    // The picture opens on the best hour of the week and follows the pointer
     // from there.
     await week.getByRole("button", { name: /14:00 on Tuesday 29 September/ }).hover();
-    await expect(strip).toContainText("Tuesday 29 September");
+    await expect(detail).toContainText("Tuesday 29 September");
 
     await week.getByRole("button", { name: /09:00 on Sunday 27 September/ }).hover();
-    await expect(strip).toContainText("Sunday 27 September");
-    await expect(strip).not.toContainText("Tuesday");
+    await expect(detail).toContainText("Sunday 27 September");
+    await expect(detail).not.toContainText("Tuesday");
   });
 
   test("outlines the round the form is set to, and follows it", async ({ page }) => {
@@ -59,7 +59,7 @@ test.describe("the fortnight ahead", () => {
 
     // Move the round and the outline moves with it.
     await page.getByRole("button", { name: /08:00 on Friday 2 October/ }).click();
-    await page.getByRole("button", { name: "Take a proper look" }).click();
+    await page.getByRole("button", { name: "Tee off then" }).click();
 
     await expect(
       week.getByRole("button", { name: /08:00 on Friday 2 October.*your round/ }),

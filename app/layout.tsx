@@ -1,6 +1,6 @@
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Mono, Outfit } from "next/font/google";
+import { Archivo } from "next/font/google";
 
 import { Providers } from "@/components/providers";
 import { SITE } from "@/lib/site";
@@ -10,17 +10,11 @@ import "./globals.css";
 
 // Self-hosted at build time by next/font — no runtime request to Google, no
 // render-blocking @import, and no third party learning a visitor's IP.
-const outfit = Outfit({
+const archivo = Archivo({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-outfit",
-  display: "swap",
-});
-
-const plexMono = IBM_Plex_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-plex-mono",
+  // How wide the letters are as well as how heavy, which is what the big ones are made of
+  axes: ["wdth"],
+  variable: "--font-archivo",
   display: "swap",
 });
 
@@ -33,11 +27,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  // Matches the page behind the status bar in each theme, so the browser
-  // chrome doesn't clash with the app on a phone.
+  // The top of the sky in each theme, so on a phone it carries on up behind the clock.
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f5fbf7" },
-    { media: "(prefers-color-scheme: dark)", color: "#09110e" },
+    { media: "(prefers-color-scheme: light)", color: "#0c5a9e" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a3152" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -46,11 +39,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="en-GB"
-      className={`${outfit.variable} ${plexMono.variable}`}
-      suppressHydrationWarning
-    >
+    <html lang="en-GB" className={archivo.variable} suppressHydrationWarning>
       <head>
         {/* Must run before paint — see themeInitScript. */}
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />

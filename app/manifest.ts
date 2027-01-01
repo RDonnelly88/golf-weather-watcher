@@ -8,7 +8,7 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Score the weather for a round of golf, anywhere, hour by hour.",
     start_url: "/",
     display: "standalone",
-    background_color: "#f5fbf7",
+    background_color: "#0c5a9e",
     theme_color: "#166b45",
     icons: [
       { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
