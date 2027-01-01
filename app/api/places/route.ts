@@ -28,9 +28,6 @@ export async function GET(request: Request) {
       },
     });
   } catch {
-    return NextResponse.json(
-      { error: "Could not reach the place search." },
-      { status: 502 }
-    );
+    return NextResponse.json({ error: "Could not reach the place search." }, { status: 502 });
   }
 }

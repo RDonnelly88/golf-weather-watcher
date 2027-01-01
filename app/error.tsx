@@ -15,8 +15,8 @@ export default function Error({ reset }: { error: Error; reset: () => void }) {
         <TriangleAlert className="h-8 w-8 text-poor" aria-hidden />
         <h1 className="page-title">That didn't go to plan</h1>
         <p className="page-subtitle">
-          Something broke on the way to the first tee. Try again, and if it
-          keeps happening the weather service is probably having a day of it.
+          Something broke on the way to the first tee. Try again, and if it keeps happening the
+          weather service is probably having a day of it.
         </p>
         <Button onClick={reset}>Try again</Button>
       </div>

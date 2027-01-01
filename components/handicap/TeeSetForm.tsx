@@ -2,14 +2,11 @@
 
 import { useId, useState } from "react";
 
-import { parRange, teeFaults, type Holes, type TeeFault, type TeeSet } from "@/lib/handicap";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  SegmentedControl,
-  SegmentedControlItem,
-} from "@/components/ui/segmented-control";
+import { SegmentedControl, SegmentedControlItem } from "@/components/ui/segmented-control";
+import { parRange, teeFaults, type Holes, type TeeFault, type TeeSet } from "@/lib/handicap";
 
 /** Blank rather than plausible: a rating nobody typed is a rating nobody can trust. */
 const EMPTY = { name: "", par: "", courseRating: "", slopeRating: "" };
@@ -27,9 +24,7 @@ function Field({
   label,
   problem,
   ...props
-}: { id: string; label: string; problem?: string } & React.ComponentProps<
-  typeof Input
->) {
+}: { id: string; label: string; problem?: string } & React.ComponentProps<typeof Input>) {
   return (
     <div className="space-y-1">
       <Label htmlFor={id}>{label}</Label>
@@ -81,7 +76,7 @@ export default function TeeSetForm({
           courseRating: String(tee.courseRating),
           slopeRating: String(tee.slopeRating),
         }
-      : EMPTY
+      : EMPTY,
   );
   const [faults, setFaults] = useState<TeeFault[]>([]);
   const ids = useId();
@@ -159,7 +154,7 @@ export default function TeeSetForm({
           onChange={set("par")}
           problem={problem(
             "par",
-            `A ${holes === 9 ? "nine" : "round"} is a par of ${lowPar} to ${highPar}.`
+            `A ${holes === 9 ? "nine" : "round"} is a par of ${lowPar} to ${highPar}.`,
           )}
           required
         />
@@ -174,7 +169,7 @@ export default function TeeSetForm({
             "courseRating",
             holes === 9
               ? "A rating sits within a few strokes of par — is this the eighteen-hole one?"
-              : "A rating sits within a few strokes of par."
+              : "A rating sits within a few strokes of par.",
           )}
           required
         />

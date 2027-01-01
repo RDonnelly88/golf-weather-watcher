@@ -2,9 +2,9 @@
 
 import { useQuery } from "@tanstack/react-query";
 
+import type { RoundSettings } from "@/hooks/useRoundSettings";
 import { fetchForecast } from "@/lib/api";
 import type { RoundForecast } from "@/lib/forecast";
-import type { RoundSettings } from "@/hooks/useRoundSettings";
 
 /** The tee time as an hour of the day, which is all the model is asked for. */
 export function startHourOf(settings: RoundSettings): number {
@@ -24,14 +24,7 @@ export function useForecast(settings: RoundSettings, ready: boolean) {
   const startHour = startHourOf(settings);
 
   return useQuery<RoundForecast>({
-    queryKey: [
-      "forecast",
-      course.latitude,
-      course.longitude,
-      date,
-      startHour,
-      length,
-    ],
+    queryKey: ["forecast", course.latitude, course.longitude, date, startHour, length],
     queryFn: ({ signal }) =>
       fetchForecast(
         {
@@ -41,7 +34,7 @@ export function useForecast(settings: RoundSettings, ready: boolean) {
           startHour,
           length,
         },
-        signal
+        signal,
       ),
     enabled: ready && date !== "",
   });

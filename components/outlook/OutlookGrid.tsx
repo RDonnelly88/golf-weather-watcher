@@ -1,23 +1,17 @@
 "use client";
 
-import { useId, useMemo, useState } from "react";
 import { format, isToday, parseISO } from "date-fns";
 import { motion } from "motion/react";
+import { useId, useMemo, useState } from "react";
 
+import HeatCell from "@/components/outlook/HeatCell";
+import HourDetail from "@/components/outlook/HourDetail";
+import { HEAT_STEPS } from "@/components/score/heat";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { OUTLOOK, OUTLOOK_HOURS, type Course } from "@/lib/config";
 import type { OutlookForecast } from "@/lib/forecast";
 import { bestHour, chosenWindow, scoreOutlook, type ChosenRound } from "@/lib/outlook";
 import { cn } from "@/lib/utils";
-import HeatCell from "@/components/outlook/HeatCell";
-import HourDetail from "@/components/outlook/HourDetail";
-import { HEAT_STEPS } from "@/components/score/heat";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 
 /** Wide enough to tap, which is what decides when the grid starts scrolling. */
 const CELL = "2.25rem";
@@ -86,10 +80,8 @@ export default function OutlookGrid({
 
   const activeTime = pinned ?? hovered ?? best?.time ?? null;
   const active = useMemo(
-    () =>
-      days.flatMap((day) => day.cells).find((cell) => cell.time === activeTime) ??
-      null,
-    [days, activeTime]
+    () => days.flatMap((day) => day.cells).find((cell) => cell.time === activeTime) ?? null,
+    [days, activeTime],
   );
 
   return (
@@ -100,10 +92,9 @@ export default function OutlookGrid({
         <CardHeader>
           <CardTitle id={titleId}>The fortnight ahead</CardTitle>
           <CardDescription>
-            {course.name}, hour by hour, with the round you have set outlined.
-            Each cell is that hour on its own, which reads kinder than a whole
-            round — less rain falls in one — so find the day here and read the
-            round above.
+            {course.name}, hour by hour, with the round you have set outlined. Each cell is that
+            hour on its own, which reads kinder than a whole round — less rain falls in one — so
+            find the day here and read the round above.
           </CardDescription>
         </CardHeader>
 
@@ -153,7 +144,7 @@ export default function OutlookGrid({
                         // Pinned, so the day is still readable once the grid
                         // has been scrolled sideways.
                         "sticky left-0 z-10 flex items-center bg-card pr-2 text-sm",
-                        today ? "font-semibold text-foreground" : "text-muted-foreground"
+                        today ? "font-semibold text-foreground" : "text-muted-foreground",
                       )}
                       style={{ gridColumn: 1, gridRow: row }}
                     >
@@ -177,9 +168,7 @@ export default function OutlookGrid({
                         selected={activeTime === cell.time}
                         onShow={() => setHovered(cell.time)}
                         onPin={() =>
-                          setPinned((current) =>
-                            current === cell.time ? null : cell.time
-                          )
+                          setPinned((current) => (current === cell.time ? null : cell.time))
                         }
                       />
                     ))}
@@ -208,10 +197,7 @@ export default function OutlookGrid({
 
           <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
             <span className="flex items-center gap-1.5">
-              <span
-                className="h-3 w-5 rounded-sm border-2 border-accent"
-                aria-hidden
-              />
+              <span className="h-3 w-5 rounded-sm border-2 border-accent" aria-hidden />
               <span className="eyebrow">Your round</span>
             </span>
             <span className="flex items-center gap-2">

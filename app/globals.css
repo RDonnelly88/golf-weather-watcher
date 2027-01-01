@@ -277,13 +277,11 @@ html[data-theme="dark"] {
     background-color: hsl(var(--bg));
     color: hsl(var(--foreground));
     font-family: var(--font-display);
-    font-feature-settings: "rlig" 1, "calt" 1;
+    font-feature-settings:
+      "rlig" 1,
+      "calt" 1;
     -webkit-font-smoothing: antialiased;
-    background-image: radial-gradient(
-      circle at 50% -10%,
-      hsl(var(--glow) / 0.09),
-      transparent 55%
-    );
+    background-image: radial-gradient(circle at 50% -10%, hsl(var(--glow) / 0.09), transparent 55%);
     background-attachment: fixed;
   }
 }
@@ -297,7 +295,7 @@ html[data-theme="dark"] {
 
 /* The small tracked-out label above a value. */
 .eyebrow {
-  @apply font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground;
+  @apply font-mono text-[11px] font-medium tracking-[0.14em] text-muted-foreground uppercase;
 }
 
 /* One focus treatment for every control. Outside the ring rather than on the
@@ -380,12 +378,7 @@ html[data-theme="dark"] {
     position: absolute;
     inset: 0;
     transform: translateX(-100%);
-    background: linear-gradient(
-      90deg,
-      transparent,
-      hsl(var(--border) / 0.6),
-      transparent
-    );
+    background: linear-gradient(90deg, transparent, hsl(var(--border) / 0.6), transparent);
     animation: sheen 1.4s ease-in-out infinite;
   }
 }
@@ -414,7 +407,7 @@ html[data-theme="dark"] {
    ───────────────────────────────────────────────────────────── */
 
 @utility page-container {
-  @apply w-full max-w-[1100px] mx-auto px-4 py-6 md:px-6 md:py-10;
+  @apply mx-auto w-full max-w-[1100px] px-4 py-6 md:px-6 md:py-10;
 }
 
 /* The one h1 on the page. */
@@ -429,7 +422,7 @@ html[data-theme="dark"] {
 
 /* A heading inside a page: a card's title, or a band within one. */
 @utility section-title {
-  @apply text-lg font-semibold leading-none tracking-tight text-foreground;
+  @apply text-lg leading-none font-semibold tracking-tight text-foreground;
 }
 
 /* Minimum comfortable touch target, for icon-only controls whose hit area

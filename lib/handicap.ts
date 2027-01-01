@@ -49,9 +49,7 @@ export interface TeeSet {
 export function courseHandicap(index: number, tee: TeeSet): number {
   const forHoles = tee.holes === 9 ? index / 2 : index;
 
-  return Math.round(
-    forHoles * (tee.slopeRating / NEUTRAL_SLOPE) + (tee.courseRating - tee.par)
-  );
+  return Math.round(forHoles * (tee.slopeRating / NEUTRAL_SLOPE) + (tee.courseRating - tee.par));
 }
 
 /**
@@ -72,9 +70,7 @@ export const EXPECTED_NINE = { perIndex: 73, offset: 162, divisor: 140 } as cons
  * ordinary one makes an ordinary one.
  */
 export function expectedNineDifferential(index: number): number {
-  return (
-    (index * EXPECTED_NINE.perIndex + EXPECTED_NINE.offset) / EXPECTED_NINE.divisor
-  );
+  return (index * EXPECTED_NINE.perIndex + EXPECTED_NINE.offset) / EXPECTED_NINE.divisor;
 }
 
 /** Differentials are carried to one decimal place, and no further. */
@@ -96,11 +92,7 @@ function toTenth(value: number): number {
  * strokes, so it cannot be known in advance — which is worth remembering on a
  * page that exists to tell you the weather.
  */
-export function scoreDifferential(
-  grossScore: number,
-  tee: TeeSet,
-  index: number
-): number {
+export function scoreDifferential(grossScore: number, tee: TeeSet, index: number): number {
   return differentialParts(grossScore, tee, index).total;
 }
 
@@ -129,7 +121,7 @@ export interface DifferentialParts {
 export function differentialParts(
   grossScore: number,
   tee: TeeSet,
-  index: number
+  index: number,
 ): DifferentialParts {
   const played = ((grossScore - tee.courseRating) * NEUTRAL_SLOPE) / tee.slopeRating;
   const expected = tee.holes === 9 ? expectedNineDifferential(index) : 0;
@@ -143,17 +135,10 @@ export function differentialParts(
  * The inverse of the above, and the question actually being asked: not "what
  * is this round worth" but "what do I have to go round in".
  */
-export function scoreFor(
-  differential: number,
-  tee: TeeSet,
-  index: number
-): number {
-  const played =
-    tee.holes === 9 ? differential - expectedNineDifferential(index) : differential;
+export function scoreFor(differential: number, tee: TeeSet, index: number): number {
+  const played = tee.holes === 9 ? differential - expectedNineDifferential(index) : differential;
 
-  return Math.round(
-    tee.courseRating + (played * tee.slopeRating) / NEUTRAL_SLOPE
-  );
+  return Math.round(tee.courseRating + (played * tee.slopeRating) / NEUTRAL_SLOPE);
 }
 
 /**
@@ -226,11 +211,7 @@ export interface BandRow {
  * marked `expected` is par plus your course handicap — the round that means
  * you played to it.
  */
-export function scoreBand(
-  index: number,
-  tee: TeeSet,
-  spread: number
-): BandRow[] {
+export function scoreBand(index: number, tee: TeeSet, spread: number): BandRow[] {
   const centre = tee.par + courseHandicap(index, tee);
 
   return Array.from({ length: spread * 2 + 1 }, (_, i) => {

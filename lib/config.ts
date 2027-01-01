@@ -86,7 +86,7 @@ export const OUTLOOK = {
 /** The columns of the grid: 06, 07, … 22. */
 export const OUTLOOK_HOURS: number[] = Array.from(
   { length: OUTLOOK.lastHour - OUTLOOK.firstHour + 1 },
-  (_, i) => OUTLOOK.firstHour + i
+  (_, i) => OUTLOOK.firstHour + i,
 );
 
 /**

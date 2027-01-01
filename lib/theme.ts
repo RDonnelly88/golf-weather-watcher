@@ -4,10 +4,7 @@ export type ThemeChoice = (typeof THEME_CHOICES)[number];
 export const THEME_STORAGE_KEY = "golf-weather-theme";
 
 export function isThemeChoice(value: unknown): value is ThemeChoice {
-  return (
-    typeof value === "string" &&
-    (THEME_CHOICES as readonly string[]).includes(value)
-  );
+  return typeof value === "string" && (THEME_CHOICES as readonly string[]).includes(value);
 }
 
 /**

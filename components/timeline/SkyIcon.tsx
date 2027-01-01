@@ -10,8 +10,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-import type { SkyKind } from "@/lib/weather-codes";
 import { cn } from "@/lib/utils";
+import type { SkyKind } from "@/lib/weather-codes";
 
 const ICONS: Record<SkyKind, LucideIcon> = {
   clear: Sun,

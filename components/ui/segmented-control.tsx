@@ -1,7 +1,8 @@
 "use client";
 
-import * as React from "react";
 import * as ToggleGroupPrimitive from "@radix-ui/react-toggle-group";
+import * as React from "react";
+
 import { cn } from "@/lib/utils";
 
 // The root's props are a union of the single- and multiple-select shapes;
@@ -39,7 +40,7 @@ const SegmentedControl = React.forwardRef<
     aria-label={label}
     className={cn(
       "flex w-fit items-center gap-0.5 rounded-full border border-border bg-surface p-1",
-      className
+      className,
     )}
     {...props}
   />
@@ -57,7 +58,7 @@ const SegmentedControlItem = React.forwardRef<
       "text-muted-foreground hover:text-foreground",
       "data-[state=on]:bg-accent data-[state=on]:text-accent-foreground",
       "disabled:pointer-events-none disabled:opacity-50",
-      className
+      className,
     )}
     {...props}
   />

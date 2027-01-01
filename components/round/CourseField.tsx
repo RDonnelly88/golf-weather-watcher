@@ -7,20 +7,16 @@
  */
 /* eslint-disable jsx-a11y/prefer-tag-over-role */
 
-import { useId, useMemo, useRef, useState } from "react";
 import { ChevronsUpDown, Flag, LoaderCircle, MapPin, Search, Star } from "lucide-react";
+import { useId, useMemo, useRef, useState } from "react";
 
-import { POPULAR_COURSES, SEARCH, courseKey, type Course } from "@/lib/config";
-import type { Place } from "@/lib/places";
-import { usePlaceSearch } from "@/hooks/usePlaceSearch";
-import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { usePlaceSearch } from "@/hooks/usePlaceSearch";
+import { POPULAR_COURSES, SEARCH, courseKey, type Course } from "@/lib/config";
+import type { Place } from "@/lib/places";
+import { cn } from "@/lib/utils";
 
 interface Option {
   key: string;
@@ -101,9 +97,7 @@ export default function CourseField({
       ];
     }
 
-    const popular = POPULAR_COURSES.filter(
-      (candidate) => !savedKeys.has(courseKey(candidate))
-    );
+    const popular = POPULAR_COURSES.filter((candidate) => !savedKeys.has(courseKey(candidate)));
 
     return [
       saved.length > 0
@@ -184,7 +178,7 @@ export default function CourseField({
       >
         <div className="relative border-b border-border p-2">
           <Search
-            className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+            className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-muted-foreground"
             aria-hidden
           />
           <Input
@@ -207,7 +201,7 @@ export default function CourseField({
           />
           {searching && (
             <LoaderCircle
-              className="absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-muted-foreground"
+              className="absolute top-1/2 right-4 h-4 w-4 -translate-y-1/2 animate-spin text-muted-foreground"
               aria-hidden
             />
           )}
@@ -224,7 +218,7 @@ export default function CourseField({
         >
           {groups.map((group) => (
             <div key={group.label} role="group" aria-label={group.label}>
-              <p className="eyebrow px-2 pb-1 pt-2" aria-hidden>
+              <p className="eyebrow px-2 pt-2 pb-1" aria-hidden>
                 {group.label}
               </p>
 
@@ -248,7 +242,7 @@ export default function CourseField({
                     onMouseEnter={() => setHighlighted(index)}
                     className={cn(
                       "flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-2 text-left text-sm transition-colors",
-                      index === highlighted && "bg-surface-2"
+                      index === highlighted && "bg-surface-2",
                     )}
                   >
                     {option.golf ? (
@@ -265,10 +259,7 @@ export default function CourseField({
                       )}
                     </span>
                     {option.saved && (
-                      <Star
-                        className="h-3.5 w-3.5 shrink-0 fill-current text-accent"
-                        aria-hidden
-                      />
+                      <Star className="h-3.5 w-3.5 shrink-0 fill-current text-accent" aria-hidden />
                     )}
                   </div>
                 );

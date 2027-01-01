@@ -19,12 +19,11 @@ export default function ScoreBand({ rows }: { rows: BandRow[] }) {
   return (
     <table className="w-full table-fixed text-sm">
       <caption className="sr-only">
-        Scores either side of playing to your course handicap, and what each one
-        would be worth
+        Scores either side of playing to your course handicap, and what each one would be worth
       </caption>
       {/* Four columns will not carry four full words across a phone, so the
           two long ones shorten rather than wrap into each other. */}
-      <thead className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+      <thead className="text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
         <tr className="border-b border-border">
           <th scope="col" className="w-[38%] py-1.5 text-left font-medium sm:w-[45%]">
             Score
@@ -49,14 +48,14 @@ export default function ScoreBand({ rows }: { rows: BandRow[] }) {
             key={row.score}
             className={cn(
               "border-b border-border/60 last:border-b-0",
-              row.expected && "bg-accent/10"
+              row.expected && "bg-accent/10",
             )}
           >
             <th
               scope="row"
               className={cn(
                 "tabular py-1.5 text-left font-semibold",
-                row.expected && "text-accent"
+                row.expected && "text-accent",
               )}
             >
               {row.score}
@@ -69,13 +68,11 @@ export default function ScoreBand({ rows }: { rows: BandRow[] }) {
             <td className="tabular py-1.5 text-right text-muted-foreground">
               {formatToPar(row.toPar)}
             </td>
-            <td className="tabular py-1.5 text-right font-medium">
-              {row.differential.toFixed(1)}
-            </td>
+            <td className="tabular py-1.5 text-right font-medium">{row.differential.toFixed(1)}</td>
             <td
               className={cn(
                 "tabular py-1.5 text-right",
-                row.against < 0 ? "text-good" : "text-muted-foreground"
+                row.against < 0 ? "text-good" : "text-muted-foreground",
               )}
             >
               {row.against === 0

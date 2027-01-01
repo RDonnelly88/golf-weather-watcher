@@ -20,6 +20,4 @@ export function heatFill(score: number): string {
 }
 
 /** The ramp in order, for the legend. */
-export const HEAT_STEPS: string[] = [1, 2, 3, 4, 5].map(
-  (band) => FILLS[band as HeatBand]
-);
+export const HEAT_STEPS: string[] = [1, 2, 3, 4, 5].map((band) => FILLS[band as HeatBand]);

@@ -24,10 +24,7 @@ async function getJson<T>(url: string, signal?: AbortSignal): Promise<T> {
   return (await response.json()) as T;
 }
 
-export function fetchForecast(
-  request: RoundRequest,
-  signal?: AbortSignal
-): Promise<RoundForecast> {
+export function fetchForecast(request: RoundRequest, signal?: AbortSignal): Promise<RoundForecast> {
   const params = new URLSearchParams({
     latitude: String(request.latitude),
     longitude: String(request.longitude),
@@ -45,7 +42,7 @@ export function fetchPlaces(query: string, signal?: AbortSignal): Promise<Place[
 
 export function fetchOutlook(
   course: { latitude: number; longitude: number },
-  signal?: AbortSignal
+  signal?: AbortSignal,
 ): Promise<OutlookForecast> {
   const params = new URLSearchParams({
     latitude: String(course.latitude),

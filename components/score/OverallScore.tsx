@@ -1,19 +1,15 @@
 "use client";
 
-import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
+import { useState } from "react";
 
-import { WEIGHTS, toneFor, type FactorScore, type RoundScore } from "@/lib/scoring";
-import { cn } from "@/lib/utils";
 import Counter from "@/components/Counter";
 import { TONE } from "@/components/score/tone";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
 import { Card, CardContent } from "@/components/ui/card";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { WEIGHTS, toneFor, type FactorScore, type RoundScore } from "@/lib/scoring";
+import { cn } from "@/lib/utils";
 
 /** The ring is drawn on a 200-square, so the path around it is 2πr of 90. */
 const RADIUS = 90;
@@ -71,7 +67,7 @@ export default function OverallScore({ round }: { round: RoundScore }) {
           </svg>
 
           <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <span className={cn("tabular text-5xl font-bold leading-none", tone.text)}>
+            <span className={cn("tabular text-5xl leading-none font-bold", tone.text)}>
               <Counter value={round.overall} />
             </span>
             <span className="eyebrow mt-1">out of 100</span>
@@ -116,9 +112,7 @@ export default function OverallScore({ round }: { round: RoundScore }) {
                     Daylight
                     <span className="ml-1.5 text-xs">{daylight.reading}</span>
                   </dt>
-                  <dd className="tabular font-medium">
-                    × {(daylight.score / 100).toFixed(2)}
-                  </dd>
+                  <dd className="tabular font-medium">× {(daylight.score / 100).toFixed(2)}</dd>
                 </div>
               )}
 

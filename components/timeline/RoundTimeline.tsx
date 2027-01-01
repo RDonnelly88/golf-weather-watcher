@@ -1,12 +1,6 @@
-import type { RoundForecast } from "@/lib/forecast";
 import HourRow from "@/components/timeline/HourRow";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import type { RoundForecast } from "@/lib/forecast";
 
 export default function RoundTimeline({ forecast }: { forecast: RoundForecast }) {
   return (

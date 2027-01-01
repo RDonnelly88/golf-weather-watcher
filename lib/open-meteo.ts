@@ -43,11 +43,7 @@ const COMMON_HOURLY = [
   "weather_code",
 ];
 
-const FORECAST_ONLY_HOURLY = [
-  "precipitation_probability",
-  "uv_index",
-  "visibility",
-];
+const FORECAST_ONLY_HOURLY = ["precipitation_probability", "uv_index", "visibility"];
 
 const numbers = z.array(z.number().nullable());
 
@@ -101,10 +97,9 @@ export function sourceFor(date: string, today = new Date()): "forecast" | "archi
 function reading(
   time: string,
   index: number,
-  hourly: z.infer<typeof ResponseSchema>["hourly"]
+  hourly: z.infer<typeof ResponseSchema>["hourly"],
 ): HourlyReading {
-  const at = (values: (number | null)[] | undefined): number | null =>
-    values?.[index] ?? null;
+  const at = (values: (number | null)[] | undefined): number | null => values?.[index] ?? null;
 
   const temperature = at(hourly.temperature_2m) ?? 0;
   const windSpeed = at(hourly.wind_speed_10m) ?? 0;
@@ -146,15 +141,14 @@ async function fetchHourly(
     endDate: string;
     source: "forecast" | "archive";
   },
-  signal?: AbortSignal
+  signal?: AbortSignal,
 ): Promise<Parsed> {
   const params = new URLSearchParams({
     latitude: String(request.latitude),
     longitude: String(request.longitude),
-    hourly: [
-      ...COMMON_HOURLY,
-      ...(request.source === "forecast" ? FORECAST_ONLY_HOURLY : []),
-    ].join(","),
+    hourly: [...COMMON_HOURLY, ...(request.source === "forecast" ? FORECAST_ONLY_HOURLY : [])].join(
+      ",",
+    ),
     daily: "sunrise,sunset",
     start_date: request.startDate,
     end_date: request.endDate,
@@ -165,7 +159,7 @@ async function fetchHourly(
 
   const response = await fetch(
     `${request.source === "archive" ? ARCHIVE_URL : FORECAST_URL}?${params}`,
-    { signal, headers: { accept: "application/json" } }
+    { signal, headers: { accept: "application/json" } },
   );
 
   const body: unknown = await response.json();
@@ -173,7 +167,7 @@ async function fetchHourly(
   if (!response.ok) {
     const parsed = ErrorSchema.safeParse(body);
     throw new ForecastError(
-      parsed.success ? parsed.data.reason : "The weather service is unavailable."
+      parsed.success ? parsed.data.reason : "The weather service is unavailable.",
     );
   }
 
@@ -187,9 +181,7 @@ async function fetchHourly(
 
 /** Every hour in the response, keyed by its local timestamp. */
 function readings(hourly: Parsed["hourly"]): Map<string, HourlyReading> {
-  return new Map(
-    hourly.time.map((time, index) => [time, reading(time, index, hourly)])
-  );
+  return new Map(hourly.time.map((time, index) => [time, reading(time, index, hourly)]));
 }
 
 /**
@@ -201,7 +193,7 @@ function readings(hourly: Parsed["hourly"]): Map<string, HourlyReading> {
  */
 export async function fetchRound(
   request: RoundRequest,
-  signal?: AbortSignal
+  signal?: AbortSignal,
 ): Promise<RoundForecast> {
   const source = sourceFor(request.date);
   const data = await fetchHourly(
@@ -212,7 +204,7 @@ export async function fetchRound(
       endDate: lastDay(request),
       source,
     },
-    signal
+    signal,
   );
 
   const byTime = readings(data.hourly);
@@ -244,7 +236,7 @@ export async function fetchRound(
 export async function fetchOutlook(
   request: { latitude: number; longitude: number; days: number },
   signal?: AbortSignal,
-  today = new Date()
+  today = new Date(),
 ): Promise<OutlookForecast> {
   const start = format(today, "yyyy-MM-dd");
   const data = await fetchHourly(
@@ -255,7 +247,7 @@ export async function fetchOutlook(
       endDate: format(addDays(today, request.days - 1), "yyyy-MM-dd"),
       source: "forecast",
     },
-    signal
+    signal,
   );
 
   const days = (data.daily?.time ?? []).map((date, index) => ({

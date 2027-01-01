@@ -173,8 +173,15 @@ describe("the round", () => {
     expect(scoreRound(conditions()).overall).toBeGreaterThan(90);
     expect(
       scoreRound(
-        conditions({ temperature: 3, windSpeed: 25, windGust: 40, rainfall: 9, rainChance: 100, cloudCover: 100 })
-      ).overall
+        conditions({
+          temperature: 3,
+          windSpeed: 25,
+          windGust: 40,
+          rainfall: 9,
+          rainChance: 100,
+          cloudCover: 100,
+        }),
+      ).overall,
     ).toBeLessThan(30);
   });
 
@@ -182,7 +189,7 @@ describe("the round", () => {
     const dark = scoreRound(
       conditions({
         daylight: { start: 22 * 60, end: 26 * 60, sunrise: 6 * 60, sunset: 20 * 60 },
-      })
+      }),
     );
     expect(dark.overall).toBe(0);
     expect(dark.verdict).toContain("dark");

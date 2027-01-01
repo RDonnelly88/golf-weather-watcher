@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
 
 import { fetchPlaces } from "@/lib/api";
 import { SEARCH } from "@/lib/config";

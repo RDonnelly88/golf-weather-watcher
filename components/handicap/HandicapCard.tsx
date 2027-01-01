@@ -1,29 +1,13 @@
 "use client";
 
-import { useId, useMemo, useState } from "react";
 import { Pencil, Plus, Trash2 } from "lucide-react";
+import { useId, useMemo, useState } from "react";
 
-import { HANDICAP, courseKey, type Course } from "@/lib/config";
-import {
-  courseHandicap,
-  formatHandicap,
-  parseHandicap,
-  scoreBand,
-  teeFaults,
-  type TeeSet,
-} from "@/lib/handicap";
-import type { useHandicap } from "@/hooks/useHandicap";
 import ScoreBand from "@/components/handicap/ScoreBand";
 import TeeSetForm from "@/components/handicap/TeeSetForm";
 import Working from "@/components/handicap/Working";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -33,6 +17,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import type { useHandicap } from "@/hooks/useHandicap";
+import { HANDICAP, courseKey, type Course } from "@/lib/config";
+import {
+  courseHandicap,
+  formatHandicap,
+  parseHandicap,
+  scoreBand,
+  teeFaults,
+  type TeeSet,
+} from "@/lib/handicap";
 
 /**
  * What you would have to go round in.
@@ -77,15 +71,14 @@ export default function HandicapCard({
   const faults = tee === null ? [] : teeFaults(tee);
   const usable = tee !== null && faults.length === 0;
 
-  const strokes =
-    handicap.index === null || !usable ? null : courseHandicap(handicap.index, tee);
+  const strokes = handicap.index === null || !usable ? null : courseHandicap(handicap.index, tee);
 
   const band = useMemo(
     () =>
       handicap.index === null || tee === null || teeFaults(tee).length > 0
         ? []
         : scoreBand(handicap.index, tee, HANDICAP.bandSpread),
-    [handicap.index, tee]
+    [handicap.index, tee],
   );
 
   return (
@@ -94,9 +87,9 @@ export default function HandicapCard({
         <CardHeader>
           <CardTitle id={titleId}>What you'd need to shoot</CardTitle>
           <CardDescription>
-            Your handicap index and the ratings off the card at {course.name},
-            turned into the score behind each differential. It doesn't record
-            anything — it says what a round would be worth before you play it.
+            Your handicap index and the ratings off the card at {course.name}, turned into the score
+            behind each differential. It doesn't record anything — it says what a round would be
+            worth before you play it.
           </CardDescription>
         </CardHeader>
 
@@ -109,10 +102,7 @@ export default function HandicapCard({
                 inputMode="decimal"
                 placeholder="12.4"
                 className="tabular"
-                value={
-                  draft ??
-                  (handicap.index === null ? "" : formatHandicap(handicap.index))
-                }
+                value={draft ?? (handicap.index === null ? "" : formatHandicap(handicap.index))}
                 onChange={(event) => {
                   const text = event.target.value;
                   setDraft(text);
@@ -129,10 +119,7 @@ export default function HandicapCard({
             {tee && (
               <div className="w-52 space-y-1.5">
                 <Label htmlFor={`${titleId}-tees`}>Tees</Label>
-                <Select
-                  value={tee.id}
-                  onValueChange={(next) => handicap.choose(key, next)}
-                >
+                <Select value={tee.id} onValueChange={(next) => handicap.choose(key, next)}>
                   <SelectTrigger id={`${titleId}-tees`}>
                     <SelectValue />
                   </SelectTrigger>
@@ -162,11 +149,7 @@ export default function HandicapCard({
                 </Button>
               )}
               {tee && tees.length > 1 && (
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => handicap.removeTee(key, tee.id)}
-                >
+                <Button size="sm" variant="ghost" onClick={() => handicap.removeTee(key, tee.id)}>
                   <Trash2 aria-hidden />
                   <span className="sr-only">
                     Remove {tee.name}, {tee.holes} holes
@@ -205,18 +188,17 @@ export default function HandicapCard({
 
           {tees.length === 0 && !adding && (
             <p className="rounded-lg border border-dashed border-border p-4 text-center text-sm text-muted-foreground">
-              Add the tees you play at {course.name} — par, course rating and
-              slope, off the card. Nobody publishes them, so they can't be
-              looked up. Add the nine as its own set if you play one; a card
-              rates it in its own right.
+              Add the tees you play at {course.name} — par, course rating and slope, off the card.
+              Nobody publishes them, so they can't be looked up. Add the nine as its own set if you
+              play one; a card rates it in its own right.
             </p>
           )}
 
           {tee && faults.length > 0 && !editing && (
             <p className="rounded-lg border border-dashed border-poor p-4 text-center text-sm text-muted-foreground">
-              The numbers saved against the {tee.name} tees can't have come off
-              one card — a course rating sits within a few strokes of par, and
-              this one doesn't. Edit them and check against the card.
+              The numbers saved against the {tee.name} tees can't have come off one card — a course
+              rating sits within a few strokes of par, and this one doesn't. Edit them and check
+              against the card.
             </p>
           )}
 
@@ -229,17 +211,12 @@ export default function HandicapCard({
           {tee && strokes !== null && (
             <>
               <p className="pretty text-sm">
-                Off {formatHandicap(handicap.index ?? 0)} from the {tee.name}{" "}
-                tees you get{" "}
+                Off {formatHandicap(handicap.index ?? 0)} from the {tee.name} tees you get{" "}
                 <span className="tabular font-semibold text-accent">
                   {formatHandicap(strokes, 0)}
                 </span>{" "}
-                {Math.abs(strokes) === 1 ? "shot" : "shots"} over {tee.holes}{" "}
-                holes, so playing to your handicap is{" "}
-                <span className="tabular font-semibold">
-                  {tee.par + strokes}
-                </span>
-                .
+                {Math.abs(strokes) === 1 ? "shot" : "shots"} over {tee.holes} holes, so playing to
+                your handicap is <span className="tabular font-semibold">{tee.par + strokes}</span>.
               </p>
 
               <ScoreBand rows={band} />
@@ -247,11 +224,10 @@ export default function HandicapCard({
               <Working tee={tee} index={handicap.index ?? 0} />
 
               <p className="pretty text-xs text-muted-foreground">
-                Scores here are gross, before the net double bogey cap a real
-                card applies, and the Playing Conditions Calculation is taken as
-                nought — it's worked out from the day's scores afterwards, and a
-                rough day is exactly when it moves. What a round would do to your
-                index needs your last twenty, which this doesn't have.
+                Scores here are gross, before the net double bogey cap a real card applies, and the
+                Playing Conditions Calculation is taken as nought — it's worked out from the day's
+                scores afterwards, and a rough day is exactly when it moves. What a round would do
+                to your index needs your last twenty, which this doesn't have.
               </p>
             </>
           )}
