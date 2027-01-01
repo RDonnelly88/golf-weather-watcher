@@ -80,7 +80,7 @@ export default function FactorDial({
         </span>
       </span>
       <span className="mt-2 max-w-full text-[0.8125rem] leading-tight font-semibold md:text-base">
-        {NAMES[factor.key]}
+        {SHORT_NAMES[factor.key]}
       </span>
       <span className="tabular mt-0.5 max-w-full text-xs leading-tight text-balance text-muted-foreground md:text-sm">
         {briefly(factor, conditions)}
@@ -90,7 +90,7 @@ export default function FactorDial({
 }
 
 /** Five across a phone, so the long one's shortened. */
-const NAMES = {
+export const SHORT_NAMES = {
   rain: "Rain",
   temperature: "Temp",
   wind: "Wind",

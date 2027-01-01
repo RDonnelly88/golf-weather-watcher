@@ -14,17 +14,15 @@ test.describe("the round", () => {
     await expect(page.getByRole("heading", { name: /^0 out of 100 at St Andrews/ })).toBeAttached();
   });
 
-  test("opens an hour of the round, and shuts it again", async ({ page }) => {
+  test("has the first hour open, and then whichever's pressed", async ({ page }) => {
     await serveWeather(page);
     await page.goto("/");
+    await expect(page.getByRole("heading", { name: /^13:00, / })).toBeVisible();
 
-    const hour = page.getByRole("button", { name: /^14:00 Partly cloudy/ });
-    await hour.click();
+    await page.getByRole("button", { name: /^14:00 Partly cloudy/ }).click();
     await expect(page.getByRole("heading", { name: "14:00, partly cloudy" })).toBeVisible();
     await expect(page.getByText("Feels like", { exact: true })).toBeVisible();
-
-    await hour.click();
-    await expect(page.getByRole("heading", { name: "14:00, partly cloudy" })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: /^13:00, / })).toHaveCount(0);
   });
 
   test("shows what a factor was scored against", async ({ page }) => {
@@ -71,6 +69,18 @@ test.describe("the round", () => {
 
   test.describe("with things moving", () => {
     test.use({ contextOptions: { reducedMotion: "no-preference" } });
+
+    test("says what each hour's like as it gets to it", async ({ page }) => {
+      await serveWeather(page);
+      await page.goto("/");
+
+      for (const hour of ["13:00", "14:00"]) {
+        await expect(page.getByRole("heading", { name: new RegExp(`^${hour}, `) })).toBeVisible();
+        await expect(
+          page.getByRole("button", { pressed: true, name: new RegExp(`^${hour} `) }),
+        ).toBeVisible();
+      }
+    });
 
     test("plays through by itself, and stops when it's told to", async ({ page }) => {
       await serveWeather(page);

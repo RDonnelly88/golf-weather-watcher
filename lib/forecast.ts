@@ -199,6 +199,21 @@ export function summariseRound(
 }
 
 /**
+ * One hour of the round, as the conditions for the scorer.
+ *
+ * It's a whole round of that hour over and over, in that hour's light. Rain's scored on what falls altogether, so an
+ * hour of it on its own would come out better than the round it's spoiling.
+ */
+export function summariseHour(
+  forecast: Omit<RoundForecast, "source" | "zone">,
+  request: Pick<RoundRequest, "startHour">,
+  at: number,
+): RoundConditions {
+  const hours = forecast.hours.flatMap(() => forecast.hours.at(at) ?? []);
+  return summariseRound({ ...forecast, hours }, { startHour: request.startHour + at, length: 1 });
+}
+
+/**
  * When the round ends, and whether that is still the same day.
  *
  * A tee time of 22:00 and a four-hour round finishes at 02:00 — worth saying

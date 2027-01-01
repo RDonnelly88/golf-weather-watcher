@@ -17,17 +17,18 @@ import type { useFavouriteCourses } from "@/hooks/useFavouriteCourses";
 import { useLapse } from "@/hooks/useLapse";
 import type { RoundSettings } from "@/hooks/useRoundSettings";
 import { useSoundChoice } from "@/hooks/useSounds";
-import { finishTime, type RoundForecast } from "@/lib/forecast";
+import { finishTime, summariseHour, type RoundForecast } from "@/lib/forecast";
 import { EASE, SPRUNG } from "@/lib/motion";
 import type { betterTime } from "@/lib/outlook";
+import { startHourOf } from "@/lib/round";
 import { MIST, glassOn, lookOf } from "@/lib/scene";
-import type { RoundScore } from "@/lib/scoring";
+import { scoreRound, type RoundScore } from "@/lib/scoring";
 
 /**
  * The top of the page: the round, its score, and the hole it's played on.
  *
  * The score's the number in the sky, and where the golfer's ball ends up is the same number again. The picture goes
- * through the round an hour at a time.
+ * through the round an hour at a time, and the card underneath goes with it.
  */
 export default function RoundHero({
   settings,
@@ -50,7 +51,6 @@ export default function RoundHero({
   const panelId = useId();
   /** Goes up each time they're asked to hit it again. */
   const [goes, setGoes] = useState(0);
-  const [open, setOpen] = useState<number | null>(null);
   const sound = useSoundChoice();
 
   const { course, date, teeTime, length } = settings;
@@ -61,7 +61,6 @@ export default function RoundHero({
 
   const hour = hours.at(lapse.at);
   const look = forecast && hour ? lookOf(hour, forecast) : MIST;
-  const opened = open === null ? undefined : hours.at(open);
   const finish = finishTime(teeTime, length);
 
   return (
@@ -165,15 +164,10 @@ export default function RoundHero({
             <HourChips
               hours={hours}
               at={lapse.at}
-              open={open}
               panelId={panelId}
               playing={lapse.playing}
-              onChoose={(chosen) => {
-                lapse.show(chosen);
-                setOpen(open === chosen ? null : chosen);
-              }}
+              onChoose={lapse.show}
               onPlay={() => {
-                setOpen(null);
                 setGoes(goes + 1);
                 lapse.play();
               }}
@@ -183,7 +177,7 @@ export default function RoundHero({
         )}
       </section>
 
-      {opened && (
+      {forecast && hour && (
         <motion.div
           key={panelId}
           initial={still ? false : { opacity: 0, height: 0 }}
@@ -193,8 +187,12 @@ export default function RoundHero({
         >
           <div className="mx-auto max-w-3xl">
             <HourPanel
-              hour={opened}
-              dark={forecast !== undefined && lookOf(opened, forecast).night > 0.5}
+              hour={hour}
+              score={scoreRound(
+                summariseHour(forecast, { startHour: startHourOf(settings) }, lapse.at),
+              )}
+              // For all of it if it's for any of it, so that nothing underneath moves as the hours go by
+              dark={hours.some((each) => lookOf(each, forecast).night > 0.5)}
               id={panelId}
             />
           </div>

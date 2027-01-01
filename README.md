@@ -31,8 +31,8 @@ weather you'd get: the sun as low as it'll be, as much cloud as there'll be, and
 the flag flying the way the wind's going. A wee golfer, dressed for it, hits one
 shot, and **how close it finishes to the flag is the score**. From 75 it's on the
 green. Under 50 it's in the bunker, and under 25 it's in the burn. Then the
-picture goes through the round an hour at a time, and pressing an hour shows
-everything known about it. The collie goes after the ball.
+picture goes through the round an hour at a time, with a card underneath that says
+what each hour would score and everything known about it. Press an hour to stay on it. The collie goes after the ball.
 
 When it's freezing the ground goes white and the burn ices over. The scarf comes out
 by what it feels like in the wind, and so does the collie's coat.
