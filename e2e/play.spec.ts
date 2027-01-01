@@ -54,7 +54,7 @@ test("can be played without a mouse", async ({ page }) => {
   await page.goto("/");
 
   await page.getByRole("button", { name: "Hit one yourself" }).press("Enter");
-  await expect(page.getByText(/from the flag|Lost it|In the hole/)).toBeAttached();
+  await expect(page.getByRole("status")).toHaveText(/from the flag|Lost it|In the hole/);
 });
 
 test("keeps quiet until it's asked not to, and remembers", async ({ page }) => {
