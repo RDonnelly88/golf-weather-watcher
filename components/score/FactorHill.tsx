@@ -2,6 +2,7 @@
 
 import {
   Cloud,
+  CloudFog,
   CloudRain,
   Flame,
   Leaf,
@@ -24,7 +25,7 @@ import Collie from "@/components/scene/Collie";
 import { useSize } from "@/hooks/useSize";
 import { SPRUNG, SWEEP } from "@/lib/motion";
 import { kitFor, MIST } from "@/lib/scene";
-import { WEIGHTS, along, type FactorKey, type FactorScore } from "@/lib/scoring";
+import { WEIGHTS, along, type RoundScore, type Slope } from "@/lib/scoring";
 
 /** In pixels: where a hundred is, where nought is, and the bottom of the turf under it. */
 const TOP = 96;
@@ -40,12 +41,17 @@ const WALKING = 12;
 const COMES_ON = 450;
 
 /** What's at either end, and what the sky's like there. */
-const ENDS: Record<FactorKey, { sky: [string, string]; low: LucideIcon; high: LucideIcon }> = {
+const ENDS: Record<
+  Exclude<Slope["key"], "thunder">,
+  { sky: [string, string]; low: LucideIcon; high: LucideIcon }
+> = {
   rain: { sky: ["--sky-day-2", "--sky-grey-1"], low: Sun, high: CloudRain },
   temperature: { sky: ["--sky-grey-2", "--sky-gold-2"], low: Snowflake, high: Flame },
   wind: { sky: ["--sky-day-2", "--sky-grey-2"], low: Leaf, high: Tornado },
   cloud: { sky: ["--sky-day-2", "--sky-grey-2"], low: Sun, high: Cloud },
   daylight: { sky: ["--sky-night-2", "--sky-day-2"], low: Moon, high: Sun },
+  fog: { sky: ["--sky-grey-2", "--sky-day-2"], low: CloudFog, high: Sun },
+  frost: { sky: ["--sky-grey-2", "--sky-day-2"], low: Snowflake, high: Leaf },
 };
 
 /** A tenth's as fine as any of it's forecast. */
@@ -56,7 +62,16 @@ const plain = (value: number) => String(Number(value.toFixed(1)));
  *
  * Run a finger along it and the dog goes too, which is how you find out what you're hoping for.
  */
-export default function FactorHill({ factor, id }: { factor: FactorScore; id: string }) {
+export default function FactorHill({
+  factor,
+  drag,
+  id,
+}: {
+  factor: Slope<keyof typeof ENDS>;
+  /** What it takes off the rest, when that's what's being shown rather than what it scored. */
+  drag?: NonNullable<RoundScore["drag"]>;
+  id: string;
+}) {
   const still = useReducedMotion();
   const paint = useId();
   const { ref, size } = useSize<HTMLDivElement>();
@@ -64,7 +79,7 @@ export default function FactorHill({ factor, id }: { factor: FactorScore; id: st
   const [tried, setTried] = useState<number | null>(null);
 
   const { curve, unit, key } = factor;
-  const share = key === "daylight" ? null : Math.round(WEIGHTS[key] * 100);
+  const share = key in WEIGHTS ? Math.round(WEIGHTS[key as keyof typeof WEIGHTS] * 100) : null;
   const low = curve.at(0)?.[0] ?? 0;
   const high = curve.at(-1)?.[0] ?? 1;
 
@@ -128,10 +143,15 @@ export default function FactorHill({ factor, id }: { factor: FactorScore; id: st
     <div id={id} className="overflow-hidden rounded-2xl bg-surface">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 p-4 md:px-5">
         <h3 className="section-title">
-          {factor.label} <span className="tabular font-normal">{factor.reading}</span>
+          {factor.label}
+          {drag && " penalty"} <span className="tabular font-normal">{factor.reading}</span>
         </h3>
         <p className="text-sm text-muted-foreground">
-          {share === null ? "Multiplies the rest" : `${share}% of the score`}
+          {drag
+            ? "Comes off the total"
+            : share === null
+              ? "Multiplies the rest"
+              : `${share}% of the score`}
         </p>
       </div>
 
@@ -201,6 +221,27 @@ export default function FactorHill({ factor, id }: { factor: FactorScore; id: st
               ))}
             </motion.g>
 
+            {drag && (
+              <g>
+                <path
+                  d={`M0 ${heightOf(drag.under)} H${width}`}
+                  stroke="var(--chalk)"
+                  strokeWidth="2"
+                  strokeDasharray="2 7"
+                  strokeLinecap="round"
+                />
+                <text
+                  x={width - 12}
+                  y={heightOf(drag.under) - 8}
+                  textAnchor="end"
+                  fill="var(--chalk)"
+                  className="tabular text-xs font-semibold"
+                >
+                  {drag.under}
+                </text>
+              </g>
+            )}
+
             <motion.g style={{ x, y }}>
               <motion.g style={{ rotate: tilt, transformBox: "view-box", originX: 0, originY: 0 }}>
                 <g transform={`scale(${going.facing} 1)`}>
@@ -255,7 +296,14 @@ export default function FactorHill({ factor, id }: { factor: FactorScore; id: st
       </div>
 
       <p className="p-4 text-sm text-muted-foreground md:px-5">
-        {factor.note && <span className="block">{factor.note}</span>}
+        {drag ? (
+          <span className="tabular block">
+            Anything that scores under {drag.under} spoils the rest of the round as well, so what
+            it's short by comes off again: {drag.under} − {factor.score} = {drag.points}
+          </span>
+        ) : (
+          factor.note && <span className="block">{factor.note}</span>
+        )}
         Take the dog along the hill to try the rest
       </p>
 

@@ -51,11 +51,16 @@ export default function FactorDial({
               <circle r="40" />
             </clipPath>
           </defs>
-          <circle r="40" className={open ? "fill-surface-2" : "fill-surface"} />
+          <circle r="40" className="fill-surface" />
           <g clipPath={`url(#${id})`}>
             <FactorPicture factor={factor.key} conditions={conditions} />
           </g>
-          <circle r={RADIUS} fill="none" strokeWidth="6" className="stroke-surface-2" />
+          <circle
+            r={RADIUS}
+            fill="none"
+            strokeWidth="6"
+            className={open ? "stroke-border-strong" : "stroke-surface-2"}
+          />
           <motion.circle
             r={RADIUS}
             fill="none"

@@ -64,8 +64,8 @@ export default function FactorPicture({
     return (
       <g>
         <rect x="-7" y="-28" width="14" height="44" rx="7" fill="hsl(var(--muted))" />
-        <circle cy="19" r="11" fill="var(--flag)" />
         <path d="M0 16 V-21" stroke="hsl(var(--muted))" strokeWidth="6" strokeLinecap="round" />
+        <circle cy="19" r="11" fill="var(--flag)" />
         <motion.path
           d="M0 16 V-21"
           stroke="var(--flag)"

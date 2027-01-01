@@ -1,7 +1,7 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-import { FOUL, freezeClock, saveHandicap, serveWeather } from "./fixtures";
+import { FOUL, FREEZING, freezeClock, saveHandicap, serveWeather } from "./fixtures";
 
 /** Every page, light and dark, against the accessibility rules a machine can check. */
 const PAGES = ["/", "/round?course=Carnoustie&lat=56.5&lon=-2.7&date=2026-10-02&tee=08:00&hours=3"];
@@ -34,6 +34,14 @@ for (const colorScheme of ["light", "dark"] as const) {
       await page.getByRole("button", { name: /out of 100 for Wind/ }).click();
       await page.getByRole("button", { name: /14:00 on Tuesday 29 September/ }).click();
       await expect(page.getByRole("heading", { name: /^Wind 23/ })).toBeVisible();
+      expect(await problems(page)).toEqual([]);
+    });
+
+    test("nor does a freezing one with the workings of its frost open", async ({ page }) => {
+      await serveWeather(page, FREEZING);
+      await page.goto("/");
+      await page.getByRole("button", { name: /^Frost/ }).click();
+      await expect(page.getByRole("heading", { name: "Frost -2.0°C" })).toBeVisible();
       expect(await problems(page)).toEqual([]);
     });
 
