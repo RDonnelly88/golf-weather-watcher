@@ -18,9 +18,9 @@ function card(holes: Holes) {
     id: z.string().min(1),
     name: z.string().min(1),
     holes: z.literal(holes),
-    par: z.number().finite(),
-    courseRating: z.number().finite(),
-    slopeRating: z.number().finite().positive(),
+    par: z.number(),
+    courseRating: z.number(),
+    slopeRating: z.number().positive(),
   });
 }
 
@@ -36,14 +36,14 @@ const TeeSchema = z.discriminatedUnion("holes", [card(18), card(9)]);
 const PairedTeeSchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
-  par: z.number().finite(),
-  courseRating: z.number().finite(),
-  slopeRating: z.number().finite().positive(),
+  par: z.number(),
+  courseRating: z.number(),
+  slopeRating: z.number().positive(),
   nine: z
     .object({
-      par: z.number().finite(),
-      courseRating: z.number().finite(),
-      slopeRating: z.number().finite().positive(),
+      par: z.number(),
+      courseRating: z.number(),
+      slopeRating: z.number().positive(),
     })
     .optional(),
 });

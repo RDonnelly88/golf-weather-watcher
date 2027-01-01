@@ -8,7 +8,7 @@ import { DEFAULT_COURSE, ROUND, type Course } from "@/lib/config";
 
 const STORAGE_KEY = "golf-weather-watcher-settings";
 
-export interface RoundSettings {
+export type RoundSettings = {
   course: Course;
   /** yyyy-MM-dd. Empty until the browser has told us what day it is. */
   date: string;
@@ -16,7 +16,7 @@ export interface RoundSettings {
   teeTime: string;
   /** Whole hours. */
   length: number;
-}
+};
 
 /**
  * What came out of localStorage is checked rather than trusted. An earlier

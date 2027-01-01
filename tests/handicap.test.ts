@@ -9,7 +9,6 @@ import {
   scoreDifferential,
   differentialParts,
   parseHandicap,
-  scoreFor,
   teeFaults,
   type TeeSet,
 } from "@/lib/handicap";
@@ -172,22 +171,6 @@ describe("the two halves of a nine-hole differential", () => {
   });
 });
 
-describe("the score a differential needs", () => {
-  it("inverts the differential", () => {
-    const score = scoreFor(11.2, WHITES, 12);
-    expect(scoreDifferential(score, WHITES, 12)).toBeCloseTo(11.2, 1);
-  });
-
-  it("inverts it over nine as well, expected differential and all", () => {
-    const score = scoreFor(13.8, WHITES_NINE, 12);
-    expect(scoreDifferential(score, WHITES_NINE, 12)).toBeCloseTo(13.8, 1);
-  });
-
-  it("asks for fewer shots for a better differential", () => {
-    expect(scoreFor(8, WHITES, 12)).toBeLessThan(scoreFor(14, WHITES, 12));
-  });
-});
-
 describe("the band", () => {
   const band = scoreBand(12, WHITES, 4);
 
@@ -219,7 +202,7 @@ describe("the band", () => {
 
   it("improves down the band", () => {
     const differentials = band.map((row) => row.differential);
-    expect([...differentials].sort((a, b) => a - b)).toEqual(differentials);
+    expect([...differentials].toSorted((a, b) => a - b)).toEqual(differentials);
   });
 
   it("runs around the nine's own par over nine holes", () => {

@@ -5,7 +5,6 @@
  * free-text query and <datalist> can neither be styled nor read from. The
  * pattern below is the one the ARIA practices guide describes.
  */
-/* eslint-disable jsx-a11y/prefer-tag-over-role */
 
 import { ChevronsUpDown, Flag, LoaderCircle, MapPin, Search, Star } from "lucide-react";
 import { useId, useMemo, useRef, useState } from "react";
@@ -18,18 +17,18 @@ import { POPULAR_COURSES, SEARCH, courseKey, type Course } from "@/lib/config";
 import type { Place } from "@/lib/places";
 import { cn } from "@/lib/utils";
 
-interface Option {
+type Option = {
   key: string;
   course: Course;
   detail: string;
   golf: boolean;
   saved: boolean;
-}
+};
 
-interface Group {
+type Group = {
   label: string;
   options: Option[];
-}
+};
 
 function toOption(place: Place, saved: Set<string>): Option {
   const course = {

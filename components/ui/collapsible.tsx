@@ -16,7 +16,7 @@ const CollapsibleTrigger = CollapsiblePrimitive.Trigger;
  * once it has arrived.
  */
 const CollapsibleContent = React.forwardRef<
-  React.ElementRef<typeof CollapsiblePrimitive.Content>,
+  React.ComponentRef<typeof CollapsiblePrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof CollapsiblePrimitive.Content>
 >(({ className, ...props }, ref) => (
   <CollapsiblePrimitive.Content

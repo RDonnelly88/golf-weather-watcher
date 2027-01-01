@@ -11,7 +11,7 @@ import { SEARCH } from "@/lib/config";
  * asks it to — so this runs on the server behind `/api/places`.
  */
 
-export interface Place {
+export type Place = {
   id: string;
   /** What to call it: "Carnoustie Golf Links". */
   name: string;
@@ -20,7 +20,7 @@ export interface Place {
   latitude: number;
   longitude: number;
   kind: "golf" | "town" | "place";
-}
+};
 
 const NOMINATIM_URL = "https://nominatim.openstreetmap.org/search";
 

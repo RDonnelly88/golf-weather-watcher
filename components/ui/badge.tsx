@@ -25,8 +25,7 @@ const badgeVariants = cva(
   },
 );
 
-interface BadgeProps
-  extends React.HTMLAttributes<HTMLSpanElement>, VariantProps<typeof badgeVariants> {}
+type BadgeProps = {} & React.HTMLAttributes<HTMLSpanElement> & VariantProps<typeof badgeVariants>;
 
 // A span, not a div: badges sit inside running text — CardDescription renders a
 // <p>, and a <div> in there is invalid HTML that the browser silently reparents,

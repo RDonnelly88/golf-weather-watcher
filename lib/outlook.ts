@@ -14,7 +14,7 @@ import { describeSky, type Sky } from "@/lib/weather-codes";
  * nobody is told.
  */
 
-export interface HourCell {
+export type HourCell = {
   /** Local at the course: "2026-09-26T15:00". */
   time: string;
   hour: number;
@@ -26,12 +26,12 @@ export interface HourCell {
   dark: boolean;
   /** Begun or over, by the clock at the course, so no longer a tee time. */
   past: boolean;
-}
+};
 
-export interface OutlookDay {
+export type OutlookDay = {
   date: string;
   cells: HourCell[];
-}
+};
 
 /**
  * The time it is at the course, as a local timestamp.
@@ -113,11 +113,11 @@ export function bestHour(days: OutlookDay[]): HourCell | null {
 }
 
 /** The round the form is set to, so the grid can show where it falls. */
-export interface ChosenRound {
+export type ChosenRound = {
   date: string;
   startHour: number;
   length: number;
-}
+};
 
 /**
  * The hours of a day the chosen round covers, clipped to the hours drawn.

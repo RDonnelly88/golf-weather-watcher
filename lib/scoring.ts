@@ -16,13 +16,13 @@ export type Tone = "good" | "fair" | "poor";
 
 export type FactorKey = "temperature" | "wind" | "rain" | "cloud" | "daylight";
 
-interface Band {
+type Band = {
   label: string;
   score: number;
   active: boolean;
-}
+};
 
-export interface FactorScore {
+export type FactorScore = {
   key: FactorKey;
   label: string;
   score: number;
@@ -31,29 +31,29 @@ export interface FactorScore {
   bands: Band[];
   /** An adjustment applied on top of the band, when there was one. */
   note?: string;
-}
+};
 
-export interface RoundScore {
+export type RoundScore = {
   /** The weather score before daylight is applied. */
   base: number;
   overall: number;
   factors: FactorScore[];
   verdict: string;
-}
+};
 
 /**
  * Minutes from midnight, because the sun sets at 19:52 rather than in the
  * seven o'clock hour, and a round ending at 19:30 is either inside the light
  * or not. `end` may exceed a day's worth when a round runs past midnight.
  */
-export interface DaylightWindow {
+export type DaylightWindow = {
   start: number;
   end: number;
   sunrise: number;
   sunset: number;
-}
+};
 
-export interface RoundConditions {
+export type RoundConditions = {
   /** Mean over the round, °C. */
   temperature: number;
   /** Mean over the round, mph. */
@@ -68,7 +68,7 @@ export interface RoundConditions {
   rainChance: number;
   /** Absent when the forecast carried no sunrise and sunset. */
   daylight?: DaylightWindow;
-}
+};
 
 /**
  * What each factor is worth.
@@ -121,11 +121,11 @@ export function heatBand(score: number): HeatBand {
  * wins, so the boundaries can't overlap or leave a gap the way a list of
  * min/max pairs can.
  */
-interface BandRow {
+type BandRow = {
   upTo: number;
   score: number;
   label: string;
-}
+};
 
 const TEMPERATURE_BANDS: BandRow[] = [
   { upTo: 5, score: 20, label: "Under 5°C" },

@@ -24,7 +24,7 @@ type SingleProps = Extract<RootProps, { type: "single" }>;
  * would otherwise hand back an empty string.
  */
 const SegmentedControl = React.forwardRef<
-  React.ElementRef<typeof ToggleGroupPrimitive.Root>,
+  React.ComponentRef<typeof ToggleGroupPrimitive.Root>,
   Omit<SingleProps, "type" | "value" | "onValueChange"> & {
     value: string;
     onValueChange: (value: string) => void;
@@ -48,7 +48,7 @@ const SegmentedControl = React.forwardRef<
 SegmentedControl.displayName = "SegmentedControl";
 
 const SegmentedControlItem = React.forwardRef<
-  React.ElementRef<typeof ToggleGroupPrimitive.Item>,
+  React.ComponentRef<typeof ToggleGroupPrimitive.Item>,
   React.ComponentPropsWithoutRef<typeof ToggleGroupPrimitive.Item>
 >(({ className, ...props }, ref) => (
   <ToggleGroupPrimitive.Item

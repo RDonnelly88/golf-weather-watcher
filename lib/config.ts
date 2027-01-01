@@ -6,11 +6,11 @@
  * setting, and they live in `lib/scoring.ts` with the maths that reads them.
  */
 
-export interface Course {
+export type Course = {
   name: string;
   latitude: number;
   longitude: number;
-}
+};
 
 /** Where the app opens if nothing has been chosen before. */
 export const DEFAULT_COURSE: Course = {

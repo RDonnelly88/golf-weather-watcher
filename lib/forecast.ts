@@ -14,7 +14,7 @@ import type { RoundConditions } from "@/lib/scoring";
  * what the weather did, not what was thought likely at the time, and it has no
  * UV index or visibility.
  */
-export interface HourlyReading {
+export type HourlyReading = {
   time: string;
   /** °C */
   temperature: number;
@@ -43,9 +43,9 @@ export interface HourlyReading {
   visibility: number | null;
   /** WMO code — see lib/weather-codes.ts */
   code: number;
-}
+};
 
-export interface RoundForecast {
+export type RoundForecast = {
   hours: HourlyReading[];
   /** Local time at the course, or null when the day carried none. */
   sunrise: string | null;
@@ -56,14 +56,14 @@ export interface RoundForecast {
    * are different claims.
    */
   source: "forecast" | "archive";
-}
+};
 
 /** One day of the week ahead, and when the sun is up on it. */
-interface DayLight {
+type DayLight = {
   date: string;
   sunrise: string | null;
   sunset: string | null;
-}
+};
 
 /**
  * Several days of weather in one answer.
@@ -72,7 +72,7 @@ interface DayLight {
  * question of twenty-one windows across seven days, and twenty-one calls for
  * one location's week is a lot of asking for data that arrives together.
  */
-export interface OutlookForecast {
+export type OutlookForecast = {
   days: DayLight[];
   hours: HourlyReading[];
   /**
@@ -82,10 +82,10 @@ export interface OutlookForecast {
    * evening in Fife.
    */
   utcOffsetSeconds: number;
-}
+};
 
 /** What was asked for: a date, a tee time and a length. */
-export interface RoundRequest {
+export type RoundRequest = {
   latitude: number;
   longitude: number;
   /** yyyy-MM-dd, the calendar date at the course. */
@@ -94,7 +94,7 @@ export interface RoundRequest {
   startHour: number;
   /** Whole hours. */
   length: number;
-}
+};
 
 /**
  * The local timestamp of an hour counted from a date's midnight.

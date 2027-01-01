@@ -66,7 +66,7 @@ export default defineConfig({
   ],
 
   webServer: {
-    command: `next dev --port ${PORT}`,
+    command: process.env.E2E_BUILT ? `next start --port ${PORT}` : `next dev --port ${PORT}`,
     url: BASE_URL,
     reuseExistingServer: false,
     timeout: 120_000,

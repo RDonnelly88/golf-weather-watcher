@@ -1,7 +1,7 @@
 "use client";
 
 import { Pencil, Plus, Trash2 } from "lucide-react";
-import { useId, useMemo, useState } from "react";
+import { useId, useState } from "react";
 
 import ScoreBand from "@/components/handicap/ScoreBand";
 import TeeSetForm from "@/components/handicap/TeeSetForm";
@@ -73,13 +73,10 @@ export default function HandicapCard({
 
   const strokes = handicap.index === null || !usable ? null : courseHandicap(handicap.index, tee);
 
-  const band = useMemo(
-    () =>
-      handicap.index === null || tee === null || teeFaults(tee).length > 0
-        ? []
-        : scoreBand(handicap.index, tee, HANDICAP.bandSpread),
-    [handicap.index, tee],
-  );
+  const band =
+    handicap.index === null || tee === null || teeFaults(tee).length > 0
+      ? []
+      : scoreBand(handicap.index, tee, HANDICAP.bandSpread);
 
   return (
     <section aria-labelledby={titleId}>

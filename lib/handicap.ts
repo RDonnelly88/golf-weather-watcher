@@ -25,7 +25,7 @@ export type Holes = 9 | 18;
  * described at all, and it makes playing nine instead of eighteen a matter of
  * picking the other card rather than a switch that some tees can't honour.
  */
-export interface TeeSet {
+export type TeeSet = {
   id: string;
   /** What the card calls them: "White", "Yellow", "Championship". */
   name: string;
@@ -33,7 +33,7 @@ export interface TeeSet {
   par: number;
   courseRating: number;
   slopeRating: number;
-}
+};
 
 /**
  * How many strokes this course gives you.
@@ -97,14 +97,14 @@ export function scoreDifferential(grossScore: number, tee: TeeSet, index: number
 }
 
 /** A differential and the two halves it was made of. */
-export interface DifferentialParts {
+export type DifferentialParts = {
   /** The holes actually walked, with the course taken out of them. */
   played: number;
   /** The nine that wasn't, expected from the index alone. Nought over eighteen. */
   expected: number;
   /** The differential itself, carried to one decimal place. */
   total: number;
-}
+};
 
 /**
  * The same arithmetic as above, kept apart.
@@ -127,18 +127,6 @@ export function differentialParts(
   const expected = tee.holes === 9 ? expectedNineDifferential(index) : 0;
 
   return { played, expected, total: toTenth(played + expected) };
-}
-
-/**
- * The score that would return a given differential.
- *
- * The inverse of the above, and the question actually being asked: not "what
- * is this round worth" but "what do I have to go round in".
- */
-export function scoreFor(differential: number, tee: TeeSet, index: number): number {
-  const played = tee.holes === 9 ? differential - expectedNineDifferential(index) : differential;
-
-  return Math.round(tee.courseRating + (played * tee.slopeRating) / NEUTRAL_SLOPE);
 }
 
 /**
@@ -191,7 +179,7 @@ export function parRange(holes: Holes): [number, number] {
   return PAR[holes];
 }
 
-export interface BandRow {
+export type BandRow = {
   /** Gross score, before the net double bogey cap that a real card would apply. */
   score: number;
   /** Strokes against par, for the row's label: −1, level, +4. */
@@ -201,7 +189,7 @@ export interface BandRow {
   against: number;
   /** Level with the course handicap: the round you are expected to play. */
   expected: boolean;
-}
+};
 
 /**
  * A run of scores either side of playing to your handicap.
