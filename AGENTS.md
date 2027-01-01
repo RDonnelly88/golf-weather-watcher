@@ -147,6 +147,9 @@ into what's drawn, and a score into where the ball finishes, and it has the
 tests. Anything on the hole that looks like weather has to come from the
 forecast. Until there is one, the picture's mist and the golfer waits.
 
+**Only the white ball's the score.** The yellow one's whoever's playing, and
+where it goes never touches a number on the page.
+
 **The golfer's the one with the opinion.** Don't put a sentence about the round
 beside its score.
 
@@ -179,6 +182,9 @@ exit.
 | `lib/outlook.ts`       | The fortnight cut into hours and scored, pure and tested                     |
 | `lib/certainty.ts`     | How far apart the forecasts are, in points, pure and tested                  |
 | `lib/share.ts`         | A round as a link, and which picture goes with it                            |
+| `lib/calendar.ts`      | A round as an event, for Google's calendar and for everybody else's          |
+| `lib/moon.ts`          | How full the moon is, pure and tested                                        |
+| `lib/sounds.ts`        | Every noise, made rather than recorded. Nothing plays until it's asked for   |
 | `lib/open-meteo.ts`    | The weather, from whichever of the two models holds the day                  |
 | `lib/places.ts`        | Course search                                                                |
 | `lib/comfort.ts`       | The readings that don't score but change what you pack                       |

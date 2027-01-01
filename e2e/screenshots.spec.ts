@@ -305,11 +305,18 @@ test.describe("behind a shared round", () => {
 
       await page.addStyleTag({
         content: `section[aria-label="Your round"] { height: 630px }
-          section[aria-label="Your round"] > :not([aria-hidden]) { visibility: hidden }`,
+          section[aria-label="Your round"] > * { visibility: hidden }
+          section[aria-label="Your round"] > :first-child > svg { visibility: visible }`,
       });
       // The weather's still coming in
       await page.waitForTimeout(1500);
-      await page.screenshot({ path: `assets/share/${name}.jpg`, type: "jpeg", quality: 80 });
+      const picture = await page.screenshot({
+        path: `assets/share/${name}.jpg`,
+        type: "jpeg",
+        quality: 80,
+      });
+      // A blank one comes out smaller than this
+      expect(picture.byteLength).toBeGreaterThan(20_000);
     });
   }
 });

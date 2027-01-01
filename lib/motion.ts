@@ -17,3 +17,5 @@ export const SPRUNG = { type: "spring", stiffness: 260, damping: 16 } satisfies 
 export const WHACK = {
   ease: ["easeOut", "linear", "easeIn", "easeOut"],
 } satisfies Transition;
+/** The same from the top, when it's been pulled back already. */
+export const LET_GO = { ease: ["easeIn", "easeOut"] } satisfies Transition;

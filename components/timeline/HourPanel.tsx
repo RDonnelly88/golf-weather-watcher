@@ -8,6 +8,7 @@ import {
   uvBand,
 } from "@/lib/comfort";
 import type { HourlyReading } from "@/lib/forecast";
+import { moonAt, moonName } from "@/lib/moon";
 import { describeSky } from "@/lib/weather-codes";
 import { compassPoint } from "@/lib/wind";
 
@@ -31,7 +32,16 @@ function Fact({
 }
 
 /** Everything known about one hour of the round. */
-export default function HourPanel({ hour, id }: { hour: HourlyReading; id: string }) {
+export default function HourPanel({
+  hour,
+  dark,
+  id,
+}: {
+  hour: HourlyReading;
+  /** The sun's down, so it's the moon that matters. */
+  dark: boolean;
+  id: string;
+}) {
   const uv = hour.uvIndex === null ? null : uvBand(hour.uvIndex);
 
   return (
@@ -79,6 +89,7 @@ export default function HourPanel({ hour, id }: { hour: HourlyReading; id: strin
         <Fact term="Pressure" aside={pressureNote(hour.pressure)}>
           {Math.round(hour.pressure)} hPa
         </Fact>
+        {dark && <Fact term="Moon">{moonName(moonAt(hour.time))}</Fact>}
       </dl>
     </div>
   );

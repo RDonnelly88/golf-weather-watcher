@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { HourlyReading } from "@/lib/forecast";
-import { ballAt, flagDroop, kitFor, lookOf, shotFor } from "@/lib/scene";
+import { ballAt, flagDroop, kitFor, lookOf, ownShot, resultOf, shotFor } from "@/lib/scene";
 import { toneFor } from "@/lib/scoring";
 
 const SUN = { sunrise: "2026-09-26T07:00", sunset: "2026-09-26T19:00" };
@@ -125,5 +125,36 @@ describe("the shot", () => {
   it("doesn't bounce out of water or sand", () => {
     expect(ballAt(0.8, "burn")).toEqual({ along: 1, up: 0 });
     expect(ballAt(0.8, "green").up).toBeGreaterThan(0);
+  });
+});
+
+describe("a shot somebody's hit themselves", () => {
+  const calm = { wind: 0, blowing: 1 } as const;
+
+  it("goes further the further it's pulled back, and can go too far", () => {
+    const lies = [0.13, 0.3, 0.45, 0.6, 0.72, 0.9].map((pull) => ownShot(pull, calm).lie);
+    expect(lies).toEqual(["burn", "bunker", "fairway", "green", "hole", "lost"]);
+  });
+
+  it("is helped on by the wind and held up by it", () => {
+    const along = (blowing: 1 | -1) => ownShot(0.6, { wind: 20, blowing }).along;
+    expect(along(1)).toBeGreaterThan(ownShot(0.6, calm).along);
+    expect(along(-1)).toBeLessThan(ownShot(0.6, calm).along);
+  });
+
+  it("can still be holed in a gale, either way", () => {
+    for (const blowing of [1, -1] as const) {
+      const pulls = Array.from({ length: 101 }, (_, i) => i / 100);
+      const lies = pulls.map((pull) => ownShot(pull, { wind: 35, blowing }).lie);
+      expect(lies).toContain("hole");
+    }
+  });
+
+  it("says how near it got", () => {
+    expect(resultOf({ lie: "green", along: 0.9 }).full).toBe(
+      "On the green, 17 yards from the flag",
+    );
+    expect(resultOf({ lie: "burn", along: 0.2 }).full).toBe("In the burn, 136 yards from the flag");
+    expect(resultOf({ lie: "hole", along: 1 }).full).toBe("In the hole");
   });
 });

@@ -1,4 +1,4 @@
-import { HAZARDS, type Lie } from "@/lib/scene";
+import { HAZARDS } from "@/lib/scene";
 
 /**
  * The drawing's own measurements.
@@ -25,7 +25,7 @@ export function across({ ball, pin }: World, along: number): number {
   return ball + (pin - ball) * along;
 }
 
-export function hazard(world: World, lie: Exclude<Lie, "hole">) {
+export function hazard(world: World, lie: keyof typeof HAZARDS) {
   const from = across(world, HAZARDS[lie].from);
   const to = across(world, HAZARDS[lie].to);
   return { from, to, middle: (from + to) / 2, width: to - from };

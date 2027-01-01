@@ -53,7 +53,9 @@ export default function ShareButton({ settings }: { settings: RoundSettings }) {
           <Icon className="size-3.5" aria-hidden />
         </motion.span>
       </AnimatePresence>
-      <span aria-live="polite">{copied ? "Copied" : "Share"}</span>
+      <span aria-live="polite" className={copied ? undefined : "max-sm:sr-only"}>
+        {copied ? "Copied" : "Share"}
+      </span>
     </button>
   );
 }

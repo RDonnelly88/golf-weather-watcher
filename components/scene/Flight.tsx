@@ -2,8 +2,8 @@ import { motion, useReducedMotion, useTransform, type MotionValue } from "motion
 
 import { GROUND, across, type World } from "@/components/scene/world";
 import type { Phase } from "@/hooks/useShot";
-import { EASE } from "@/lib/motion";
-import { ballAt, type Lie } from "@/lib/scene";
+import { EASE, SPRUNG } from "@/lib/motion";
+import { ballAt, resultOf, type Lie, type Shot } from "@/lib/scene";
 
 /** The air the ball needs above it, so it never leaves the picture. */
 const HEADROOM = 24;
@@ -21,7 +21,7 @@ const BITS = [
 const PAPER = ["var(--flag)", "var(--sun)", "var(--chalk)", "var(--sky-day-3)"];
 
 function Landing({ lie, x }: { lie: Lie; x: number }) {
-  if (lie === "fairway" || lie === "green") return null;
+  if (lie === "fairway" || lie === "green" || lie === "lost") return null;
   const party = lie === "hole";
   const size = party ? 2 : 1;
 
@@ -64,12 +64,15 @@ export default function Flight({
   shot,
   world,
   top,
+  own = false,
 }: {
   flight: MotionValue<number>;
   phase: Phase;
-  shot: { lie: Lie; along: number };
+  shot: Shot;
   world: World;
   top: number;
+  /** Somebody hit this one themselves, so it isn't the score and says how near it got instead. */
+  own?: boolean;
 }) {
   const still = useReducedMotion();
   const from = world.ball;
@@ -106,12 +109,29 @@ export default function Flight({
           cx={x}
           cy={y}
           r="3.6"
-          fill="var(--chalk)"
+          fill={own ? "var(--sun)" : "var(--chalk)"}
           stroke="var(--shade)"
           strokeWidth="0.8"
         />
       )}
       {phase === "stand" && !still && <Landing lie={shot.lie} x={from + reach} />}
+      {phase === "stand" && own && (
+        <motion.text
+          x={Math.min(from + reach, world.width - 34)}
+          y={GROUND + 26}
+          textAnchor="middle"
+          className="text-[13px] font-extrabold"
+          fill="var(--sun)"
+          stroke="var(--ink)"
+          strokeWidth="3"
+          paintOrder="stroke"
+          initial={{ opacity: 0, y: -8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={SPRUNG}
+        >
+          {resultOf(shot).short}
+        </motion.text>
+      )}
     </g>
   );
 }

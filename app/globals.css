@@ -516,6 +516,20 @@ html[data-theme="dark"] {
     transform: scale(1.1);
   }
 }
+/* A gull, and the two of them holding something up */
+@keyframes scene-flap {
+  to {
+    transform: scaleY(-0.7);
+  }
+}
+@keyframes scene-hover {
+  from {
+    transform: translateY(-3px) rotate(-1deg);
+  }
+  to {
+    transform: translateY(3px) rotate(1deg);
+  }
+}
 @keyframes scene-shake {
   from {
     transform: rotate(-5deg);
@@ -601,6 +615,16 @@ html[data-theme="dark"] {
   transform-box: fill-box;
   transform-origin: center bottom;
   animation: scene-shake 0.16s ease-in-out infinite alternate;
+}
+@utility scene-flap {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: scene-flap 0.28s ease-in-out infinite alternate;
+}
+@utility scene-hover {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: scene-hover 1.4s ease-in-out infinite alternate;
 }
 @utility scene-tumble {
   transform-box: fill-box;

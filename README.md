@@ -34,9 +34,18 @@ green. Under 50 it's in the bunker, and under 25 it's in the burn. Then the
 picture goes through the round an hour at a time, and pressing an hour shows
 everything known about it. The collie goes after the ball.
 
+You can have a go yourself. **Pull the golfer back** and let go, and the further
+you pull the further it goes, with the wind in the picture helping or holding it
+up. Yours is the yellow ball. The white one's still the score. Getting one in the
+hole goes down well, and so does a score of 97 or more, which does it for you.
+
+Everything makes a noise if you turn the sound on, which is off until you do. The
+moon's the one that'll be up that night.
+
 If another tee time near yours would score a good bit better, there's a button
 for it. **Share** sends a link that opens the same round, with its score and the
-golfer as the picture.
+golfer as the picture. The wee calendar puts the round in yours, with that link in
+it, so it always opens the latest forecast.
 
 It works anywhere in the world, forwards to the end of the forecast and back to 1940. Under the picture are the five things the score's made of and the sum they
 go into. Pressing one shows what it scores at every reading, as a hill with a

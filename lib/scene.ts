@@ -1,5 +1,6 @@
 import { minutesOfDay, type HourlyReading } from "@/lib/forecast";
-import { heatBand, type HeatBand } from "@/lib/scoring";
+import { moonAt } from "@/lib/moon";
+import { heatBand, type HeatBand, type Tone } from "@/lib/scoring";
 import { describeSky } from "@/lib/weather-codes";
 
 /**
@@ -51,6 +52,8 @@ export type Look = {
   night: number;
   /** One as the sun touches the horizon, and nought well clear of it. */
   golden: number;
+  /** How far through its month the moon is. */
+  moon: number;
 };
 
 const clamp = (value: number, low = 0, high = 1) => Math.min(high, Math.max(low, value));
@@ -69,6 +72,7 @@ export const MIST: Look = {
   sun: null,
   night: 0,
   golden: 0,
+  moon: 0,
 };
 
 function light(hour: HourlyReading, sunrise: string | null, sunset: string | null) {
@@ -113,6 +117,7 @@ export function lookOf(
     // Reported as where it comes from, so a westerly blows to the right
     blowing: Math.sin((hour.windDirection * Math.PI) / 180) > 0 ? -1 : 1,
     temperature: hour.temperature,
+    moon: moonAt(hour.time),
     ...light(hour, sunrise, sunset),
   };
 }
@@ -146,9 +151,13 @@ export function kitFor(look: Look): Kit {
   };
 }
 
-export type Lie = "burn" | "bunker" | "fairway" | "green" | "hole";
+/** `lost` is over the back and away. No score gets you there, only your own hands. */
+export type Lie = "burn" | "bunker" | "fairway" | "green" | "hole" | "lost";
 
-const LIES: Record<HeatBand, Exclude<Lie, "hole">> = {
+/** Where a ball finishes. `along` is the share of the way from the tee to the flag, and can be past it. */
+export type Shot = { lie: Lie; along: number };
+
+const LIES: Record<HeatBand, keyof typeof HAZARDS> = {
   1: "burn",
   2: "bunker",
   3: "fairway",
@@ -181,13 +190,69 @@ const SCORES = {
  * The better the score the nearer the flag, always: a higher score never finishes further away. The parts of the hole
  * change where the score's colour does, so the ball's never in a bunker under a green number.
  */
-export function shotFor(score: number): { lie: Lie; along: number } {
+export function shotFor(score: number): Shot {
   if (score >= HOLED) return { lie: "hole", along: 1 };
   const lie = LIES[heatBand(score)];
   const [low, high] = SCORES[lie];
   const { from, to } = HAZARDS[lie];
   return { lie, along: from + ((to - from) * (score - low)) / (high - low) };
 }
+
+const OWN = {
+  /** As far back as the club goes, in still air, as a share of the way to the flag. */
+  full: 1.4,
+  /** What each mph behind it or against it does to that. */
+  wind: 0.008,
+  shortest: 0.04,
+  /** Either side of the flag that drops. */
+  cup: 0.03,
+  /** Past this it's through the back. */
+  lost: 1.13,
+} as const;
+
+/**
+ * Where a shot finishes when somebody's hit it themselves.
+ *
+ * `pull` is how far back they took it, from nought to one. The wind in the picture helps it along or holds it up, so the
+ * same swing isn't the same shot an hour later.
+ */
+export function ownShot(pull: number, { wind, blowing }: Pick<Look, "wind" | "blowing">): Shot {
+  const carry = clamp(pull) * OWN.full * (1 + wind * blowing * OWN.wind);
+  const along = Math.max(OWN.shortest, carry);
+  if (Math.abs(along - 1) <= OWN.cup) return { lie: "hole", along: 1 };
+  if (along >= OWN.lost) return { lie: "lost", along };
+
+  const inside = (lie: "burn" | "bunker") => along >= HAZARDS[lie].from && along <= HAZARDS[lie].to;
+  if (inside("burn")) return { lie: "burn", along };
+  if (inside("bunker")) return { lie: "bunker", along };
+  return { lie: along >= HAZARDS.green.from ? "green" : "fairway", along };
+}
+
+/** A hundred and seventy yards, over water. */
+const YARDS = 170;
+
+/** How near the flag it finished, and what to say about it. */
+export function resultOf({ lie, along }: Shot): { short: string; full: string } {
+  if (lie === "hole") return { short: "It's in!", full: "In the hole" };
+  if (lie === "lost") return { short: "Lost it", full: "Lost it, over the back" };
+  // Anything that isn't in the hole's at least a yard from it
+  const yards = Math.max(1, Math.round(Math.abs(1 - along) * YARDS));
+  const away = `${yards} ${yards === 1 ? "yard" : "yards"}`;
+  return {
+    short: away,
+    full: `${lie === "green" || lie === "fairway" ? "On" : "In"} the ${lie}, ${away} from the flag`,
+  };
+}
+
+/** How anybody'd feel about it. */
+export const FEELINGS: Record<Lie, Tone> = {
+  burn: "poor",
+  bunker: "poor",
+  fairway: "fair",
+  green: "good",
+  hole: "good",
+  lost: "poor",
+};
 
 /** How much of the trip is in the air. The rest is bounce and roll. */
 const CARRY = 0.9;
