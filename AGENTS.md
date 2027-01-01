@@ -179,6 +179,7 @@ exit.
 | `lib/scoring.ts`       | The scoring model, pure and tested                                           |
 | `lib/forecast.ts`      | The shape of a round and of an outlook, and the pure work of summarising one |
 | `lib/scene.ts`         | What the weather and the score do to the picture, pure and tested            |
+| `lib/signs.ts`         | The picture that stands for a round: its sky, or what's spoiling it          |
 | `lib/outlook.ts`       | The fortnight cut into hours and scored, pure and tested                     |
 | `lib/certainty.ts`     | How far apart the forecasts are, in points, pure and tested                  |
 | `lib/share.ts`         | A round as a link, and which picture goes with it                            |

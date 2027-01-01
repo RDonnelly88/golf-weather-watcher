@@ -6,14 +6,18 @@ import {
   CloudRain,
   CloudSnow,
   CloudSun,
+  Flame,
+  Snowflake,
   Sun,
+  Sunset,
+  Wind,
   type LucideIcon,
 } from "lucide-react";
 
 import { cn } from "@/lib/cn";
-import type { SkyKind } from "@/lib/weather-codes";
+import type { Sign } from "@/lib/signs";
 
-const ICONS: Record<SkyKind, LucideIcon> = {
+const ICONS: Record<Sign["kind"], LucideIcon> = {
   clear: Sun,
   "partly-cloudy": CloudSun,
   cloudy: Cloud,
@@ -22,14 +26,18 @@ const ICONS: Record<SkyKind, LucideIcon> = {
   rain: CloudRain,
   snow: CloudSnow,
   thunderstorm: CloudLightning,
+  cold: Snowflake,
+  hot: Flame,
+  windy: Wind,
+  dusk: Sunset,
 };
 
 /**
- * A sky, drawn. Sun is the only one tinted — everything else is weather, and
+ * A sky, or whatever's wrong with a round, drawn. Sun is the only one tinted — everything else is weather, and
  * colouring drizzle differently from rain says more than the difference is
  * worth.
  */
-export function SkyIcon({ kind, className }: { kind: SkyKind; className?: string }) {
+export function SkyIcon({ kind, className }: { kind: Sign["kind"]; className?: string }) {
   const Icon = ICONS[kind];
   return (
     <Icon
