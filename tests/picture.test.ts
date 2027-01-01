@@ -43,7 +43,7 @@ describe("the picture that goes with a shared round", () => {
     expect(answer.headers.get("content-type")).toBe("image/png");
     // The drawing's only done as it's read, so that's when it goes wrong
     const bytes = new Uint8Array(await answer.arrayBuffer());
-    expect([...bytes.slice(1, 4)].map((byte) => String.fromCodePoint(byte)).join("")).toBe("PNG");
+    expect(new TextDecoder().decode(bytes.slice(1, 4))).toBe("PNG");
   });
 
   it("is the usual one without any weather", async () => {
