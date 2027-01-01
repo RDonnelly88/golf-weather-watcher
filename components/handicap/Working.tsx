@@ -4,6 +4,7 @@ import { ChevronDown } from "lucide-react";
 import { useState } from "react";
 
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { cn } from "@/lib/cn";
 import {
   EXPECTED_NINE,
   NEUTRAL_SLOPE,
@@ -12,7 +13,6 @@ import {
   formatHandicap,
   type TeeSet,
 } from "@/lib/handicap";
-import { cn } from "@/lib/utils";
 
 /** A line of arithmetic, with the sum it comes to set apart from it. */
 function Line({ children, value }: { children: React.ReactNode; value: string }) {

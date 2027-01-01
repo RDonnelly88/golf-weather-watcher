@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
  * The last resort, for a render that threw. Everything expected — a date out
  * of range, a service that didn't answer — is reported in place on the page.
  */
-export default function Error({ reset }: { error: Error; reset: () => void }) {
+export default function Error({ retry }: { error: Error; retry: () => void }) {
   return (
     <main className="page-container">
       <div className="mx-auto flex max-w-md flex-col items-center gap-4 py-16 text-center">
@@ -18,7 +18,7 @@ export default function Error({ reset }: { error: Error; reset: () => void }) {
           Something broke on the way to the first tee. Try again, and if it keeps happening the
           weather service is probably having a day of it.
         </p>
-        <Button onClick={reset}>Try again</Button>
+        <Button onClick={retry}>Try again</Button>
       </div>
     </main>
   );

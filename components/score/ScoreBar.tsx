@@ -1,6 +1,6 @@
 import { TONE } from "@/components/score/tone";
+import { cn } from "@/lib/cn";
 import { toneFor } from "@/lib/scoring";
-import { cn } from "@/lib/utils";
 
 /**
  * A score out of a hundred, as a length.

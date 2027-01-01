@@ -5,7 +5,7 @@ import * as React from "react";
 import { DayPicker, type ChevronProps } from "react-day-picker";
 
 import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/cn";
 
 type CalendarProps = React.ComponentProps<typeof DayPicker>;
 

@@ -1,15 +1,19 @@
-# Normalise to LF in the repository, so a checkout on Windows and a build on
-# Linux CI agree and nobody sees every file as modified after a clone.
+# The same line endings everywhere, whatever a checkout was made on
 * text=auto eol=lf
 
-# Binary: never touch these.
 *.png binary
 *.jpg binary
 *.jpeg binary
+*.gif binary
 *.webp binary
+*.avif binary
 *.ico binary
+*.mp3 binary
+*.xz binary
+*.gz binary
+*.ttf binary
 *.woff binary
 *.woff2 binary
 
-# Generated — collapse in diffs and don't count toward language stats.
+# Generated, so folded away in diffs
 package-lock.json linguist-generated=true -diff

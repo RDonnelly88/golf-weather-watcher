@@ -3,6 +3,8 @@
 import { animate, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 
+import { EASE } from "@/lib/motion";
+
 /**
  * A number that arrives rather than appears.
  *
@@ -35,7 +37,7 @@ export default function Counter({
 
     const controls = animate(at.current, value, {
       duration,
-      ease: [0.22, 1, 0.36, 1],
+      ease: EASE,
       onUpdate: (next) => {
         at.current = next;
         setShown(next);

@@ -8,8 +8,9 @@ import Counter from "@/components/Counter";
 import { TONE } from "@/components/score/tone";
 import { Card, CardContent } from "@/components/ui/card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { cn } from "@/lib/cn";
+import { SWEEP } from "@/lib/motion";
 import { WEIGHTS, toneFor, type FactorScore, type RoundScore } from "@/lib/scoring";
-import { cn } from "@/lib/utils";
 
 /** The ring is drawn on a 200-square, so the path around it is 2πr of 90. */
 const RADIUS = 90;
@@ -61,7 +62,7 @@ export default function OverallScore({ round }: { round: RoundScore }) {
               strokeDasharray={CIRCUMFERENCE}
               initial={still ? false : { strokeDashoffset: CIRCUMFERENCE }}
               animate={{ strokeDashoffset: CIRCUMFERENCE * (1 - round.overall / 100) }}
-              transition={{ type: "spring", stiffness: 60, damping: 18 }}
+              transition={SWEEP}
               className={tone.stroke}
             />
           </svg>

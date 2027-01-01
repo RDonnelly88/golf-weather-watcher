@@ -15,8 +15,8 @@ import { ScoreBar } from "@/components/score/ScoreBar";
 import { TONE } from "@/components/score/tone";
 import { Card, CardContent } from "@/components/ui/card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { cn } from "@/lib/cn";
 import { WEIGHTS, toneFor, type FactorKey, type FactorScore } from "@/lib/scoring";
-import { cn } from "@/lib/utils";
 
 const ICONS: Record<FactorKey, LucideIcon> = {
   rain: CloudRain,

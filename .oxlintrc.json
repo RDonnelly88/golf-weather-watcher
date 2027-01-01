@@ -26,6 +26,17 @@
     "eslint/no-lonely-if": "error",
     "eslint/no-param-reassign": "error",
     "eslint/no-redeclare": "error",
+    "eslint/no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          {
+            "name": "framer-motion",
+            "message": "Motion is motion/react."
+          }
+        ]
+      }
+    ],
     "eslint/no-shadow": "off",
     "eslint/no-unmodified-loop-condition": "off",
     "eslint/no-useless-computed-key": "error",
@@ -150,6 +161,18 @@
     "unicorn/throw-new-error": "error"
   },
   "overrides": [
+    {
+      "files": ["components/**", "hooks/**"],
+      "rules": {
+        "eslint/no-restricted-globals": [
+          "error",
+          {
+            "name": "fetch",
+            "message": "Ask through React Query, with a function from lib."
+          }
+        ]
+      }
+    },
     {
       "files": ["next.config.mjs"],
       "rules": {

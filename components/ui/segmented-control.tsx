@@ -3,7 +3,7 @@
 import * as ToggleGroupPrimitive from "@radix-ui/react-toggle-group";
 import * as React from "react";
 
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/cn";
 
 // The root's props are a union of the single- and multiple-select shapes;
 // narrowing before omitting keeps `defaultValue` a string rather than

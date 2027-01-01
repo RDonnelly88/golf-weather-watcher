@@ -12,10 +12,10 @@ import { useId, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { usePlaceSearch } from "@/hooks/usePlaceSearch";
+import { cn } from "@/lib/cn";
 import { POPULAR_COURSES, SEARCH, courseKey, type Course } from "@/lib/config";
 import type { Place } from "@/lib/places";
-import { cn } from "@/lib/utils";
+import { usePlaceSearch } from "@/lib/queries";
 
 type Option = {
   key: string;

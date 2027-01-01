@@ -1,7 +1,7 @@
 "use client";
 
+import { cn } from "@/lib/cn";
 import { formatToPar, type BandRow } from "@/lib/handicap";
-import { cn } from "@/lib/utils";
 
 /**
  * What each score round here would be worth.

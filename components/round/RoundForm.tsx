@@ -10,7 +10,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import type { useFavouriteCourses } from "@/hooks/useFavouriteCourses";
 import type { RoundSettings } from "@/hooks/useRoundSettings";
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/cn";
 
 /**
  * The round being asked about.

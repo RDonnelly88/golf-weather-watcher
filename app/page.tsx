@@ -14,11 +14,11 @@ import ThemeToggle from "@/components/ThemeToggle";
 import RoundTimeline from "@/components/timeline/RoundTimeline";
 import { Card, CardContent } from "@/components/ui/card";
 import { useFavouriteCourses } from "@/hooks/useFavouriteCourses";
-import { startHourOf, useForecast } from "@/hooks/useForecast";
 import { useHandicap } from "@/hooks/useHandicap";
-import { useOutlook } from "@/hooks/useOutlook";
 import { useRoundSettings } from "@/hooks/useRoundSettings";
 import { summariseRound } from "@/lib/forecast";
+import { EASE } from "@/lib/motion";
+import { startHourOf, useForecast, useOutlook } from "@/lib/queries";
 import { scoreRound } from "@/lib/scoring";
 
 /**
@@ -48,7 +48,7 @@ const CARD = {
   shown: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.35, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] },
+    transition: { duration: 0.35, ease: EASE },
   },
 };
 
