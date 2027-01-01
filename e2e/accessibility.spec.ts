@@ -1,10 +1,10 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
-import { FOUL, freezeClock, serveWeather } from "./fixtures";
+import { FOUL, freezeClock, saveHandicap, serveWeather } from "./fixtures";
 
 /** Every page, light and dark, against the accessibility rules a machine can check. */
-const PAGES = ["/"];
+const PAGES = ["/", "/round?course=Carnoustie&lat=56.5&lon=-2.7&date=2026-10-02&tee=08:00&hours=3"];
 
 async function problems(page: Page) {
   const { violations } = await new AxeBuilder({ page })
@@ -34,6 +34,21 @@ for (const colorScheme of ["light", "dark"] as const) {
       await page.getByRole("button", { name: /out of 100 for Wind/ }).click();
       await page.getByRole("button", { name: /14:00 on Tuesday 29 September/ }).click();
       await expect(page.getByRole("heading", { name: /^Wind 23/ })).toBeVisible();
+      expect(await problems(page)).toEqual([]);
+    });
+
+    test("nor does the course picker, or the scores to shoot", async ({ page }) => {
+      await serveWeather(page);
+      await saveHandicap(page);
+      await page.goto("/");
+      await expect(page.getByRole("slider", { name: "Score to try" })).toBeAttached();
+      expect(await problems(page)).toEqual([]);
+
+      await page.getByLabel(/^Course,/).click();
+      // They fade in one after another, and half faded in is hard for anybody to read
+      const last = page.getByRole("option").last();
+      await expect(last).toContainText("out of 100");
+      await expect(last).toHaveCSS("opacity", "1");
       expect(await problems(page)).toEqual([]);
     });
   });

@@ -111,6 +111,14 @@ export default function Working({ tee, index }: { tee: TeeSet; index: number }) 
           )}
 
           {!nine && <Line value={parts.total.toFixed(1)}>carried to one decimal place</Line>}
+
+          <Heading>What it leaves out</Heading>
+          <p className="pretty text-xs text-muted-foreground">
+            Scores are gross, before the net double bogey cap a real card applies. The Playing
+            Conditions Calculation is taken as nought, because it's worked out from the day's scores
+            afterwards, and a wild day is exactly when it moves. What a round would do to your index
+            needs your last twenty.
+          </p>
         </div>
       </CollapsibleContent>
     </Collapsible>

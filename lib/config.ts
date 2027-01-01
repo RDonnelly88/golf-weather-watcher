@@ -103,7 +103,7 @@ export const OUTLOOK_HOURS: number[] = Array.from(
  */
 export const HANDICAP = {
   /** Scores shown either side of playing to your course handicap. */
-  bandSpread: 5,
+  bandSpread: 6,
 } as const;
 
 export const SEARCH = {

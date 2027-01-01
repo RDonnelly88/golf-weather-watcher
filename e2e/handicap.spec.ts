@@ -25,11 +25,28 @@ test.describe("what you'd need to shoot", () => {
     // 12.4 × (132 / 113) + (72.6 − 72) = 15.08, so fifteen shots off par 72.
     const card = page.getByRole("region", { name: "What you'd need to shoot" });
     await expect(card).toContainText("you get 15 shots over 18 holes");
-    await expect(card.getByRole("row", { name: /playing to your handicap/ })).toContainText("87");
+    await expect(card.getByRole("row", { name: /playing to your handicap/i })).toContainText("87");
 
     await page.reload();
     await expect(page.getByLabel("Handicap index")).toHaveValue("12.4");
     await expect(card).toContainText("you get 15 shots over 18 holes");
+  });
+
+  test("says what any other score would be worth", async ({ page }) => {
+    await freezeClock(page);
+    await serveWeather(page);
+    await saveHandicap(page);
+    await page.goto("/");
+
+    const score = page.getByRole("slider", { name: "Score to try" });
+    await expect(score).toHaveAttribute("aria-valuetext", "87. Playing to your handicap");
+    await score.press("ArrowLeft");
+    await score.press("ArrowLeft");
+    // (85 − 72.6) × 113 ÷ 132 = 10.6
+    await expect(score).toHaveAttribute(
+      "aria-valuetext",
+      "85. Counts as 10.6, 1.8 better than your 12.4",
+    );
   });
 
   test("answers for nine holes when the nine is the card you pick", async ({ page }) => {
@@ -46,7 +63,7 @@ test.describe("what you'd need to shoot", () => {
 
     // 6.2 × (129 / 113) + (36.2 − 36) = 7.28, so seven shots off par 36.
     await expect(card).toContainText("you get 7 shots over 9 holes");
-    await expect(card.getByRole("row", { name: /playing to your handicap/ })).toContainText("43");
+    await expect(card.getByRole("row", { name: /playing to your handicap/i })).toContainText("43");
   });
 
   test("takes a course that is nine holes and nothing else", async ({ page }) => {
@@ -68,7 +85,7 @@ test.describe("what you'd need to shoot", () => {
     // ratings were asked for, because the course doesn't have any.
     const card = page.getByRole("region", { name: "What you'd need to shoot" });
     await expect(card).toContainText("you get 6 shots over 9 holes");
-    await expect(card.getByRole("row", { name: /playing to your handicap/ })).toContainText("40");
+    await expect(card.getByRole("row", { name: /playing to your handicap/i })).toContainText("40");
   });
 
   test("lets an index be typed a character at a time", async ({ page }) => {
