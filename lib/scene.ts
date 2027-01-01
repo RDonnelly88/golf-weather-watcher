@@ -1,6 +1,7 @@
 import { minutesOfDay, type HourlyReading } from "@/lib/forecast";
 import { moonAt } from "@/lib/moon";
 import { heatBand, type HeatBand, type Tone } from "@/lib/scoring";
+import { sunOverhead } from "@/lib/sun";
 import { describeSky } from "@/lib/weather-codes";
 
 /**
@@ -59,6 +60,8 @@ export type Look = {
   frost: number;
   /** How far across the sky the sun is, nought at sunrise and one at sunset. Null once it's set. */
   sun: number | null;
+  /** How far north it's overhead that day, in degrees, which is what makes it high or low. */
+  overhead: number;
   /** Nought in daylight and one in the dark. */
   night: number;
   /** One as the sun touches the horizon, and nought well clear of it. */
@@ -83,6 +86,7 @@ export const MIST: Look = {
   feelsLike: 14,
   frost: 0,
   sun: null,
+  overhead: 0,
   night: 0,
   golden: 0,
   moon: 0,
@@ -93,9 +97,11 @@ function light(hour: HourlyReading, sunrise: string | null, sunset: string | nul
   if (!sunrise || !sunset) return { sun: 0.5, night: 0, golden: 0 };
 
   const up = minutesOfDay(sunrise);
-  const down = minutesOfDay(sunset);
+  // Far enough north, the sun goes down after midnight, and its time's a small number on the next day's clock
+  const down = minutesOfDay(sunset) + (sunset.slice(11) < sunrise.slice(11) ? 1440 : 0);
   // The middle of the hour stands for the whole of it
-  const now = minutesOfDay(hour.time) + 30;
+  const clock = minutesOfDay(hour.time) + 30;
+  const now = clock + 1440 <= down ? clock + 1440 : clock;
   const outside = Math.max(up - now, now - down);
   const fromEdge = Math.min(Math.abs(now - up), Math.abs(now - down));
 
@@ -133,6 +139,7 @@ export function lookOf(
     feelsLike: hour.feelsLike,
     frost: snow ? 1 : clamp((FROST.from - hour.temperature) / (FROST.from - FROST.full)),
     moon: moonAt(hour.time),
+    overhead: sunOverhead(hour.time),
     ...light(hour, sunrise, sunset),
   };
 }

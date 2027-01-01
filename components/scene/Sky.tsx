@@ -4,6 +4,7 @@ import { HORIZON, TALL, type World } from "@/components/scene/world";
 import { litMoon } from "@/lib/moon";
 import { CHANGE } from "@/lib/motion";
 import type { Look } from "@/lib/scene";
+import { sunHeight } from "@/lib/sun";
 
 /** Where the stars are, as shares of the width and of the sky. */
 const STARS = [
@@ -31,6 +32,9 @@ const CLOUDS = [
   { x: 0.6, y: 0.4, size: 1.15, from: 0.8 },
 ] as const;
 
+/** As high as the sun's drawn, in degrees. Any further up and it'd be behind the writing. */
+const TOP_OF_THE_SKY = 60;
+
 const MOON = 15;
 
 const CLOUD =
@@ -41,20 +45,21 @@ export default function Sky({
   look,
   world,
   top,
-  south,
+  latitude,
   id,
 }: {
   look: Look;
   world: World;
   /** The highest part of the drawing that shows, so the sun isn't off the top of a short one. */
   top: number;
-  /** Below the equator, where the moon's the other way up. */
-  south: boolean;
+  /** Which says how high the sun gets, and which way up the moon is. */
+  latitude: number;
   id: string;
 }) {
   const { width } = world;
   const room = HORIZON - top;
   const sun = look.sun ?? 0.5;
+  const height = Math.min(1, Math.max(0, sunHeight(sun, look.overhead, latitude) / TOP_OF_THE_SKY));
   const murk = look.fog ? 0.6 : Math.max(0, (look.cloud - 0.35) / 0.65);
 
   return (
@@ -104,7 +109,7 @@ export default function Sky({
         ))}
         {/* Tipped over a bit, as it usually is, and the other way round from the south */}
         <g
-          transform={`translate(${width * 0.88} ${top + room * 0.62}) scale(${south ? -1 : 1} 1) rotate(20)`}
+          transform={`translate(${width * 0.88} ${top + room * 0.62}) scale(${latitude < 0 ? -1 : 1} 1) rotate(20)`}
           fill="var(--moon)"
         >
           <circle r={MOON} opacity="0.14" />
@@ -117,7 +122,7 @@ export default function Sky({
         animate={{
           // Off to the right, where there's no writing for it to be behind
           x: width * (0.72 + 0.2 * sun),
-          y: HORIZON - 4 - Math.sin(Math.PI * sun) * room * 0.42,
+          y: HORIZON - 4 - height * room * 0.42,
           opacity: look.sun === null ? 0 : 1 - murk * 0.85,
         }}
         transition={CHANGE}

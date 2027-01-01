@@ -34,6 +34,12 @@ describe("the light", () => {
     expect(lookOf(hour(22), SUN)).toMatchObject({ sun: null, night: 1, golden: 0 });
   });
 
+  it("isn't dark yet where the sun goes down after midnight", () => {
+    const late = { sunrise: "2026-06-21T03:00", sunset: "2026-06-22T00:30" };
+    expect(lookOf(hour(22), late).night).toBe(0);
+    expect(lookOf(hour(22), late).sun).toBeCloseTo(0.91, 2);
+  });
+
   it("goes gold as the sun gets low", () => {
     expect(lookOf(hour(18), SUN).golden).toBeGreaterThan(0.5);
     expect(lookOf(hour(7), SUN).golden).toBeGreaterThan(0.5);
