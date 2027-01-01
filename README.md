@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/RDonnelly88/golf-weather-watcher/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/RDonnelly88/golf-weather-watcher/actions/workflows/ci.yml/badge.svg?branch=master" /></a>
+  <a href="https://github.com/RDonnelly88/golf-weather-watcher/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/RDonnelly88/golf-weather-watcher/actions/workflows/ci.yml/badge.svg?branch=main" /></a>
   <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-12352a?logo=nextdotjs&logoColor=white" />
   <img alt="React 19" src="https://img.shields.io/badge/React-19-12352a?logo=react&logoColor=61dafb" />
   <img alt="TypeScript 7" src="https://img.shields.io/badge/TypeScript-7-12352a?logo=typescript&logoColor=3178c6" />
