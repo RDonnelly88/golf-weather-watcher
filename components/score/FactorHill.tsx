@@ -35,6 +35,8 @@ const SIDE = 26;
 const APART = 46;
 /** Slower than this, in pixels a second, and it's standing. */
 const WALKING = 12;
+/** In ms: how long the dog gives the ground to come up before running on. */
+const COMES_ON = 450;
 
 /** What's at either end, and what the sky's like there. */
 const ENDS: Record<FactorKey, { sky: [string, string]; low: LucideIcon; high: LucideIcon }> = {
@@ -89,10 +91,11 @@ export default function FactorHill({ factor, id }: { factor: FactorScore; id: st
   // Clear of the flag, on whichever side has the room
   const beside = flag === null ? width / 2 : flag + (flag > width / 2 ? -62 : 62);
   const goal = tried === null ? beside : placeOf(tried);
+  const [on, setOn] = useState(false);
 
   const wet = key === "rain" && (tried ?? factor.at ?? 0) > 0;
 
-  const x = useSpring(goal, { stiffness: 130, damping: 21 });
+  const x = useSpring(-SIDE * 2, { stiffness: 130, damping: 21 });
   const y = useTransform(x, groundAt);
   const tilt = useTransform(x, (at) => {
     const slope = (groundAt(at + 9) - groundAt(at - 9)) / 18;
@@ -101,9 +104,13 @@ export default function FactorHill({ factor, id }: { factor: FactorScore; id: st
   const [going, setGoing] = useState({ running: false, facing: 1 });
 
   useEffect(() => {
+    const waiting = setTimeout(() => setOn(true), COMES_ON);
+    return () => clearTimeout(waiting);
+  }, []);
+  useEffect(() => {
     if (still) x.jump(goal);
-    else x.set(goal);
-  }, [goal, still, x]);
+    else if (on) x.set(goal);
+  }, [goal, on, still, x]);
   useMotionValueEvent(x, "change", () => {
     const speed = x.getVelocity();
     const running = Math.abs(speed) > WALKING && !still;
@@ -190,6 +197,14 @@ export default function FactorHill({ factor, id }: { factor: FactorScore; id: st
               ))}
             </motion.g>
 
+            <motion.g style={{ x, y }}>
+              <motion.g style={{ rotate: tilt, transformBox: "view-box", originX: 0, originY: 0 }}>
+                <g transform={`scale(${going.facing} 1)`}>
+                  <Collie running={going.running} wet={wet && !going.running} />
+                </g>
+              </motion.g>
+            </motion.g>
+
             {flag !== null && (
               <motion.g
                 initial={still ? false : { x: flag, y: -TALL }}
@@ -217,14 +232,6 @@ export default function FactorHill({ factor, id }: { factor: FactorScore; id: st
                 </text>
               </motion.g>
             )}
-
-            <motion.g style={{ x, y }}>
-              <motion.g style={{ rotate: tilt, transformBox: "view-box", originX: 0, originY: 0 }}>
-                <g transform={`scale(${going.facing} 1)`}>
-                  <Collie running={going.running} wet={wet && !going.running} />
-                </g>
-              </motion.g>
-            </motion.g>
           </svg>
         )}
 

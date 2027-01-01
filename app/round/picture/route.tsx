@@ -78,7 +78,8 @@ export async function GET(request: Request) {
           letterSpacing: "-0.035em",
         }}
       >
-        {score.overall}
+        {/* It takes a number for a list of things to draw */}
+        {String(score.overall)}
       </div>
     </div>,
     {
