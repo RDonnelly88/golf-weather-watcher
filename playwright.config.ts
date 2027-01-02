@@ -16,13 +16,15 @@ const executablePath = process.env.CHROMIUM_PATH;
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
+  workers: process.env.CI ? "100%" : undefined,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : [["list"]],
 
   use: {
     baseURL: BASE_URL,
-    trace: "retain-on-failure",
+    // Recording every test would slow them all down, so in CI it's the second go at one that failed
+    trace: process.env.CI ? "on-first-retry" : "retain-on-failure",
     screenshot: "only-on-failure",
     locale: "en-GB",
     timezoneId: "Europe/London",

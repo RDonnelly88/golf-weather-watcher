@@ -207,7 +207,7 @@ scoring model, which is the one thing in here anybody would notice being wrong.
 
 They're all kept alike, so this part's the same in each. Change it in one and change it in the rest.
 
-- **`npm run check` has to pass**: types, lint, formatting, dead code and unit tests. CI runs it, then builds the site and runs the browser tests against the build (`npm run e2e`).
+- **`npm run check` has to pass**: types, lint, formatting, dead code and unit tests. CI runs it, and on a pull request it also builds the site and runs the browser tests against the build (`npm run e2e`).
 - **Something that compiles can still be wrong.** Look at any change people can see, on a phone-sized screen and in both light and dark.
 - **Anything fetched is React Query's.** The client's made in `components/providers.tsx`. Components and hooks never call `fetch`, which the linter checks, and never keep their own loading or failed state for something they asked for.
 - **Movement is Motion's**, from `motion/react`: anything that comes, goes, slides or changes. Use the transitions in `lib/motion.ts` before writing another. CSS keeps only what never stops, and small hover and press effects.
