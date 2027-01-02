@@ -1,0 +1,54 @@
+name: Browser tests
+
+on:
+  # Not again on main, which gets what the pull request was checked with
+  pull_request:
+    paths-ignore:
+      - "**/*.md"
+      - e2e/screenshots/**
+
+# Cancel superseded runs on the same branch rather than paying for both.
+concurrency:
+  group: browser-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # The tests are shared out between this many machines
+    strategy:
+      matrix:
+        shard: [1, 2]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      # Without its system packages, as GitHub's machines have them
+      - run: npx playwright install --only-shell chromium
+
+      - name: Build
+        run: npm run build
+
+      - name: Browser tests (playwright)
+        run: npm run e2e -- --grep-invert screenshots.spec --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+        env:
+          E2E_BUILT: "1"
+
+      # What went wrong, step by step, to open with `npx playwright show-report`
+      - name: Keep the report if something failed
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report-${{ matrix.shard }}
+          path: playwright-report
+          retention-days: 7
