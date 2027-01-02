@@ -12,6 +12,7 @@ import {
   uvBand,
 } from "@/lib/comfort";
 import type { HourlyReading } from "@/lib/forecast";
+import { goingOf } from "@/lib/ground";
 import { moonAt, moonName } from "@/lib/moon";
 import { toneFor, type RoundScore } from "@/lib/scoring";
 import { describeSky } from "@/lib/weather-codes";
@@ -137,6 +138,14 @@ export default function HourPanel({
         <Fact term="Pressure" aside={pressureNote(hour.pressure)}>
           <Running value={hour.pressure} /> hPa
         </Fact>
+        {hour.ground !== null && (
+          <Fact
+            term="Underfoot"
+            aside={hour.ground >= 1 && `${Math.round(hour.ground)} mm still to drain`}
+          >
+            {goingOf(hour.ground)}
+          </Fact>
+        )}
         {dark && <Fact term="Moon">{moonName(moonAt(hour.time))}</Fact>}
       </dl>
     </div>

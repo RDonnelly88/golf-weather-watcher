@@ -42,6 +42,8 @@ export type HourlyReading = {
   uvIndex: number | null;
   /** km */
   visibility: number | null;
+  /** What the course is still holding from the rain before this hour, in mm. See lib/ground.ts. */
+  ground: number | null;
   /** WMO code — see lib/weather-codes.ts */
   code: number;
 };
@@ -185,6 +187,8 @@ export function summariseRound(
     rainfall: hours.reduce((total, hour) => total + hour.rainfall, 0),
     rainChance: mean(chances),
     sight: hours.map(sightOf),
+    // As it is on the first tee. What falls after that's the rain's to answer for
+    ground: hours.at(0)?.ground ?? null,
     thunder: hours.some((hour) => describeSky(hour.code).kind === "thunderstorm"),
     daylight:
       forecast.sunrise && forecast.sunset

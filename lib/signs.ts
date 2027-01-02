@@ -10,7 +10,7 @@ import { describeSky, type Sky, type SkyKind } from "@/lib/weather-codes";
  */
 
 /** What can spoil a round that isn't a sky. */
-export type Spoiler = "cold" | "hot" | "windy" | "dusk";
+export type Spoiler = "cold" | "hot" | "windy" | "dusk" | "soggy";
 
 export type Sign = {
   kind: SkyKind | Spoiler;
@@ -53,6 +53,8 @@ export function signOf(
         : { kind: "hot", trouble: "the heat" };
     case "frost":
       return { kind: "cold", trouble: "the frost" };
+    case "ground":
+      return { kind: "soggy", trouble: "the wet ground" };
     case "wind":
       return { kind: "windy", trouble: "the wind" };
     case "daylight":

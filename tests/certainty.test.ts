@@ -25,6 +25,7 @@ const FORECAST: OutlookForecast = {
     rainChance: 5,
     uvIndex: 3,
     visibility: 20,
+    ground: 2,
     code: 1,
   })),
 };

@@ -143,11 +143,25 @@ function Flag({ look, x }: { look: Look; x: number }) {
   );
 }
 
+/** Where water lies when there's too much of it: shares of the width, how far down, how wide, and how wet it has to be. */
+const PUDDLES = [
+  { x: 0.05, y: 313, wide: 20, from: 1 },
+  { x: 0.6, y: 311, wide: 24, from: 1 },
+  { x: 0.28, y: 276, wide: 16, from: 2 },
+  { x: 0.72, y: 326, wide: 28, from: 2 },
+  { x: 0.5, y: 290, wide: 13, from: 2 },
+] as const;
+
+/** How white the ground is before the water on it turns to ice. */
+const FROZEN = 0.6;
+
 /** The coast, the hole, and everything on it that stays where it is. */
 export default function Land({ look, world, id }: { look: Look; world: World; id: string }) {
   const { width, pin } = world;
   const burn = hazard(world, "burn");
   const bunker = hazard(world, "bunker");
+  // Smaller on a phone, where there's less between one thing and the next
+  const roomy = Math.min(1, width / 340);
   const turf = hill(width, 252, 7, 2.2, 1.9);
   /** The stripes run away to a point on the horizon, like the mower went up and back. */
   const stripes = Array.from({ length: 9 }, (_, i) => {
@@ -201,7 +215,7 @@ export default function Land({ look, world, id }: { look: Look; world: World; id
         {/* Ice, a plate at a time, and it takes a proper frost */}
         <motion.g
           initial={false}
-          animate={{ opacity: look.frost >= 0.6 ? 1 : 0 }}
+          animate={{ opacity: look.frost >= FROZEN ? 1 : 0 }}
           transition={CHANGE}
           fill="var(--ice)"
         >
@@ -220,6 +234,39 @@ export default function Land({ look, world, id }: { look: Look; world: World; id
           ))}
         </motion.g>
       </g>
+
+      {PUDDLES.map(({ wide, ...puddle }) => (
+        <motion.g
+          key={puddle.x}
+          initial={false}
+          animate={{ opacity: look.puddles >= puddle.from ? 1 : 0 }}
+          transition={CHANGE}
+        >
+          <ellipse
+            cx={puddle.x * width}
+            cy={puddle.y}
+            rx={wide * roomy}
+            ry={wide * roomy * 0.2}
+            fill="var(--burn)"
+          />
+          <motion.ellipse
+            cx={puddle.x * width}
+            cy={puddle.y}
+            rx={wide * roomy}
+            ry={wide * roomy * 0.2}
+            fill="var(--ice)"
+            initial={false}
+            animate={{ opacity: look.frost >= FROZEN ? 1 : 0 }}
+            transition={CHANGE}
+          />
+          <path
+            d={`M${puddle.x * width - wide * roomy * 0.5} ${puddle.y - 1} h${wide * roomy * 0.5}`}
+            stroke="var(--glint)"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+          />
+        </motion.g>
+      ))}
 
       <ellipse
         cx={bunker.middle}

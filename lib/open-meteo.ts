@@ -1,4 +1,4 @@
-import { addDays, differenceInCalendarDays, format, parseISO } from "date-fns";
+import { addDays, differenceInCalendarDays, format, parseISO, subDays } from "date-fns";
 import { z } from "zod";
 
 import type { Variation } from "@/lib/certainty";
@@ -11,6 +11,7 @@ import {
   type RoundRequest,
   type OutlookForecast,
 } from "@/lib/forecast";
+import { DAYS_BEFORE, groundOf } from "@/lib/ground";
 
 /**
  * Open-Meteo, which is free, needs no key and asks for no attribution beyond
@@ -43,6 +44,7 @@ const COMMON_HOURLY = [
   "cloud_cover",
   "precipitation",
   "weather_code",
+  "et0_fao_evapotranspiration",
 ];
 
 const FORECAST_ONLY_HOURLY = ["precipitation_probability", "uv_index", "visibility"];
@@ -63,6 +65,7 @@ const ResponseSchema = z.object({
     cloud_cover: numbers,
     precipitation: numbers.optional(),
     weather_code: numbers.optional(),
+    et0_fao_evapotranspiration: numbers.optional(),
     precipitation_probability: numbers.optional(),
     uv_index: numbers.optional(),
     visibility: numbers.optional(),
@@ -101,6 +104,7 @@ function reading(
   time: string,
   index: number,
   hourly: z.infer<typeof ResponseSchema>["hourly"],
+  ground: number | null,
 ): HourlyReading {
   const at = (values: (number | null)[] | undefined): number | null => values?.[index] ?? null;
 
@@ -125,8 +129,15 @@ function reading(
     rainChance: at(hourly.precipitation_probability),
     uvIndex: at(hourly.uv_index),
     visibility: visibilityMetres === null ? null : visibilityMetres / 1000,
+    ground,
     code: at(hourly.weather_code) ?? 0,
   };
+}
+
+/** As far back as the ground remembers, or as the archive does. */
+function daysBefore(date: string): string {
+  const from = format(subDays(parseISO(date), DAYS_BEFORE), "yyyy-MM-dd");
+  return from < FORECAST.archiveFrom ? FORECAST.archiveFrom : from;
 }
 
 /**
@@ -153,7 +164,8 @@ async function fetchHourly(
       ",",
     ),
     daily: "sunrise,sunset",
-    start_date: request.startDate,
+    // And the days before, for how wet it's left the place
+    start_date: daysBefore(request.startDate),
     end_date: request.endDate,
     // Local to the course, which is the only clock a tee time means anything on.
     timezone: "auto",
@@ -184,7 +196,24 @@ async function fetchHourly(
 
 /** Every hour in the response, keyed by its local timestamp. */
 function readings(hourly: Parsed["hourly"]): Map<string, HourlyReading> {
-  return new Map(hourly.time.map((time, index) => [time, reading(time, index, hourly)]));
+  const ground = groundOf(
+    hourly.time.map((_, index) => ({
+      rain: hourly.precipitation?.[index] ?? null,
+      drying: hourly.et0_fao_evapotranspiration?.[index] ?? null,
+    })),
+  );
+  return new Map(
+    hourly.time.map((time, index) => [
+      time,
+      reading(time, index, hourly, ground.at(index) ?? null),
+    ]),
+  );
+}
+
+/** When the sun's up on a day, out of however many there are in the response. */
+function sunOn(date: string, daily: Parsed["daily"]) {
+  const index = daily?.time?.indexOf(date) ?? -1;
+  return { sunrise: daily?.sunrise?.[index] ?? null, sunset: daily?.sunset?.[index] ?? null };
 }
 
 /**
@@ -224,8 +253,7 @@ export async function fetchRound(
 
   return {
     hours,
-    sunrise: data.daily?.sunrise?.[0] ?? null,
-    sunset: data.daily?.sunset?.[0] ?? null,
+    ...sunOn(request.date, data.daily),
     source,
     zone: data.timezone ?? null,
   };
@@ -255,11 +283,10 @@ export async function fetchOutlook(
     signal,
   );
 
-  const days = (data.daily?.time ?? []).slice(0, request.days).map((date, index) => ({
-    date,
-    sunrise: data.daily?.sunrise?.[index] ?? null,
-    sunset: data.daily?.sunset?.[index] ?? null,
-  }));
+  const days = (data.daily?.time ?? [])
+    .filter((date) => date >= start)
+    .slice(0, request.days)
+    .map((date) => ({ date, ...sunOn(date, data.daily) }));
 
   if (days.length === 0) {
     throw new ForecastError("No outlook is available for that course.");
@@ -267,7 +294,7 @@ export async function fetchOutlook(
 
   return {
     days,
-    hours: [...readings(data.hourly).values()],
+    hours: [...readings(data.hourly).values()].filter(({ time }) => time >= start),
     utcOffsetSeconds: data.utc_offset_seconds ?? 0,
   };
 }

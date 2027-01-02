@@ -4,6 +4,7 @@ import {
   Cloud,
   CloudFog,
   CloudRain,
+  Droplets,
   Flame,
   Leaf,
   Moon,
@@ -52,6 +53,7 @@ const ENDS: Record<
   daylight: { sky: ["--sky-night-2", "--sky-day-2"], low: Moon, high: Sun },
   fog: { sky: ["--sky-grey-2", "--sky-day-2"], low: CloudFog, high: Sun },
   frost: { sky: ["--sky-grey-2", "--sky-day-2"], low: Snowflake, high: Leaf },
+  ground: { sky: ["--sky-day-2", "--sky-grey-1"], low: Sun, high: Droplets },
 };
 
 /** A tenth's as fine as any of it's forecast. */

@@ -22,6 +22,7 @@ function hour(at: number, overrides: Partial<HourlyReading> = {}): HourlyReading
     rainChance: 5,
     uvIndex: 3,
     visibility: 20,
+    ground: 2,
     code: 1,
     ...overrides,
   };
@@ -71,6 +72,11 @@ describe("the weather", () => {
     expect(frost({ temperature: 0 })).toBeCloseTo(0.67, 2);
     expect(frost({ temperature: -3 })).toBe(1);
     expect(frost({ temperature: 1.5, code: 73 })).toBe(1);
+  });
+
+  it("leaves water lying once the ground can't take any more", () => {
+    const puddles = (ground: number | null) => lookOf(hour(12, { ground }), SUN).puddles;
+    expect([puddles(null), puddles(4), puddles(12), puddles(30)]).toEqual([0, 0, 1, 2]);
   });
 
   it("flies the flag straighter the more it blows", () => {
