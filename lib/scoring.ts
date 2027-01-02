@@ -70,7 +70,7 @@ export type DaylightWindow = {
 };
 
 export type RoundConditions = {
-  /** Mean over the round, °C. What a thermometer says, which is what freezes the ground. */
+  /** Mean over the round, °C. What a thermometer says. */
   temperature: number;
   /** Mean over the round, °C. What it's like to stand in. */
   feelsLike: number;
@@ -88,6 +88,10 @@ export type RoundConditions = {
   sight: (number | null)[];
   /** What the course is already holding at the first tee, mm. Null when it isn't known. */
   ground: number | null;
+  /** How cold the ground is in each hour, in °C. Null where nobody said. */
+  turf: (number | null)[];
+  /** Whether that's from a forecast of the ground, or the air's is standing in for it. */
+  turfGiven: boolean;
   /** Whether there's thunder in any of it. */
   thunder: boolean;
   /** Absent when the forecast carried no sunrise and sunset. */
@@ -219,7 +223,7 @@ const SIGHT: readonly Point[] = [
   [1, 1],
 ];
 
-/** And by the temperature. Frozen greens are usually shut ones. */
+/** And by how cold the ground is. Frozen greens are usually shut ones. */
 const FROST: readonly Point[] = [
   [-4, 0.4],
   [-1, 0.6],
@@ -359,9 +363,12 @@ export function scoreDaylight(window?: DaylightWindow): FactorScore {
 const outOfHundred = (curve: readonly Point[]): Point[] =>
   curve.map(([at, share]) => [at, Math.round(share * 100)]);
 
-function hazardsOf({ thunder, sight, temperature, ground }: RoundConditions): Hazard[] {
+function hazardsOf({ thunder, sight, ground, turf, turfGiven }: RoundConditions): Hazard[] {
   const seen = mean(sight.map((km) => (km === null ? 1 : along(SIGHT, km))));
   const known = sight.filter((km) => km !== null);
+  const cold = turf.filter((degrees) => degrees !== null);
+  const frozen = mean(cold.map((degrees) => along(FROST, degrees)));
+  const range = [...new Set([Math.min(...cold), Math.max(...cold)].map((at) => at.toFixed(1)))];
   const all: Hazard[] = [
     {
       key: "thunder",
@@ -387,12 +394,18 @@ function hazardsOf({ thunder, sight, temperature, ground }: RoundConditions): Ha
     {
       key: "frost",
       label: "Frost",
-      times: along(FROST, temperature),
-      reading: `${temperature.toFixed(1)}°C`,
-      at: temperature,
+      times: cold.length === 0 ? 1 : frozen,
+      reading: `${range.join(" to ")}°C ${turfGiven ? "at the ground" : "in the air"}`,
+      // It only ever goes one way, so there's one place on it that scores what the hours came to
+      at: along(
+        FROST.map(([degrees, share]) => [share, degrees]),
+        frozen,
+      ),
       curve: outOfHundred(FROST),
       unit: "°C",
-      note: "Frozen greens are usually shut. It goes by how cold it is, and not by what it feels like",
+      note: turfGiven
+        ? "Scored an hour at a time and averaged. Ground that froze overnight stays at nought until it's thawed"
+        : "Scored an hour at a time and averaged. It goes by the air, as there's no forecast of the ground",
     },
     {
       key: "ground",
@@ -406,9 +419,15 @@ function hazardsOf({ thunder, sight, temperature, ground }: RoundConditions): Ha
     },
   ];
   // To two places, which is what's shown, so that the sum on the page adds up
-  return all
+  const hazards = all
     .map((hazard) => ({ ...hazard, times: Math.round(hazard.times * 100) / 100 }))
     .filter((hazard) => hazard.times < 1);
+
+  // Water that's frozen isn't lying about, so the ground's marked down for one or the other
+  const underfoot = hazards
+    .filter(({ key }) => key === "frost" || key === "ground")
+    .toSorted((a, b) => a.times - b.times);
+  return hazards.filter((hazard) => hazard !== underfoot.at(1));
 }
 
 /** The sum itself, from the factors to the number. */

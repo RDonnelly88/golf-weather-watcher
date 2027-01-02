@@ -41,7 +41,7 @@ for (const colorScheme of ["light", "dark"] as const) {
       await serveWeather(page, FREEZING);
       await page.goto("/");
       await page.getByRole("button", { name: /^Frost/ }).click();
-      await expect(page.getByRole("heading", { name: "Frost -2.0°C" })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Frost -3.0°C at the ground" })).toBeVisible();
       expect(await problems(page)).toEqual([]);
     });
 

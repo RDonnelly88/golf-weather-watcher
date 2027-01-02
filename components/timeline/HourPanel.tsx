@@ -55,6 +55,7 @@ export default function HourPanel({
   dark: boolean;
   id: string;
 }) {
+  const frozen = hour.turf !== null && hour.turf <= 0;
   const uv = hour.uvIndex === null ? null : uvBand(hour.uvIndex);
 
   return (
@@ -138,13 +139,19 @@ export default function HourPanel({
         <Fact term="Pressure" aside={pressureNote(hour.pressure)}>
           <Running value={hour.pressure} /> hPa
         </Fact>
-        {hour.ground !== null && (
-          <Fact
-            term="Underfoot"
-            aside={hour.ground >= 1 && `${Math.round(hour.ground)} mm still to drain`}
-          >
-            {goingOf(hour.ground)}
+        {frozen ? (
+          <Fact term="Underfoot" aside={hour.temperature > 0 && "Still to thaw"}>
+            Frozen
           </Fact>
+        ) : (
+          hour.ground !== null && (
+            <Fact
+              term="Underfoot"
+              aside={hour.ground >= 1 && `${Math.round(hour.ground)} mm still to drain`}
+            >
+              {goingOf(hour.ground)}
+            </Fact>
+          )
         )}
         {dark && <Fact term="Moon">{moonName(moonAt(hour.time))}</Fact>}
       </dl>

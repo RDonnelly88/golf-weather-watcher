@@ -27,6 +27,8 @@ const hour = (at: string) => ({
   uvIndex: 3,
   visibility: 20,
   ground: 2,
+  turf: 12,
+  turfGiven: true,
   code: 1,
 });
 

@@ -47,6 +47,8 @@ function hour(at: number, overrides: Partial<HourlyReading> = {}): HourlyReading
     uvIndex: 3,
     visibility: 24,
     ground: 2,
+    turf: 12,
+    turfGiven: true,
     code: 1,
     ...overrides,
   };
@@ -136,6 +138,7 @@ export const FREEZING: RoundForecast = {
   hours: FINE.hours.map((reading) => ({
     ...reading,
     temperature: -2,
+    turf: -3,
     feelsLike: -7,
     dewPoint: -4,
     cloudCover: 5,

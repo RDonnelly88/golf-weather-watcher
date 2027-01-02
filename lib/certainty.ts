@@ -26,7 +26,10 @@ export function certaintyOf(
       // An hour this one doesn't reach is left out, so that a round it can't speak for isn't scored
       hours: forecast.hours.flatMap((hour) => {
         const changes = variation.get(hour.time);
-        return changes ? [{ ...hour, ...changes }] : [];
+        if (!changes) return [];
+        // None of them says how cold the ground is, so it's as much warmer or colder as the air is
+        const warmer = (changes.temperature ?? hour.temperature) - hour.temperature;
+        return [{ ...hour, turf: hour.turf === null ? null : hour.turf + warmer, ...changes }];
       }),
     };
     for (const cell of scoreOutlook(varied, now, length).flatMap((day) => day.cells)) {

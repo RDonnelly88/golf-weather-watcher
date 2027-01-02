@@ -21,6 +21,8 @@ function hour(at: number, overrides: Partial<HourlyReading> = {}): HourlyReading
     uvIndex: 3,
     visibility: 20,
     ground: 0,
+    turf: 12,
+    turfGiven: true,
     code: 0,
     ...overrides,
   };
@@ -41,7 +43,7 @@ describe("what's drawn on a square", () => {
   });
 
   it("is never the sun on a round that's freezing", () => {
-    const frozen = { temperature: 0, feelsLike: -4, code: 0 };
+    const frozen = { temperature: 0, turf: 0, feelsLike: -4, code: 0 };
     expect(signFor(allRound(frozen))).toEqual({ kind: "cold", trouble: "the cold" });
   });
 

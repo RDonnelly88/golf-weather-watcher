@@ -23,6 +23,8 @@ function hour(at: number, overrides: Partial<HourlyReading> = {}): HourlyReading
     uvIndex: 3,
     visibility: 20,
     ground: 2,
+    turf: 12,
+    turfGiven: true,
     code: 1,
     ...overrides,
   };
@@ -68,15 +70,20 @@ describe("the weather", () => {
 
   it("goes white when the air's freezing, whatever the wind feels like", () => {
     const frost = (overrides: Partial<HourlyReading>) => lookOf(hour(9, overrides), SUN).frost;
-    expect(frost({ temperature: 5, feelsLike: -4 })).toBe(0);
-    expect(frost({ temperature: 0 })).toBeCloseTo(0.67, 2);
-    expect(frost({ temperature: -3 })).toBe(1);
-    expect(frost({ temperature: 1.5, code: 73 })).toBe(1);
+    expect(frost({ temperature: 0, turf: 5, feelsLike: -4 })).toBe(0);
+    expect(frost({ temperature: 4, turf: 0 })).toBeCloseTo(0.67, 2);
+    expect(frost({ turf: -3 })).toBe(1);
+    expect(frost({ turf: 1.5, code: 73 })).toBe(1);
   });
 
   it("leaves water lying once the ground can't take any more", () => {
     const puddles = (ground: number | null) => lookOf(hour(12, { ground }), SUN).puddles;
     expect([puddles(null), puddles(4), puddles(12), puddles(30)]).toEqual([0, 0, 1, 2]);
+  });
+
+  it("has no puddles on ground that's frozen", () => {
+    expect(lookOf(hour(12, { ground: 30, turf: 0 }), SUN).puddles).toBe(0);
+    expect(lookOf(hour(12, { ground: 30, turf: null, temperature: -2 }), SUN).puddles).toBe(0);
   });
 
   it("flies the flag straighter the more it blows", () => {
