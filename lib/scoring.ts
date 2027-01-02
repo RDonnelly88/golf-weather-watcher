@@ -419,9 +419,15 @@ function hazardsOf({ thunder, sight, ground, turf, turfGiven }: RoundConditions)
     },
   ];
   // To two places, which is what's shown, so that the sum on the page adds up
-  return all
+  const hazards = all
     .map((hazard) => ({ ...hazard, times: Math.round(hazard.times * 100) / 100 }))
     .filter((hazard) => hazard.times < 1);
+
+  // Water that's frozen isn't lying about, so the ground's marked down for one or the other
+  const underfoot = hazards
+    .filter(({ key }) => key === "frost" || key === "ground")
+    .toSorted((a, b) => a.times - b.times);
+  return hazards.filter((hazard) => hazard !== underfoot.at(1));
 }
 
 /** The sum itself, from the factors to the number. */

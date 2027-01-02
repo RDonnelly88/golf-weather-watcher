@@ -225,9 +225,10 @@ describe("the round", () => {
   });
 
   it("carries the workings of whatever marks it down", () => {
-    const { hazards } = scoreRound(
-      conditions({ turf: [1, 1], sight: [0.5, 0.5], thunder: true, ground: 20 }),
-    );
+    const spoiled = { sight: [0.5, 0.5], thunder: true };
+    const frozen = scoreRound(conditions({ ...spoiled, turf: [1, 1] })).hazards;
+    const wet = scoreRound(conditions({ ground: 20 })).hazards;
+    const hazards = [...frozen, ...wet];
     for (const { at, curve, times } of hazards) {
       if (curve === null || at === null) continue;
       expect(Math.round(along(curve, at))).toBe(Math.round(times * 100));
@@ -264,6 +265,15 @@ describe("the round", () => {
     expect(at(12)).toBeLessThan(at(0));
     expect(at(25)).toBeLessThan(at(12));
     expect(scoreRound(conditions({ ground: 25 })).hazards).toMatchObject([{ key: "ground" }]);
+  });
+
+  it("marks it down for frost or for the wet, whichever's worse, and never for both", () => {
+    const keys = (spoiled: Partial<RoundConditions>) =>
+      scoreRound(conditions(spoiled)).hazards.map(({ key }) => key);
+    expect(keys({ turf: [-3], ground: 12 })).toEqual(["frost"]);
+    expect(keys({ turf: [1], ground: 40 })).toEqual(["ground"]);
+    expect(overall({ turf: [-3], ground: 12 })).toBe(overall({ turf: [-3] }));
+    expect(keys({ turf: [0], ground: 23 })).toHaveLength(1);
   });
 
   it("wipes out the weather when the round is played in the dark", () => {

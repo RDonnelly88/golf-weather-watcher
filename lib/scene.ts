@@ -118,6 +118,12 @@ function light(hour: HourlyReading, sunrise: string | null, sunset: string | nul
   };
 }
 
+/** What's lying on the course, unless it's frozen. */
+function puddlesOn(ground: number, surface: number): Look["puddles"] {
+  if (surface <= 0 || ground < PUDDLES.some) return 0;
+  return ground >= PUDDLES.most ? 2 : 1;
+}
+
 function shower(rainfall: number, wet: boolean): Look["rain"] {
   if (rainfall >= SHOWER.heavy) return 3;
   if (rainfall >= SHOWER.steady) return 2;
@@ -130,6 +136,7 @@ export function lookOf(
 ): Look {
   const { kind } = describeSky(hour.code);
   const snow = kind === "snow";
+  const surface = hour.turf ?? hour.temperature;
 
   return {
     cloud: clamp(hour.cloudCover / 100),
@@ -143,12 +150,10 @@ export function lookOf(
     blowing: Math.sin((hour.windDirection * Math.PI) / 180) > 0 ? -1 : 1,
     temperature: hour.temperature,
     feelsLike: hour.feelsLike,
-    frost: snow
-      ? 1
-      : clamp((FROST.from - (hour.turf ?? hour.temperature)) / (FROST.from - FROST.full)),
+    frost: snow ? 1 : clamp((FROST.from - surface) / (FROST.from - FROST.full)),
     moon: moonAt(hour.time),
     overhead: sunOverhead(hour.time),
-    puddles: (hour.ground ?? 0) >= PUDDLES.most ? 2 : (hour.ground ?? 0) >= PUDDLES.some ? 1 : 0,
+    puddles: puddlesOn(hour.ground ?? 0, surface),
     ...light(hour, sunrise, sunset),
   };
 }

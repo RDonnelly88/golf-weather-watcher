@@ -81,6 +81,11 @@ describe("the weather", () => {
     expect([puddles(null), puddles(4), puddles(12), puddles(30)]).toEqual([0, 0, 1, 2]);
   });
 
+  it("has no puddles on ground that's frozen", () => {
+    expect(lookOf(hour(12, { ground: 30, turf: 0 }), SUN).puddles).toBe(0);
+    expect(lookOf(hour(12, { ground: 30, turf: null, temperature: -2 }), SUN).puddles).toBe(0);
+  });
+
   it("flies the flag straighter the more it blows", () => {
     expect(flagDroop(0)).toBeGreaterThan(flagDroop(10));
     expect(flagDroop(10)).toBeGreaterThan(flagDroop(25));
